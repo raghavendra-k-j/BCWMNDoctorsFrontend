@@ -1,11 +1,15 @@
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import type { SpeedTestProgress } from "./models";
+import { SpeedTestPhase, NetworkAssessmentStatus, type SpeedTestProgress, type NetworkAssessment } from "./models";
+
+// Environment flag to control showing test duration
+const SHOW_SPEED_TEST_DURATION = import.meta.env.VITE_MEETING_SHOW_INTERNET_SPEED_TEST_DURATION === "true";
 import {
     AlertTriangle,
     Camera,
     CameraOff,
     CheckCircle2,
+    Download,
     ExternalLink,
     Loader2,
     Mic,
@@ -13,8 +17,10 @@ import {
     Play,
     RefreshCw,
     Square,
+    Upload,
     Volume2,
     Wifi,
+    XCircle,
     type LucideIcon
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -384,6 +390,7 @@ export function SpeakerTestTile({
 export function InternetSpeedTile({
     t,
     isTesting,
+    assessment,
     lastResult,
     lastTestedTime,
     progress,
@@ -395,6 +402,7 @@ export function InternetSpeedTile({
 }: {
     t: TFunction;
     isTesting: boolean;
+    assessment: NetworkAssessment;
     lastResult: { downloadSpeedMbps: number; uploadSpeedMbps: number } | null;
     lastTestedTime: string | null;
     progress: SpeedTestProgress | null;
@@ -408,45 +416,139 @@ export function InternetSpeedTile({
     const hasResult = lastResult !== null;
 
     const getDescription = () => {
-        if (isTesting && progress) {
-            return t("devices.internet.testingDesc");
+        switch (assessment.status) {
+            case NetworkAssessmentStatus.TESTING:
+                // Show just the phase label, no percentages
+                if (progress) {
+                    return progress.phaseLabel;
+                }
+                return t("devices.internet.testingDesc");
+
+            case NetworkAssessmentStatus.PASS:
+                // For fresh tests with progress data showing completed phase
+                if (progress && progress.phase === SpeedTestPhase.COMPLETED && progress.phaseLabel) {
+                    // Store provides the appropriate label based on SHOW_SPEED_TEST_DURATION flag
+                    return progress.phaseLabel;
+                }
+                // For cached results (no progress), combine with lastTestedTime
+                if (lastTestedTime && !progress) {
+                    return t("devices.internet.completedTimeAgoDesc", {
+                        timeAgo: formatLastTestedTime(lastTestedTime)
+                    });
+                }
+                // Fallback to idle description
+                return t("devices.internet.idleDesc");
+
+            case NetworkAssessmentStatus.WARN:
+                return t("devices.internet.warnDesc");
+
+            case NetworkAssessmentStatus.BLOCK:
+                return t("devices.internet.blockDesc");
+
+            case NetworkAssessmentStatus.ERROR:
+                // Show specific error message if available, otherwise generic
+                if (progress && progress.phaseLabel) {
+                    return progress.phaseLabel;
+                }
+                return t("devices.internet.errorDesc");
+
+            case NetworkAssessmentStatus.IDLE:
+            default:
+                return t("devices.internet.idleDesc");
         }
-        if (hasError) {
-            return t("devices.internet.errorDesc");
-        }
-        if (hasResult) {
-            return t("devices.internet.completedDesc", {
-                download: lastResult.downloadSpeedMbps.toFixed(1),
-                upload: lastResult.uploadSpeedMbps.toFixed(1)
-            });
-        }
-        return t("devices.internet.idleDesc");
     };
+
+    const getStatusIcon = (): { icon: LucideIcon; className: string } => {
+        // Always use Wifi icon for left side
+        return { icon: Wifi, className: 'text-cyan-400' };
+    };
+
+    const statusIcon = getStatusIcon();
+    const StatusIcon = statusIcon.icon;
 
     return (
         <DeviceTile>
             {/* Content row: icon + text */}
             <div className="flex items-center gap-3 flex-1 min-w-0">
-                <DeviceTileIcon
-                    icon={Wifi}
-                    bgClassName="bg-cyan-500/20"
-                    iconClassName="text-cyan-400"
-                />
+                <div className="relative">
+                    <DeviceTileIcon
+                        icon={StatusIcon}
+                        bgClassName={assessment.status === NetworkAssessmentStatus.IDLE ? "bg-cyan-500/20" : undefined}
+                        iconClassName={statusIcon.className}
+                    />
+                    {/* Pulse animation background for left icon during testing */}
+                    {assessment.status === NetworkAssessmentStatus.TESTING && (
+                        <div className="absolute inset-0 rounded-xl bg-cyan-400/30 animate-pulse pointer-events-none -z-10" />
+                    )}
+                </div>
 
                 <DeviceTileContent className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                         <DeviceTileLabel>{t("devices.internet.label")}</DeviceTileLabel>
-                        {hasResult && !isTesting && !hasError && <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />}
-                        {hasError && <AlertTriangle className="size-4 text-red-400 shrink-0" />}
-                        {isTesting && <Loader2 className="size-4 text-cyan-400 shrink-0 animate-spin" />}
+                        {assessment.status === NetworkAssessmentStatus.PASS && <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />}
+                        {assessment.status === NetworkAssessmentStatus.WARN && <AlertTriangle className="size-4 text-amber-400 shrink-0" />}
+                        {assessment.status === NetworkAssessmentStatus.BLOCK && <XCircle className="size-4 text-red-400 shrink-0" />}
+                        {assessment.status === NetworkAssessmentStatus.ERROR && <AlertTriangle className="size-4 text-red-400 shrink-0" />}
+                        {assessment.status === NetworkAssessmentStatus.TESTING && <Loader2 className="size-4 text-cyan-400 shrink-0 animate-spin" />}
                     </div>
-                    <DeviceTileDescription className={hasError ? "text-red-400/80" : undefined}>
+                    <DeviceTileDescription className={assessment.status === NetworkAssessmentStatus.ERROR ? "text-red-400/80" : undefined}>
                         {getDescription()}
                     </DeviceTileDescription>
-                    {lastTestedTime && !isTesting && (
-                        <p className="text-xs text-(--meeting-text-tertiary)">
-                            {t("devices.internet.lastTested", { time: formatLastTestedTime(lastTestedTime) })}
-                        </p>
+                    {/* Live progress values during testing - with Upload/Download icons */}
+                    {assessment.status === NetworkAssessmentStatus.TESTING && progress && (
+                        <div className="flex items-center gap-3 mt-1 text-xs text-(--meeting-text-tertiary)">
+                            {/* Download */}
+                            <span className={cn(
+                                "flex items-center gap-1",
+                                progress.phase === SpeedTestPhase.DOWNLOAD && "text-(--meeting-text-default) font-medium"
+                            )}>
+                                <Download className={cn(
+                                    "size-3",
+                                    progress.phase === SpeedTestPhase.DOWNLOAD ? "text-cyan-400 animate-bounce" : "text-cyan-400/50"
+                                )} />
+                                {progress.downloadSpeedMbps > 0 ? progress.downloadSpeedMbps.toFixed(1) : <span className="animate-pulse">--</span>} Mbps
+                            </span>
+                            {/* Upload */}
+                            <span className={cn(
+                                "flex items-center gap-1",
+                                progress.phase === SpeedTestPhase.UPLOAD && "text-(--meeting-text-default) font-medium"
+                            )}>
+                                <Upload className={cn(
+                                    "size-3",
+                                    progress.phase === SpeedTestPhase.UPLOAD ? "text-emerald-400 animate-bounce" : "text-emerald-400/50"
+                                )} />
+                                {progress.uploadSpeedMbps > 0 ? progress.uploadSpeedMbps.toFixed(1) : <span className="animate-pulse">--</span>} Mbps
+                            </span>
+                        </div>
+                    )}
+                    {/* Completed state - show metrics with proper colors and icons */}
+                    {(assessment.status === NetworkAssessmentStatus.PASS ||
+                      assessment.status === NetworkAssessmentStatus.WARN ||
+                      assessment.status === NetworkAssessmentStatus.BLOCK) && lastResult && (
+                        <div className="flex items-center gap-3 mt-1 text-xs">
+                            {/* Download */}
+                            <span className={cn(
+                                "flex items-center gap-1",
+                                assessment.status === NetworkAssessmentStatus.PASS ? "text-cyan-400" : "text-red-400"
+                            )}>
+                                <Download className="size-3" />
+                                {lastResult.downloadSpeedMbps.toFixed(1)} Mbps
+                            </span>
+                            {/* Upload */}
+                            <span className={cn(
+                                "flex items-center gap-1",
+                                assessment.status === NetworkAssessmentStatus.PASS ? "text-emerald-400" : "text-red-400"
+                            )}>
+                                <Upload className="size-3" />
+                                {lastResult.uploadSpeedMbps.toFixed(1)} Mbps
+                            </span>
+                            {/* Status message for WARN/BLOCK */}
+                            {assessment.status !== NetworkAssessmentStatus.PASS && (
+                                <span className="text-red-400">
+                                    — Below {assessment.status === NetworkAssessmentStatus.WARN ? 'recommended' : 'minimum'}
+                                </span>
+                            )}
+                        </div>
                     )}
                 </DeviceTileContent>
             </div>

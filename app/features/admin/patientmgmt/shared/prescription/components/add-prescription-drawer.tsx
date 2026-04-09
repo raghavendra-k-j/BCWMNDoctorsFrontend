@@ -13,8 +13,8 @@ import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
-import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
+import { DurationUnit } from '@/domain/common/models/gyanerecord'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
@@ -117,14 +117,16 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             || queue.some(q => q.id !== ignoreId && q.medName.trim().toLowerCase() === n)
     }
 
-    const parseDuration = (duration: string) => duration?.match(/^(\d+)\s*(days?|weeks?|months?|years?)$/i)
-
+    const parseDuration = (duration: string) => {
+        const units = DurationUnit.getValues().join('|')
+        return duration?.match(new RegExp(`^([\\d.]+)\\s*(${units})$`, 'i'))
+    }
     const setFormFromEntry = (e: QueuedPrescription) => {
         const f = store.prescriptionModalFields
         f.medicineName?.set(e.medName); f.dose?.set(e.dose)
         f.medIntakeTiming?.set(e.medIntakeTiming); f.frequency?.set(e.frequency)
         const p = parseDuration(e.duration)
-        f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(p?.[2] ?? 'days')
+        f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
         f.instructions?.set(e.instructions)
     }
 
@@ -184,14 +186,14 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             f.medIntakeTiming?.set(normalized);
         }
         if (d.frequency) f.frequency?.set(d.frequency)
-        if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days') }
+        if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value)) }
         if (d.instructions) f.instructions?.set(d.instructions)
     }
 
     const snapshotForm = (): Omit<QueuedPrescription, 'id'> | null => {
         const f = store.prescriptionModalFields
         const medName = f.medicineName?.value?.trim(); if (!medName) return null
-        const dv = f.durationValue?.value?.trim() ?? '', du = f.durationUnit?.value?.trim() ?? 'days'
+        const dv = f.durationValue?.value?.trim() ?? '', du = f.durationUnit?.value?.trim() ?? DurationUnit.DAYS.value
         return { medName, dose: f.dose?.value ?? '', medIntakeTiming: f.medIntakeTiming?.value ?? '', frequency: f.frequency?.value ?? '', duration: dv ? `${dv} ${du}` : '', instructions: f.instructions?.value ?? '', source: 'manual' }
     }
 
@@ -236,7 +238,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             for (const e of queue) {
                 const f = store.prescriptionModalFields; const p = parseDuration(e.duration)
                 f.medicineName?.set(e.medName); f.dose?.set(e.dose); f.medIntakeTiming?.set(e.medIntakeTiming)
-                f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days')
+                f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
                 f.instructions?.set(e.instructions)
                 await store.savePrescriptionModalData(null, true)
             }
@@ -251,11 +253,6 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             return
         }
         if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
-        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
-        if (invalidEntry) {
-            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
-            return
-        }
 
         // Show warning if there is unqueued data in the form (unsaved changes in the input fields)
         if (store.hasUnsavedPrescriptionModalChanges) {

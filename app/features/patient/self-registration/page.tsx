@@ -13,7 +13,7 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { Button } from "@/ui/components/button";
-import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
+
 import { Observer } from "mobx-react-lite";
 
 export default function PatientSelfRegistrationPage() {
@@ -52,14 +52,16 @@ export default function PatientSelfRegistrationPage() {
                         variant="active"
                     />
                 </AdminTitleGroup>
-                <AdminSubAppBarActions>
+
+                {/* Desktop Actions */}
+                <div className="hidden sm:flex flex-row items-center gap-2">
                     <RecordButton
                         prompt={() => store.getTranscriptionPrompt()}
                         onResult={(result) => store.handleTranscriptionResult(result)}
                     />
                     <Observer>
                         {() => store.hasUserInput ? (
-                            <Button variant="outline" onClick={() => store.clearForm()} className="hidden sm:inline-flex">
+                            <Button variant="outline" onClick={() => store.clearForm()}>
                                 Clear
                             </Button>
                         ) : null}
@@ -67,11 +69,34 @@ export default function PatientSelfRegistrationPage() {
                     <Button onClick={() => store.savePatient()}>
                         Complete Registration
                     </Button>
-                </AdminSubAppBarActions>
+                </div>
+
+                {/* Mobile Record Button */}
+                <div className="sm:hidden flex flex-row items-center">
+                    <RecordButton
+                        prompt={() => store.getTranscriptionPrompt()}
+                        onResult={(result) => store.handleTranscriptionResult(result)}
+                    />
+                </div>
             </AdminPageHeaderBar>
+
             <AdminScrollableContainer className="p-6 pb-24">
                 <PatientUpsertView store={store} />
             </AdminScrollableContainer>
+
+            {/* Mobile Fixed Footer */}
+            <div className="sm:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-default p-4 flex gap-2 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <Observer>
+                    {() => store.hasUserInput ? (
+                        <Button variant="outline" onClick={() => store.clearForm()} className="flex-1">
+                            Clear
+                        </Button>
+                    ) : null}
+                </Observer>
+                <Button onClick={() => store.savePatient()} className="flex-1">
+                    Complete Registration
+                </Button>
+            </div>
         </div>
     );
 }

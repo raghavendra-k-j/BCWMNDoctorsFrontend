@@ -17,6 +17,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
 import { AddPrescriptionDrawer } from "./prescription-modal";
+import { DeleteConfirmationDialog } from '@/ui/components/alert-dialog/delete-confirmation-dialog';
+import { GynacService } from "../../api/services/gynac-services/services";
+import { errorToast, successToast } from "@/ui/components/toast";
 
 interface PrescriptionSectionProps {
     store: PrescriptionStore;
@@ -26,6 +29,7 @@ interface PrescriptionSectionProps {
     addButtonText?: string;
     emptyMessage?: string;
     entityName?: string;
+    patientId?: string;
 }
 
 export function PrescriptionSection({
@@ -35,7 +39,8 @@ export function PrescriptionSection({
     title,
     addButtonText,
     emptyMessage,
-    entityName = "Prescription"
+    entityName = "Prescription",
+    patientId
 }: PrescriptionSectionProps) {
     const { t } = useTranslation(prescriptionNamespace);
 
@@ -46,6 +51,28 @@ export function PrescriptionSection({
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
+    const [deleteWarningRow, setDeleteWarningRow] = useState<{ index: number; row: PrescriptionRow } | null>(null);
+
+    const handleDeleteClick = (index: number, row: PrescriptionRow) => {
+        setDeleteWarningRow({ index, row });
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteWarningRow) return;
+        const { index, row } = deleteWarningRow;
+        
+        if (row.id && patientId) {
+             const resp = await GynacService.deletePrescription(patientId, row.id);
+             if (resp.isData()) {
+                 store.removePrescription(index);
+             } else {
+                 errorToast("Failed to delete prescription");
+             }
+        } else {
+            store.removePrescription(index);
+        }
+        setDeleteWarningRow(null);
+    };
 
     const handleEdit = (index: number, row: PrescriptionRow) => {
         setEditingIndex(index);
@@ -68,6 +95,7 @@ export function PrescriptionSection({
 
     const columns = usePrescriptionColumns({
         onEdit: handleEdit,
+        onDelete: handleDeleteClick,
         data: store.prescriptionsList,
         disabled
     });
@@ -111,6 +139,17 @@ export function PrescriptionSection({
                 editingIndex={editingIndex}
                 entityName={entityName}
             />
+
+            {deleteWarningRow && (
+                <DeleteConfirmationDialog
+                    open={Boolean(deleteWarningRow)}
+                    onOpenChange={(open) => { if (!open) setDeleteWarningRow(null); }}
+                    itemName={deleteWarningRow.row.medicineName.value || "prescription"}
+                    confirmLabel="Delete"
+                    cancelLabel="Cancel"
+                    onConfirm={confirmDelete}
+                />
+            )}
         </>
     );
 

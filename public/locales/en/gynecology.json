@@ -2,21 +2,26 @@
     "visit": {
         "details": {
             "title": "Visit Details",
-            "number": "Visit No",
+            "number": "Visit No.",
             "date": "Visit Date",
+            "category": "Visit Category",
+            "printTitle": "GYNAECOLOGICAL VISIT SUMMARY",
+            "patientInfo": "PATIENT INFORMATION",
             "time": "Visit Time",
             "consultation": {
                 "mode": "Consultation Mode"
             },
             "seen": {
                 "by": "Seen By"
-            }
+            },
+            "branch": "Branch",
+            "doctor_private_notes": "Doctor Private Notes"
         }
     },
     "present": {
         "complaint": {
-            "title": "Presenting Complaint",
-            "label": "Presenting Complaint"
+            "title": "Presenting Complaints",
+            "label": "Presenting Complaints"
         }
     },
     "cervical": {
@@ -117,20 +122,36 @@
         "investigations": {
             "title": "Investigations"
         },
-        "lab": {
-            "test": "Lab Test"
+        "diagnosis": {
+            "current_encounter": "Current Diagnosis"
         },
-        "scans": "Scans/Imaging",
+        "lab": {
+            "test": "Lab Test/s "
+        },
+        "scans": "Scans/Imaging ",
         "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",
+            "printTitle": "Recommended Date",
             "option": "Follow-up Option",
             "days": {
                 "number": "Number of Days/Weeks"
             },
             "date": "Follow-up Date"
         },
-        "instructions": "Instructions for Next Visit"
+        "instructions": "Instructions for Next Visit",
+        "printinstructions": "Instructions",
+        "prescriptions": {
+            "title": "Prescriptions",
+            "no_prescriptions": "No prescriptions recorded for this visit."
+        },
+        "next_visit": {
+            "title": "Follow-up Details",
+            "next_appointment": "Next Appointment",
+            "recommended_date": "Recommended Date",
+            "mode": "Mode",
+            "not_scheduled": "Not Scheduled"
+        }
     },
     "dialogs": {
         "unsaved": {
@@ -169,8 +190,8 @@
             "by": "Seen By",
             "label": "Seen By:"
         },
-        "complaints": "Presenting Complaint",
-        "labs": "Lab Test",
+        "complaints": "Presenting Complaints",
+        "labs": "Lab Test/s",
         "scans": "Scans/Imaging",
         "mode": {
             "label": "Mode:"
@@ -187,6 +208,7 @@
         "records": {
             "singular": "Visit",
             "plural": "Visits",
+            "last_visit": "Last Visit Information",
             "found": "No appointments found"
         },
         "no": {
@@ -202,7 +224,7 @@
             "selected": "Print Selected"
         },
         "search": {
-            "placeholder": "Search by LabTest/Scans"
+            "placeholder": "Search by LabTest/s and Scans/Imaging"
         }
     },
     "tabs": {
@@ -226,6 +248,13 @@
         "cancel": "Cancel",
         "saving": "Saving...",
         "updating": "Updating..."
+    },
+    "validation": {
+        "diagnosis": {
+            "required": "Diagnosis  is required",
+            "missing_in_capture": "Diagnosis  is required",
+            "advice_range": "Diagnosis Advice must be between 2 and 500 characters."
+        }
     },
     "v.stands.for.visit": "(V stands for Visit)"
 }

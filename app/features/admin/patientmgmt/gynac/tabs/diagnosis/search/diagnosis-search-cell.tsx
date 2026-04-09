@@ -3,6 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
+import { FieldError } from "@/ui/components/field/field";
 import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 
 
@@ -11,9 +12,10 @@ interface DiagnosisSearchCellProps {
     conditions: DiagnosisCondition[];
     onUpdate: (value: string) => void;
     onSelect: (condition: DiagnosisCondition) => void;
+    error?: string;
 }
 
-export function DiagnosisSearchCell({ value, conditions, onUpdate, onSelect }: DiagnosisSearchCellProps) {
+export function DiagnosisSearchCell({ value, conditions, onUpdate, onSelect, error }: DiagnosisSearchCellProps) {
     const [open, setOpen] = useState(false);
 
     // Filter conditions matching the input text
@@ -70,6 +72,7 @@ export function DiagnosisSearchCell({ value, conditions, onUpdate, onSelect }: D
                         </div>
                     </PopoverContent>
                 </Popover>
+                {error && <FieldError errors={[{ message: error }]} className="mt-1" />}
             </div>
 
             <Button

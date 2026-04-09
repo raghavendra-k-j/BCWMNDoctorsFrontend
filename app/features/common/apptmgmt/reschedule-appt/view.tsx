@@ -4,6 +4,7 @@ import { ApptDoctorView } from "../components/appt-person-view";
 import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { useSessionStore } from "@/features/session/context";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
@@ -11,9 +12,9 @@ import { Dialog, DialogContent, DialogFooter } from "@/ui/components/dialog";
 import { SearchInput } from "@/ui/components/search-input";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { startOfDay } from "date-fns";
-import { Ban, X } from "lucide-react";
+import { Clock3, Info, Video, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { DoctorSlotList } from "../components/doctor-slot-list";
 import { RescheduleApptContext, RescheduleApptStore, RescheduleStep, useRescheduleApptStore } from "./store";
@@ -29,10 +30,11 @@ interface RescheduleAppointmentModelProps {
 
 export function RescheduleAppointmentModel(props: RescheduleAppointmentModelProps) {
     const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
+    const sessionStore = useSessionStore();
     const storeRef = useRef<RescheduleApptStore | null>(null);
 
     if (storeRef.current === null) {
-        storeRef.current = new RescheduleApptStore({ ...props, t });
+        storeRef.current = new RescheduleApptStore({ ...props, t, isStaffUser: sessionStore.isAdminLoggedIn });
     }
     const store = storeRef.current;
 
@@ -66,46 +68,53 @@ function RescheduleForm(props: RescheduleAppointmentModelProps) {
         <Observer>
             {() => (
                 <Dialog open={true} onOpenChange={handleOpenChange}>
-                    <DialogContent className="p-0 w-full max-w-4xl h-full max-h-[700px] flex flex-col gap-0">
+                    <DialogContent className="p-0 w-full max-w-4xl h-full max-h-[700px] flex flex-col gap-0 overflow-hidden">
                         <RescheduleModalHeader />
-                        <Observer>
-                            {() => {
-                                const state = store.initDataState;
+                        <div className="min-h-0 flex flex-1 flex-col">
+                            <Observer>
+                                {() => {
+                                    const state = store.initDataState;
 
-                                // Loading state
-                                if (state.isLoading) {
-                                    return <AdminPageLoader />;
-                                }
-
-                                // Error state
-                                if (state.isError) {
-                                    return (
-                                        <PageError
-                                            error={state.error}
-                                            onRetry={() => store.loadInitData()}
-                                        />
-                                    );
-                                }
-
-                                // Loaded state - check if rescheduling is allowed
-                                if (state.isLoaded) {
-                                    // Not allowed to reschedule - show blocked message
-                                    if (!store.canReschedule) {
-                                        return <RescheduleBlockedView />;
+                                    if (state.isLoading) {
+                                        return (
+                                            <RescheduleStateContainer>
+                                                <AdminPageLoader />
+                                            </RescheduleStateContainer>
+                                        );
                                     }
 
-                                    // Allowed to reschedule - show main content
-                                    if (store.currentStep === RescheduleStep.SELECT_SLOT) {
-                                        return <RescheduleSlotListView />;
+                                    if (state.isError) {
+                                        return (
+                                            <RescheduleStateContainer>
+                                                <PageError
+                                                    error={state.error}
+                                                    onRetry={() => store.loadInitData()}
+                                                />
+                                            </RescheduleStateContainer>
+                                        );
                                     }
-                                    else {
-                                        return <RescheduleConfirmView />;
-                                    }
-                                }
 
-                                return null;
-                            }}
-                        </Observer>
+                                    if (state.isLoaded) {
+                                        if (store.blockedInfo) {
+                                            return (
+                                                <RescheduleStateContainer>
+                                                    <RescheduleBlockedView />
+                                                </RescheduleStateContainer>
+                                            );
+                                        }
+
+                                        if (store.currentStep === RescheduleStep.SELECT_SLOT) {
+                                            return <RescheduleSlotListView />;
+                                        }
+                                        else {
+                                            return <RescheduleConfirmView />;
+                                        }
+                                    }
+
+                                    return null;
+                                }}
+                            </Observer>
+                        </div>
                     </DialogContent>
                 </Dialog>
             )}
@@ -113,6 +122,15 @@ function RescheduleForm(props: RescheduleAppointmentModelProps) {
     );
 }
 //#endregion
+
+
+function RescheduleStateContainer({ children }: { children: ReactNode }) {
+    return (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+            {children}
+        </div>
+    );
+}
 
 
 //#region Modal Header
@@ -135,25 +153,44 @@ function RescheduleModalHeader() {
 //#region Blocked View - Shown when rescheduling is not allowed
 function RescheduleBlockedView() {
     const store = useRescheduleApptStore();
-    const t = store.t;
-    const blockedReason = store.rescheduleBlockedReason;
+    const blockedInfo = store.blockedInfo;
+
+    if (!blockedInfo) {
+        return null;
+    }
+
+    const Icon = blockedInfo.iconKind === 'clock'
+        ? Clock3
+        : blockedInfo.iconKind === 'video'
+            ? Video
+            : Info;
+
+    const iconClasses = blockedInfo.iconKind === 'clock'
+        ? 'bg-amber-50 text-amber-600'
+        : blockedInfo.iconKind === 'video'
+            ? 'bg-sky-50 text-sky-600'
+            : 'bg-slate-50 text-slate-600';
 
     return (
-        <div className="flex-1 flex flex-col items-center justify-center p-8">
-            <div className="flex flex-col items-center gap-4 max-w-sm">
-                <div className="rounded-full bg-border-tertiary p-4">
-                    <Ban className="size-7 text-tertiary" />
+        <div className="min-h-full px-6 py-10">
+            <div className="flex min-h-full flex-col items-center justify-center gap-4 text-center">
+                <div className={`flex size-14 items-center justify-center rounded-full ${iconClasses}`}>
+                    <Icon className="size-6" />
                 </div>
-                <div className="text-center space-y-2">
-                    <h3 className="font-semibold text-base text-strong">
-                        {t('reschedule.blocked.title')}
-                    </h3>
-                    <p className="text-secondary text-sm leading-relaxed">
-                        {blockedReason ?? t('reschedule.blocked.description')}
+
+                <div className="max-w-sm space-y-2">
+                    {blockedInfo.title && (
+                        <h3 className="text-base font-semibold text-strong">
+                            {blockedInfo.title}
+                        </h3>
+                    )}
+                    <p className="text-sm leading-relaxed text-secondary">
+                        {blockedInfo.description}
                     </p>
                 </div>
+
                 <Button variant="outline" onClick={() => store.onClose()}>
-                    {t('actions.close', { ns: baseNamespace })}
+                    {store.t('actions.close', { ns: baseNamespace })}
                 </Button>
             </div>
         </div>
@@ -195,7 +232,6 @@ function SlotListHeader() {
 
     return (
         <div className="px-4 py-2 flex flex-row items-center gap-4 border-b border-default">
-            {/* Date Selector */}
             <Observer>
                 {() => (
                     <DateInput
@@ -210,7 +246,6 @@ function SlotListHeader() {
                 )}
             </Observer>
 
-            {/* Search Input */}
             <Observer>
                 {() => (
                     <SearchInput
@@ -297,7 +332,6 @@ function RescheduleConfirmView() {
         <div className="flex flex-col flex-1 overflow-y-hidden">
             <div className="p-6 flex-1 overflow-y-auto flex flex-col gap-6">
 
-                {/* Details for Review */}
                 <div className="border border-default rounded-md shadow-xs divide-y divide-default">
                     <div className="px-4 py-2">
                         <h3 className="text-base font-semibold">
@@ -305,7 +339,6 @@ function RescheduleConfirmView() {
                         </h3>
                     </div>
 
-                    {/* New Doctor */}
                     <ApptDoctorView
                         doctorId={String(doctor.doctorId)}
                         fullName={formatFullName(doctor.firstName, doctor.lastName, doctor.salutation)}
@@ -313,7 +346,6 @@ function RescheduleConfirmView() {
                         profilePictureUrl={doctor.profilePictureUrl}
                     />
 
-                    {/* New Date & Time */}
                     <CreateApptDateInfoView
                         startsAt={slot.startsAt}
                         endsAt={slot.endsAt}
@@ -321,7 +353,6 @@ function RescheduleConfirmView() {
                     />
                 </div>
 
-                {/* Reason Field */}
                 <Observer>
                     {() => (
                         <TextareaFormField
@@ -337,7 +368,6 @@ function RescheduleConfirmView() {
 
             </div>
 
-            {/* Footer */}
             <DialogFooter className="px-4 py-3 border-t border-default">
                 <div className="flex flex-row gap-2 w-full justify-end">
                     <Button variant="outline" onClick={() => store.gotoSelectSlotStep()}>

@@ -41,6 +41,12 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
 
     const handleChange = (value: string | undefined) => {
         const val = value || "";
+
+        if (maxLength && val.length > maxLength) {
+            setShowLimitWarning(true);
+            return;
+        }
+
         field.set(val);
 
         // Remove warning when below limit
@@ -98,12 +104,12 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
             <Observer>
                 {() => {
                     const error = field.errorMessage;
-                    const displayError = error || (showLimitWarning && maxLength ? `Maximum limit of ${maxLength} characters reached` : null);
+                    const displayError = error || (showLimitWarning && maxLength ? `Cannot exceed ${maxLength} Characters` : null);
 
                     return displayError ? (
                         <FieldError
                             errors={[{ message: displayError }]}
-                            className={cn(!error && showLimitWarning ? "text-amber-600 " : "")}
+                            className={cn(!error && showLimitWarning ? "text-warning-500 " : "")}
                         />
                     ) : null;
                 }}

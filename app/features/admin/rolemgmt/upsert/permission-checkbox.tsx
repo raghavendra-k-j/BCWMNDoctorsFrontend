@@ -18,6 +18,7 @@ export type PermissionCheckboxProps = {
     description?: string | null;
     dependencies?: Permission[];
     tooltipDelay?: number;
+    onImplicitClick?: () => void;
 };
 
 export function PermissionCheckbox({
@@ -32,6 +33,7 @@ export function PermissionCheckbox({
     description = null,
     dependencies = [],
     tooltipDelay = 500,
+    onImplicitClick,
 }: PermissionCheckboxProps) {
     const isIndeterminate = checked.isNone;
     const isChecked = checked.isTrue;
@@ -39,6 +41,13 @@ export function PermissionCheckbox({
     const isDisabledOrImplicit = disabled || isImplicit;
     const { t } = useTranslation(roleMgmtNamespace);
 
+    const handleImplicitClick = () => {
+        if (isImplicit && !disabled && onImplicitClick) {
+            onImplicitClick();
+        }
+    };
+
+    const isImplicitClickable = isImplicit && !disabled && onImplicitClick;
     const checkboxClasses = cn(
         "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -50,8 +59,8 @@ export function PermissionCheckbox({
         },
 
         {
-            "cursor-pointer": isInteractive,
-            "cursor-not-allowed": isDisabledOrImplicit,
+            "cursor-pointer": isInteractive || isImplicitClickable,
+            "cursor-not-allowed": isDisabledOrImplicit && !isImplicitClickable,
             "opacity-40 hover:border-gray-400": disabled,
         }
     );
@@ -59,8 +68,8 @@ export function PermissionCheckbox({
     const labelClasses = cn(
         "select-none text-sm leading-none transition-colors flex items-center gap-1.5",
         {
-            "cursor-pointer": isInteractive,
-            "cursor-not-allowed": isDisabledOrImplicit,
+            "cursor-pointer": isInteractive || isImplicitClickable,
+            "cursor-not-allowed": isDisabledOrImplicit && !isImplicitClickable,
             "text-primary/80": isImplicit,
             "text-default": !isImplicit,
             "opacity-40": disabled && !isImplicit,
@@ -93,7 +102,7 @@ export function PermissionCheckbox({
                 aria-checked={isIndeterminate ? "mixed" : isChecked}
                 aria-labelledby={`${id}-label`}
                 disabled={isDisabledOrImplicit}
-                onClick={onChange}
+                onClick={isImplicit && !disabled ? handleImplicitClick : onChange}
                 className={checkboxClasses}
             >
                 {isChecked && !isIndeterminate && (
@@ -106,7 +115,7 @@ export function PermissionCheckbox({
 
             <label
                 id={`${id}-label`}
-                onClick={isInteractive ? onChange : undefined}
+                onClick={isInteractive ? onChange : (isImplicit && !disabled ? handleImplicitClick : undefined)}
                 className={labelClasses}
             >
                 {label}

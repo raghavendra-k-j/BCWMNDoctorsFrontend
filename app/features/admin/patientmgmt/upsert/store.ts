@@ -34,6 +34,7 @@ export type PatientUpsertStoreProps = {
     patientId?: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void;
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     sessionStore: SessionStore;
     t: TFunction;
     formAction?: "create" | "update" | "self-registration";
@@ -46,6 +47,7 @@ export class PatientUpsertStore {
     patientId: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     formAction: "create" | "update" | "self-registration" = "create";
     sessionStore: SessionStore;
     t: TFunction;
@@ -72,7 +74,11 @@ export class PatientUpsertStore {
 
     // Emergency Contact Validation
     emergencyContactGroupError?: string;
-    addressAutoFillWarning?: string;
+
+    // Address Autofill state
+    locationState: "idle" | "checking" | "loading" | "prompt" | "success" | "denied" | "error" = "idle";
+    locationErrorMsg?: string;
+    locationAccuracy?: number;
 
     // OTP State
     isMobileOtpSent: boolean = false;
@@ -93,6 +99,7 @@ export class PatientUpsertStore {
         this.patientId = props?.patientId ?? null;
         this.onLoadPatientDetails = props?.onLoadPatientDetails;
         this.onSave = props?.onSave;
+        this.onPatientDetailsUpdate = props?.onPatientDetailsUpdate;
         this.formAction = props?.formAction ?? (this.patientId ? "update" : "create");
         this.sessionStore = props!.sessionStore;
         this.t = props!.t;
@@ -107,7 +114,9 @@ export class PatientUpsertStore {
             saveState: observable.ref,
             emptyMandatoryFields: observable,
             emergencyContactGroupError: observable,
-            addressAutoFillWarning: observable,
+            locationState: observable,
+            locationErrorMsg: observable,
+            locationAccuracy: observable,
             hasUnsavedChanges: computed,
             hasUserInput: computed,
             isFormValid: computed,
@@ -205,28 +214,89 @@ export class PatientUpsertStore {
         runInAction(() => {
             this.initDataState = DataState.data(undefined);
         });
+
+        // Notify parent stores (like PatientDetailsStore) to update their data
+        this.onPatientDetailsUpdate?.(patientDetails);
+
+        // Update session if patient is editing their OWN profile
+        // Check: logged-in user IS patient AND editing their own patientId
+        if (this.sessionStore.isPatientLoggedIn &&
+            this.sessionStore.patientUser.userId === this.patientId) {
+            this.sessionStore.updateProfilePictureUrl(patientDetails.profilePictureUrl);
+        }
     }
 
 
     //region Geolocation Address Filling
     async detectLocationAndFillAddress() {
-        if (!navigator.geolocation) return;
+        runInAction(() => {
+            this.locationState = "checking";
+            this.locationErrorMsg = undefined;
+            this.locationAccuracy = undefined;
+        });
+
+        if (!navigator.geolocation) {
+            runInAction(() => {
+                this.locationState = "error";
+                this.locationErrorMsg = "Geolocation is not supported by your browser.";
+            });
+            return;
+        }
+
+        if (!navigator.permissions) {
+            setTimeout(() => {
+                runInAction(() => { this.locationState = "prompt"; });
+            }, 500);
+            return;
+        }
+
+        try {
+            const perm = await navigator.permissions.query({ name: 'geolocation' });
+
+            const handle = (s: string) => {
+                runInAction(() => {
+                    if (s === 'granted') {
+                        this.locationState = "loading";
+                        this.requestLocation();
+                    }
+                    else if (s === 'denied') {
+                        this.locationState = "denied";
+                    }
+                    else {
+                        this.locationState = "prompt";
+                    }
+                });
+            };
+
+            handle(perm.state);
+            perm.onchange = () => handle(perm.state);
+        } catch {
+            setTimeout(() => {
+                runInAction(() => { this.locationState = "prompt"; });
+            }, 500);
+        }
+    }
+
+    requestLocation() {
+        runInAction(() => {
+            this.locationState = "loading";
+        });
 
         navigator.geolocation.getCurrentPosition(
             async (position) => {
-                const { latitude, longitude } = position.coords;
+                const { latitude, longitude, accuracy } = position.coords;
                 try {
                     const res = await fetch(
                         `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
                         { headers: { 'Accept-Language': 'en' } }
                     );
+                    if (!res.ok) throw new Error('Geocode request failed');
                     const data = await res.json();
+
                     if (data && data.address) {
                         const a = data.address;
                         runInAction(() => {
                             const road = a.road || '';
-                            const neighbourhood = a.neighbourhood || '';
-                            const suburb = a.suburb || a.subdistrict || '';
                             const city = a.city || a.town || a.village || a.municipality || '';
                             const state = a.state || '';
                             const pincode = a.postcode || '';
@@ -237,22 +307,40 @@ export class PatientUpsertStore {
                             if (pincode) this.formStore.pincode.set(pincode);
                             if (country) this.formStore.country.set(country);
 
-                            if (road || city || state || pincode) {
-                                this.addressAutoFillWarning = "Please check the autogenerated address";
+                            const addressLine1Str = [a.house_number, road].filter(Boolean).join(' ');
+                            if (addressLine1Str && !this.formStore.addressLine1.value) {
+                                this.formStore.addressLine1.set(addressLine1Str);
                             }
+
+                            this.locationState = "success";
+                            this.locationAccuracy = accuracy;
                         });
+                    } else {
+                        throw new Error('No address found');
                     }
                 } catch (error) {
                     logger.error("Error reverse geocoding address", error);
+                    runInAction(() => {
+                        this.locationState = "error";
+                        this.locationErrorMsg = "Couldn't convert coordinates to an address. Please fill in manually.";
+                    });
                 }
             },
             (error) => {
                 logger.debug("Geolocation error", error);
+                runInAction(() => {
+                    if (error.code === 1) {
+                        this.locationState = "denied";
+                    } else {
+                        this.locationState = "error";
+                        this.locationErrorMsg = "Location unavailable. Please enter your address manually.";
+                    }
+                });
             },
             {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
+                enableHighAccuracy: false,
+                timeout: 12000,
+                maximumAge: 60000
             }
         );
     }

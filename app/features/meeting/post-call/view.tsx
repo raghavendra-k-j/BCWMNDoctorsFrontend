@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, Video, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { MeetingInfoAppBar } from "../components/appbar-components";
+import { MeetingInfoAppBar, MeetingRefreshButton } from "../components/appbar-components";
 import { MeetingButton } from "../components/button";
 import { MeetingAppBarLogo, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
@@ -26,6 +26,7 @@ export function PostCallView() {
     const postCallStore = postCallStoreRef.current;
     const meetingStore = useMeetingStore();
     const { t } = useTranslation(meetingNamespace);
+    const inAppStore = useOptionalInAppMeetingStore();
 
     return (
         <PostCallContext.Provider value={postCallStore}>
@@ -33,7 +34,9 @@ export function PostCallView() {
                 <MeetingInfoAppBar
                     meetingStore={meetingStore}
                     t={t}
+                    inAppStore={inAppStore}
                     leading={<MeetingAppBarLogo />}
+                    trailing={<MeetingRefreshButton t={t} />}
                 />
                 <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
                     <PostCallCard />

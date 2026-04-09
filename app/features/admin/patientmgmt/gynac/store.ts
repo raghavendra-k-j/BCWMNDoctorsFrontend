@@ -9,6 +9,9 @@ import { generateVisitPrintHTML } from "./print/multipleprint";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import i18n from "@/i18n/i18n";
+import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
@@ -41,6 +44,7 @@ export class VisitListStore {
   editData: VisitItem | null = null;
   selectedItems: Set<number> = new Set();
   filterVisitType: string = "";
+  filterConsultationModes: string[] = [];
   filterDateFrom: string = "";
   filterDateTo: string = "";
   filterSeenBy: string = "";
@@ -72,6 +76,7 @@ export class VisitListStore {
       showAncAdd: observable,
       editData: observable,
       filterVisitType: observable,
+      filterConsultationModes: observable,
       filterDateFrom: observable,
       filterDateTo: observable,
       filterSeenBy: observable,
@@ -92,6 +97,7 @@ export class VisitListStore {
       closeAncAdd: action,
       navigateToEditVisit: action,
       setFilterVisitType: action,
+      setFilterConsultationModes: action,
       setFilterDateRange: action,
       setFilterSeenBy: action,
       clearFilters: action,
@@ -177,6 +183,13 @@ export class VisitListStore {
     this.currentPage = 1;
   }
 
+  setFilterConsultationModes(modes: string[]) {
+    this.filterConsultationModes = modes;
+    // Also update the single string for API compatibility if needed
+    this.filterVisitType = modes.length === 1 ? modes[0] : "";
+    this.currentPage = 1;
+  }
+
   setFilterDateRange(from: string, to: string) {
     this.filterDateFrom = from;
     this.filterDateTo = to;
@@ -190,6 +203,7 @@ export class VisitListStore {
 
   clearFilters() {
     this.filterVisitType = "";
+    this.filterConsultationModes = [];
     this.filterDateFrom = "";
     this.filterDateTo = "";
     this.filterSeenBy = "";
@@ -278,7 +292,7 @@ export class VisitListStore {
         patientDetails = patientResult.getData();
       }
 
-      this.triggerPrint([visitSummary], patientDetails);
+      await this.triggerPrint([visitSummary], patientDetails);
 
     } catch (error) {
       logger.error("Print error", error);
@@ -322,7 +336,7 @@ export class VisitListStore {
       }
 
       if (successfulSummaries.length > 0) {
-        this.triggerPrint(successfulSummaries, patientDetails);
+        await this.triggerPrint(successfulSummaries, patientDetails);
       }
 
     } catch (error) {
@@ -330,7 +344,13 @@ export class VisitListStore {
     }
   }
 
-  private triggerPrint(visits: any[], patientDetails: any = null) {
+  private async triggerPrint(visits: any[], patientDetails: any = null) {
+    try {
+      await i18n.loadNamespaces([gynecologyNamespace, prescriptionNamespace]);
+    } catch (e) {
+      logger.error("Failed to preload print namespaces", e);
+    }
+
     const now = new Date();
     const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
     const printDateFull = dayjs(now).format('DD-MM-YY');
@@ -338,11 +358,10 @@ export class VisitListStore {
 
     const htmlContent = generateVisitPrintHTML(
       visits,
-      patientDetails,
       printDateTime,
       printDateFull,
-      currentUserFullName,
-      this.appStore.logoPath
+      this.appStore.logoPath,
+      isMobileDevice()
     );
 
     // Print using iframe
@@ -385,8 +404,9 @@ export class VisitListStore {
 
       const response = result.getData();
 
-      this.totalElements = response.totalElements;
-
+      runInAction(() => {
+        this.totalElements = response.totalElements;
+      });
       const data: VisitItem[] = response.content.map(apiItem => ({
         id: apiItem.visitId,
         visit_type: apiItem.visitType || "Gynae Checkup",

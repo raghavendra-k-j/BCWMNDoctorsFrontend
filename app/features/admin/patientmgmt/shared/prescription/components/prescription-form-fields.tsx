@@ -3,6 +3,9 @@ import { SelectFormField } from '@/ui/components/select-field/select-form-field'
 import { TextareaFormField } from '@/ui/components/textarea-field/textarea-form-field'
 import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } from '@/ui/input-formatters'
 import type { PrescriptionStore } from '../prescription-store'
+import { PRESCRIPTION_MAX_DURATION_VALUE } from '@/domain/common/const/textarea-const'
+import { decimalNumberFormatter } from '@/ui/input-formatters/base-formatters'
+import { DurationUnit } from '@/domain/common/models/gyanerecord'
 
 interface PrescriptionFormFieldsProps {
     store: PrescriptionStore;
@@ -63,7 +66,20 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         field={f.frequency}
                         disabled={isLoading}
                         inputFormatters={[lengthLimitingFormatter(10)]}
+                        list="frequency-options"
                     />
+                    <datalist id="frequency-options">
+                        <option value="1-1-1-1" />
+                        <option value="1-1-0-1" />
+                        <option value="1-0-1-1" />
+                        <option value="1-0-0-1" />
+                        <option value="1-0-1-0" />
+                        <option value="1-1-0-0" />
+                        <option value="0-1-1-0" />
+                        <option value="0-0-1-1" />
+                        <option value="1-0-0-0" />
+                        <option value="0-0-0-1" />
+                    </datalist>
                 </div>
             )}
             {f.durationValue && f.durationUnit && (
@@ -76,7 +92,8 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 placeholder={t('modal.placeholders.duration')}
                                 field={f.durationValue}
                                 disabled={isLoading}
-                                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                inputFormatters={[decimalNumberFormatter()]}
+                                maxLength={PRESCRIPTION_MAX_DURATION_VALUE}
 
                             />
                         </div>
@@ -86,9 +103,9 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 label={t('modal.fields.unit')}
                                 placeholder={t('modal.placeholders.unit')}
                                 field={f.durationUnit as any}
-                                options={['days', 'weeks', 'months', 'years']}
+                                options={DurationUnit.getValues()}
                                 optionValue={(v) => v}
-                                optionLabel={(v) => t(`units.${v}`)}
+                                optionLabel={(v) => v}
                                 disabled={isLoading}
                                 onValueChange={() => f.durationValue?.validate()}
                             />

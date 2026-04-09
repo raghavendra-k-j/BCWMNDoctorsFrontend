@@ -104,7 +104,11 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         minWidth: 180,
         cellRender: (row) => (
             <div className="flex items-start h-full">
-                <TruncatedCell text={row.notes} maxLength={30} title="Advice Detail" />
+                <TruncatedCell 
+                    text={typeof row.notes === 'string' ? row.notes : row.notes?.value} 
+                    maxLength={30} 
+                    title="Advice Detail" 
+                />
             </div>
         )
     }

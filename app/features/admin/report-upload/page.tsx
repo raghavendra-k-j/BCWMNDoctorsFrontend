@@ -16,6 +16,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { CommonUploadReport } from "@/features/common/upload report/page";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 /* ------------------------------------------------------------------ */
 
@@ -105,7 +106,12 @@ const UploadFilePageInner: React.FC = observer(() => {
 
                 <PageTitleItem
                   label="Patient Name"
-                  value={`${store.appointment.patientInfo.name}`}
+                  value={
+                    <OverflowText
+                      text={store.appointment.patientInfo.name}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                 />
                 <span className="text-secondary">|</span>
 
@@ -142,7 +148,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Patient Name"
-                  value={`${store.appointment.patientInfo.name}`}
+                  value={
+                    <OverflowText
+                      text={store.appointment.patientInfo.name}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />

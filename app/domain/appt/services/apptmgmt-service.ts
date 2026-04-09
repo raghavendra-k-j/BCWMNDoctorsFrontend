@@ -3,13 +3,14 @@ import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
-import { CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
+import { ExpiredApptReminderStatusSchema, type ExpiredApptReminderStatus } from '@/domain/appt/models/expired-appt-reminder-status';
+import { CancellationReqSchema, CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, expiredApptReminderStatusEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { z } from 'zod';
@@ -79,6 +80,19 @@ export async function queryApptList(req: QueryApptListReq): Promise<ResEither<Ap
     }
 }
 
+export async function getExpiredApptReminderStatus(): Promise<ResEither<AppError, ExpiredApptReminderStatus>> {
+    try {
+        const response = await api.client.get(expiredApptReminderStatusEndpoint);
+        const result = ExpiredApptReminderStatusSchema.parse(response.data);
+        return ResEither.data(result);
+    }
+    catch (error) {
+        logger.error('Error fetching expired appointment reminder status:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
 // Retrieves details for a specific appointment
 export async function getApptDetails(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
@@ -96,7 +110,8 @@ export async function getApptDetails(apptId: string): Promise<ResEither<AppError
 // Cancels an appointment with a reason
 export async function cancelAppointment(apptId: string, req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const response = await api.client.post(cancelAppointmentEndpoint(apptId), req);
+        const parsedReq = CancellationReqSchema.parse(req);
+        const response = await api.client.post(cancelAppointmentEndpoint(apptId), parsedReq);
         const details = ApptDetailsSchema.parse(response.data);
         return ResEither.data(details);
     }

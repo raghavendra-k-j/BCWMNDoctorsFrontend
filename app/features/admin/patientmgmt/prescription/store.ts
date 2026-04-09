@@ -6,12 +6,10 @@ import type { ResEither } from "@/core/utils/res-either";
 import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
-import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PrescriptionEditable } from "./models";
-import { fmtPrescriptionDuration } from "./upsert/transcription-util";
 
 //#region Context, Hooks and Types
 //Code Review: COMPLETED
@@ -42,7 +40,9 @@ export class PrescriptionDataStore {
     editableList: PrescriptionEditable[] = [];
     editingPrescription: PrescriptionEditable | null = null;
     isUpsertModalOpen: boolean = false;
+    draftHasUnsavedChanges: boolean = false;
     loadState: DataState<void> = DataState.init();
+    private baselineSnapshot: string | null = null;
     private _dataProvider: PrescriptionDataProvider | null = null;
 
     constructor({ emptyStateMessage, readOnly = false }: { emptyStateMessage?: string; readOnly?: boolean } = {}) {
@@ -53,7 +53,14 @@ export class PrescriptionDataStore {
             editableList: observable.shallow,
             editingPrescription: observable.ref,
             isUpsertModalOpen: observable,
+            draftHasUnsavedChanges: observable,
             loadState: observable.ref,
+            hasUnsavedChanges: computed,
+            setDraftUnsavedChanges: action,
+            closeUpsertModal: action,
+            commitQueueItems: action,
+            deletePrescription: action,
+            upsertPrescription: action,
         });
     }
 
@@ -80,6 +87,14 @@ export class PrescriptionDataStore {
         return this._dataProvider !== null;
     }
 
+    get hasUnsavedChanges(): boolean {
+        if (this.readOnly || !this.loadState.isLoaded) {
+            return false;
+        }
+
+        return this.getCurrentSnapshot() !== this.baselineSnapshot || this.draftHasUnsavedChanges;
+    }
+
     // Converts the editable list to the prescription details save request format
     getData({ doctorId, patientId, visitId, visitCategory, isCurrentMedication }: { doctorId: string, patientId: string, visitId: string, visitCategory: string, isCurrentMedication: boolean }): PrescriptionDetailsSaveReq[] {
         const items: PrescriptionDetailsSaveReq[] = [];
@@ -94,9 +109,9 @@ export class PrescriptionDataStore {
                 medName: item.medicineName,
                 dose: item.dose,
                 frequency: item.frequency,
-                duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
-                instructions: item.instructions,
-                medIntakeTiming: item.intakeTime?.value ?? null,
+                duration: "",
+                instructions: "",
+                medIntakeTiming: null,
             });
         });
         return items;
@@ -115,10 +130,6 @@ export class PrescriptionDataStore {
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;
         clone.frequency = p.frequency;
-        clone.duration = p.duration;
-        clone.durationUnit = p.durationUnit;
-        clone.intakeTime = p.intakeTime;
-        clone.instructions = p.instructions;
         return clone;
     }
 
@@ -145,6 +156,13 @@ export class PrescriptionDataStore {
         runInAction(() => {
             this.editingPrescription = null;
             this.isUpsertModalOpen = false;
+            this.draftHasUnsavedChanges = false;
+        });
+    }
+
+    setDraftUnsavedChanges(value: boolean) {
+        runInAction(() => {
+            this.draftHasUnsavedChanges = value;
         });
     }
 
@@ -200,6 +218,8 @@ export class PrescriptionDataStore {
             const result = (await this.dataProvider.loadPrescriptions()).getOrThrow();
             runInAction(() => {
                 this.editableList = result.map(p => this.toEditable(p));
+                this.baselineSnapshot = this.getCurrentSnapshot();
+                this.draftHasUnsavedChanges = false;
                 this.loadState = DataState.data(undefined);
             });
         }
@@ -219,24 +239,17 @@ export class PrescriptionDataStore {
         editable.medicineName = p.medName;
         editable.dose = p.dose || "";
         editable.frequency = p.frequency || "";
-        editable.instructions = p.instructions || "";
-        const intakeTimeOptions = getMedicineIntakeTimingOptions();
-        editable.intakeTime = intakeTimeOptions.find(opt => opt.value === p.medIntakeTiming) ?? null;
-        if (p.duration) {
-            const parts = p.duration.trim().split(/\s+/);
-            editable.duration = parts[0] || "";
-            const unitString = parts[1]?.toLowerCase() || "";
-            const durationUnitOptions = getMedicineDurationUnitOptions();
-            editable.durationUnit = durationUnitOptions.find(opt => 
-                opt.value.toLowerCase() === unitString || 
-                opt.label.toLowerCase() === unitString ||
-                opt.label.toLowerCase().startsWith(unitString)
-            ) ?? null;
-        } else {
-            editable.duration = "";
-            editable.durationUnit = null;
-        }
         return editable;
+    }
+
+    private getCurrentSnapshot(): string {
+        return JSON.stringify(this.editableList.map(item => ({
+            prescriptionId: item.prescriptionId,
+            tempId: item.tempId,
+            medicineName: item.medicineName,
+            dose: item.dose,
+            frequency: item.frequency,
+        })));
     }
 }
 //#endregion

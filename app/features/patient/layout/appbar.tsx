@@ -1,13 +1,14 @@
 import { appEnv } from "@/core/config/app-env";
-import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { useSessionStore } from "@/features/session/context";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { reloadPageWithToast } from "@/features/shared/utils/reload-utils";
+import { TooltipView } from "@/ui/components/tooltip";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
-import { Menu } from "lucide-react";
+import { Menu, RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { patientNamespace } from "@/i18n/namespaces";
+import { baseNamespace, patientNamespace } from "@/i18n/namespaces";
 import { usePatientLayoutStore } from "./context";
 import styles from "./styles.module.css";
 
@@ -16,12 +17,13 @@ import styles from "./styles.module.css";
  */
 export function PatientAppBar() {
     const { t } = useTranslation(patientNamespace);
+    const { t: tBase } = useTranslation(baseNamespace);
     const layoutStore = usePatientLayoutStore();
     const sessionStore = useSessionStore();
     const isDemoMode = appEnv.isDemoMode;
 
     const patientId = sessionStore.isLoggedIn && sessionStore.currentUser.isPatient
-        ? formatHashedId(sessionStore.currentUser.idString)
+        ? sessionStore.currentUser.idString
         : null;
 
     return (
@@ -51,7 +53,7 @@ export function PatientAppBar() {
                             )}
                             {patientId && (
                                 <span className="text-xs-m leading-3 text-on-primary font-medium opacity-90">
-                                    {patientId}
+                                    Patient ID: {patientId}
                                 </span>
                             )}
                         </div>
@@ -67,7 +69,22 @@ export function PatientAppBar() {
                 )}
             </div>
 
-            <AppBarUserProfile isDarkBg={true} />
+            <div className="flex items-center gap-1">
+                <TooltipView
+                    content={tBase("actions.reloadPage")}
+                    trigger={
+                        <Button
+                            className="flex lg:hidden shadow-none text-on-primary hover:text-on-primary hover:bg-white/10"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => reloadPageWithToast(tBase)}
+                        >
+                            <RotateCw className="size-4" />
+                        </Button>
+                    }
+                />
+                <AppBarUserProfile isDarkBg={true} />
+            </div>
         </div>
     );
 }

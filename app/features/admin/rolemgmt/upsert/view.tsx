@@ -1,17 +1,20 @@
 
 import { PageError } from "@/features/common/shared/components/page-error";
+import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { useSessionStore } from "@/features/session/context";
 
+import { ROLE_DESCRIPTION_MAX_LENGTH, ROLE_NAME_MAX_LENGTH } from "@/domain/common/const/role-const";
 import { baseNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PermissionsContainer } from "./permissions-view";
 import { RoleUpsertContext, RoleUpsertMode, RoleUpsertStore, useRoleUpsertStore } from "./store";
@@ -27,6 +30,7 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
     const { t } = useTranslation([roleMgmtNamespace, baseNamespace]);
     const sessionStore = useSessionStore();
     const storeRef = useRef<RoleUpsertStore | null>(null);
+    const [showDiscardDialog, setShowDiscardDialog] = useState(false);
 
     if (!storeRef.current) {
         storeRef.current = new RoleUpsertStore({
@@ -40,6 +44,14 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
     }
     const store = storeRef.current;
 
+    const handleClose = () => {
+        if (store.hasUnsavedChanges) {
+            setShowDiscardDialog(true);
+        } else {
+            store.onClose();
+        }
+    };
+
     useEffect(() => {
         if (store.initLoadState.isInit) {
             store.loadInitData();
@@ -48,12 +60,12 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
 
     return (
         <RoleUpsertContext.Provider value={store}>
-            <ActionDialog open={true} onOpenChange={() => store.onClose()}>
+            <ActionDialog open={true} onOpenChange={handleClose}>
                 <ActionDialogContent className="max-w-2xl min-h-60 h-full max-h-[700px]">
                     <Observer>
                         {() => {
                             if (store.initLoadState.isLoaded) {
-                                return <ModalInner />;
+                                return <ModalInner onRequestClose={handleClose} />;
                             }
                             if (store.initLoadState.isLoading) {
                                 return (
@@ -77,12 +89,22 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
                     </Observer>
                 </ActionDialogContent>
             </ActionDialog>
+            <ConfirmationDialog
+                open={showDiscardDialog}
+                onOpenChange={setShowDiscardDialog}
+                title="Discard Changes?"
+                description="Unsaved changes will be lost. Do you want to continue?"
+                confirmLabel="Discard Changes"
+                cancelLabel="Cancel"
+                onConfirm={() => store.onClose()}
+                variant="destructive"
+            />
         </RoleUpsertContext.Provider>
     );
 }
 
 
-function ModalInner() {
+function ModalInner({ onRequestClose }: { onRequestClose: () => void }) {
     const { t } = useTranslation([roleMgmtNamespace, baseNamespace]);
     const store = useRoleUpsertStore();
     const dialogTitle = store.isCreateMode ? t("upsert.createTitle", { ns: roleMgmtNamespace }) :
@@ -99,7 +121,7 @@ function ModalInner() {
             {/* Header */}
             <ActionDialogHeader>
                 <ActionDialogTitle>{dialogTitle}</ActionDialogTitle>
-                <ActionDialogCloseButton onClose={() => store.onClose()} />
+                <ActionDialogCloseButton onClose={onRequestClose} />
             </ActionDialogHeader>
 
             {/* Readonly Mode Banner */}
@@ -135,6 +157,7 @@ function ModalInner() {
                                     field={store.formStore.name}
                                     required
                                     disabled={disabled}
+                                    maxLength={ROLE_NAME_MAX_LENGTH}
                                 />
 
                                 {/* Role Description */}
@@ -145,6 +168,8 @@ function ModalInner() {
                                     placeholder={t("fields.description.placeholder", { ns: roleMgmtNamespace })}
                                     field={store.formStore.description}
                                     disabled={disabled}
+                                    maxLength={ROLE_DESCRIPTION_MAX_LENGTH}
+                                    showCharacterCount={true}
                                 />
 
                                 {/* Role Type */}
@@ -178,7 +203,7 @@ function ModalInner() {
                         return (
                             <>
                                 {/* Cancel/Close Button */}
-                                <Button variant="outline" onClick={() => store.onClose()}>
+                                <Button variant="outline" onClick={onRequestClose}>
                                     {t("actions.cancel", { ns: baseNamespace })}
                                 </Button>
 

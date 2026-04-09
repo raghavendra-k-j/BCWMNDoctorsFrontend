@@ -8,7 +8,7 @@ import {
 
 type ActionPopoverContextType = { close: () => void }
 
-const ActionPopoverContext = React.createContext<ActionPopoverContextType | null>(null)
+export const ActionPopoverContext = React.createContext<ActionPopoverContextType | null>(null)
 
 export interface ActionPopoverItemProps {
   id?: string

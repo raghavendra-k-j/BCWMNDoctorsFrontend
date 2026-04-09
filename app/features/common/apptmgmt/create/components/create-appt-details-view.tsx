@@ -54,7 +54,7 @@ export function CreateApptDetailsView({
                     id={doctorId}
                     name={formatFullName(doctorFirstName, doctorLastName, doctorSalutation)}
                     imageUrl={doctorProfilePictureUrl}
-                    typeLabel={t("labels.staff", { ns: baseNamespace })}
+                    typeLabel={t("labels.doctor", { ns: baseNamespace })}
                     subContent={doctorSpeciality ? <span className="text-sm text-secondary">{doctorSpeciality}</span> : null}
                 />
 

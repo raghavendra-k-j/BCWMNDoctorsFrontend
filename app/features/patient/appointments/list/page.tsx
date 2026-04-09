@@ -144,12 +144,11 @@ function ApptPageHeader() {
                                 }
                             />
 
-                            <div className="h-8 w-px bg-default" />
-
-                            <div className="relative min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
+                            <div className="min-w-[220px] max-w-[400px] flex-1 overflow-hidden">
                                 <PersonSelector<StaffListItem>
                                     title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                     placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
+                                    className="!text-sm"
                                     loadOptions={useCallback((query: string) =>
                                         loadDoctors(
                                             store.doctorPageNumber,
@@ -172,14 +171,15 @@ function ApptPageHeader() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
-                                    getSecondaryLabel={(d) => d.staffId}
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                                    getSecondaryLabel={(d) => d.phone || ""}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     displayMode={
                                         store.doctorIdFilters.length > 0
                                             ? "count"
                                             : "list"
                                     }
+                                    countLabel="selected doctors"
                                     pagination={{
                                         currentPage: store.doctorPageNumber,
                                         pageSize: store.doctorPageSize,
@@ -322,7 +322,7 @@ function ApptFiltersBar() {
                             </div>
                         </div>
 
-                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                        <div className="ml-4 w-full max-w-[300px] hidden text-xs md:block">
                             <SearchInput
                                 placeholder={t("filters.patientListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
                                 value={store.searchQuery}

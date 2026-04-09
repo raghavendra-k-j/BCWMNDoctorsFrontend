@@ -12,6 +12,7 @@ import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { commonNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 import { SearchInput } from "@/ui/components/search-input";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -126,12 +127,14 @@ function PatientPreview({ patient }: { patient: PatientListItem }) {
                     sizeClass="size-18 rounded-lg"
                     textSizeClass="text-2xl"
                 />
-                <div className="flex-1 min-w-0">
-                    <div className="font-medium">{patient.name}</div>
+                <div className="flex-1 min-w-0 overflow-hidden">
+                    <div className="font-medium">
+                        <OverflowText text={patient.name} className="max-w-full" />
+                    </div>
                     <div className="text-xs text-secondary mt-1">
                         <div>Hospital No: {patient.hospitalNo || ''}</div>
                         <div>Phone: {patient.phone || ''}</div>
-                        <div>Email: {patient.email || ''}</div>
+                        <div className="flex gap-1">Email: <OverflowText text={patient.email || ''} className="max-w-full" /></div>
                     </div>
                 </div>
             </div>

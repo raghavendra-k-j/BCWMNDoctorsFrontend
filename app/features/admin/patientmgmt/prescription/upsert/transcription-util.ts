@@ -1,43 +1,39 @@
 import { logger } from "@/core/utils/logger";
-import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions, getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
+import { getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
 import type { TranscribeResult } from "@/features/transcribe";
-import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
+import {
+    showApplyTranscriptionError,
+    showApplyTranscriptionSuccess,
+    showNoChangeTranscriptionWarning,
+    showNoVoiceDetectedWarning,
+} from "@/features/transcribe/toast";
 import { z } from "zod";
-import type { MedicineDurationUnitOptions } from "../models";
 import { PrescriptionEditable } from "../models";
-
-/**
- * Formats prescription duration.
- * Code Review: COMPLETED
- */
-export function fmtPrescriptionDuration(duration: string | null, durationUnit: MedicineDurationUnitOptions | null): string {
-    if (!duration || !durationUnit) {
-        return "";
-    }
-    return `${duration} ${durationUnit.label}`;
-}
 
 // Transcription
 // Code Review: COMPLETED
-const TIMING_VALUES = getMedicineIntakeTimingOptions().map((o) => o.value) as [string, ...string[]];
-const UNIT_VALUES = getMedicineDurationUnitOptions().map((o) => o.value) as [string, ...string[]];
+export type PrescriptionCurrentStateItemJson = {
+    medicineName?: string;
+    dose?: string;
+    frequency?: string;
+};
+
+export type PrescriptionCurrentStateJson = {
+    form: PrescriptionCurrentStateItemJson | null;
+    queue: PrescriptionCurrentStateItemJson[];
+};
 
 export const PrescriptionTrascriptionItemSchema = z.object({
     medicineName: z.coerce.string().nullable().catch(null),
     dose: z.coerce.string().nullable().catch(null),
-    medicineTiming: z.enum(TIMING_VALUES).nullable().catch(null),
     frequency: z.string().nullable().catch(null),
-    duration: z.object({
-        value: z.coerce.string().nullable().catch(null),
-        unit: z.enum(UNIT_VALUES).nullable().catch(null),
-    }).nullable().catch(null),
-    instructions: z.coerce.string().nullable().catch(null),
 });
 
 export const PrescriptionTranscriptionSchema = z.object({
     prescriptions: z.array(PrescriptionTrascriptionItemSchema).default([]),
     clearForm: z.boolean().default(false).catch(false),
     clearQueue: z.boolean().default(false).catch(false),
+    noVoiceDetected: z.boolean().default(false).catch(false),
 });
 
 export type PrescriptionTranscription = z.infer<typeof PrescriptionTranscriptionSchema>;
@@ -77,16 +73,6 @@ export function validatePrescriptionTranscriptionItem(
         errors.frequency = `Frequency must be at most ${policy.frequencyMaxLength} characters`;
     }
 
-    // Duration value - max length
-    if (item.duration?.value && item.duration.value.length > policy.durationMaxLength) {
-        errors.duration = `Duration must be at most ${policy.durationMaxLength} characters`;
-    }
-
-    // Instructions - max length
-    if (item.instructions && item.instructions.length > policy.instructionsMaxLength) {
-        errors.instructions = `Instructions must be at most ${policy.instructionsMaxLength} characters`;
-    }
-
     return {
         isValid: Object.keys(errors).length === 0,
         errors
@@ -105,6 +91,27 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
         prescriptions: data.prescriptions ?? [],
         clearForm: data.clearForm ?? false,
         clearQueue: data.clearQueue ?? false,
+        noVoiceDetected: data.noVoiceDetected ?? false,
+    };
+}
+
+function toCurrentStateItem(item: {
+    medicineName: string;
+    dose: string;
+    frequency: string;
+}): PrescriptionCurrentStateItemJson | null {
+    const medicineName = item.medicineName.trim();
+    const dose = item.dose.trim();
+    const frequency = item.frequency.trim();
+
+    if (!medicineName && !dose && !frequency) {
+        return null;
+    }
+
+    return {
+        medicineName: medicineName || undefined,
+        dose: dose || undefined,
+        frequency: frequency || undefined,
     };
 }
 
@@ -112,35 +119,64 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
  * Constructs a prompt template for the AI extraction service.
  * Code Review: COMPLETED
  */
-export function buildPrescriptionPrompt(): string {
+export function buildPrescriptionPrompt({
+    currentForm,
+    queue,
+}: {
+    currentForm: {
+        medicineName: string;
+        dose: string;
+        frequency: string;
+    };
+    queue: Array<{
+        medicineName: string;
+        dose: string;
+        frequency: string;
+    }>;
+}): string {
+    const currentState: PrescriptionCurrentStateJson = {
+        form: toCurrentStateItem(currentForm),
+        queue: queue
+            .map((item) => toCurrentStateItem(item))
+            .filter((item): item is PrescriptionCurrentStateItemJson => item !== null),
+    };
+
     return `
-Extract multiple prescriptions into this exact JSON structure:
+Extract prescriptions into this exact JSON structure:
 {
     "prescriptions": [
         {
             "medicineName": "string | null",
             "dose": "string | null",
-            "medicineTiming": "One of: ${TIMING_VALUES.join(", ")} | null",
-            "frequency": "string | null(use format like 1-0-1, 1-0-0, etc)",
-            "duration": {
-                "value": "number | null",
-                "unit": "One of: ${UNIT_VALUES.join(", ")} | null"
-            },
-            "instructions": "string | null"
+            "frequency": "string | null (format: 1-0-1, 1-0-0, etc)"
         }
     ],
-    "clearForm": "boolean - set to true if user wants to clear/reset the current form (e.g., 'clear form', 'reset', 'clear current', 'clear everything')",
-    "clearQueue": "boolean - set to true if user wants to clear all queue items (e.g., 'clear queue', 'clear all queue items', 'clear everything')"
+    "clearForm": boolean,
+    "clearQueue": boolean,
+    "noVoiceDetected": boolean
 }
-Note:
-- Extract all prescriptions mentioned in the speech into the array
-- If only one prescription is mentioned, still wrap it in the array
-- If any value is not specified or unclear leave it as null, do not make assumptions
-- Each prescription in the array should be a separate medication
-- If user says "clear everything" or "clear all", set both clearForm and clearQueue to true
-- If user says "clear form" or "clear current" or "reset form", set clearForm to true
-- If user says "clear queue" or "clear all queue items", set clearQueue to true
-- Default clearForm and clearQueue to false if not mentioned
+
+Current State:
+${JSON.stringify(currentState)}
+
+Current State includes:
+- "form": values already present in the current prescription form
+- "queue": prescriptions already added in this dialog
+
+Rules:
+- Use Current State as the existing prescription data already entered in this dialog
+- Return only prescriptions that should be added or updated because of this dictation
+- If the dictation does not change Current State, return an empty prescriptions array with "noVoiceDetected": false
+- Always return an array, even for a single prescription
+- If the same medicine is already present in the current form and only dose or frequency changes, "medicineName" may be null
+- Capitalize medicine names (e.g., "paracetamol" → "Paracetamol")
+- Apply minor corrections if needed (e.g., fix spelling of medicine names)
+- Leave unspecified or unclear values as null
+- clearForm: true if "clear form" / "clear current" / "reset form" / "clear everything"
+- clearQueue: true if "clear queue" / "clear all queue items" / "clear everything"
+- If no voice is detected, the recording is empty or silent, or the dictation is too unclear to extract a usable prescription update, do not assume anything and return an empty prescriptions array with "noVoiceDetected": true
+- Otherwise set "noVoiceDetected": false
+- All flags default to false
 `;
 }
 
@@ -169,7 +205,7 @@ export function applyPrescriptionTranscription(
 ): void {
     try {
         const data = parsePrescriptionTranscription(transcriptionResult);
-        const { prescriptions, clearForm, clearQueue } = data;
+        const { prescriptions, clearForm, clearQueue, noVoiceDetected } = data;
 
         // Handle clear actions first
         if (clearQueue) {
@@ -186,7 +222,11 @@ export function applyPrescriptionTranscription(
                 showApplyTranscriptionSuccess();
                 return;
             }
-            showApplyTranscriptionError(null, { message: "No prescriptions found in transcription" });
+            if (noVoiceDetected) {
+                showNoVoiceDetectedWarning();
+                return;
+            }
+            showNoChangeTranscriptionWarning();
             return;
         }
 
@@ -205,20 +245,7 @@ export function applyPrescriptionTranscription(
                 const prescription = new PrescriptionEditable();
                 prescription.setMedicineName(p.medicineName ?? "");
                 prescription.setDose(p.dose ?? "");
-                const intakeTimeOption = p.medicineTiming
-                    ? getMedicineIntakeTimingOptions().find((opt) => opt.value === p.medicineTiming) ?? null
-                    : null;
-                prescription.setIntakeTime(intakeTimeOption);
                 prescription.setFrequency(p.frequency ?? "");
-                const duration = p.duration;
-                if (duration?.value && duration?.unit) {
-                    prescription.setDuration(duration.value);
-                    const durationUnitOption = getMedicineDurationUnitOptions().find((opt) => opt.value === duration.unit) ?? null;
-                    if (durationUnitOption) {
-                        prescription.setDurationUnit(durationUnitOption);
-                    }
-                }
-                prescription.setInstructions(p.instructions ?? "");
 
                 const queueIndex = deps.addToQueue(prescription, null);
 

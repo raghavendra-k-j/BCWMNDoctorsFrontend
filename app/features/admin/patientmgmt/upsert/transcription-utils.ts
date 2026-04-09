@@ -150,24 +150,33 @@ export function handleTranscriptionResult(
                 formStore.name.set(patientData.name);
             }
             if (patientData.hospitalNo) {
-                formStore.hospitalNo.set(patientData.hospitalNo);
+                const isHospitalNoDisabled = formStore.parentStore.isSelfRegistration || (formStore.parentStore.isUpdate && formStore.parentStore.sessionStore.isPatientLoggedIn);
+                if (!isHospitalNoDisabled) {
+                    formStore.hospitalNo.set(patientData.hospitalNo);
+                }
             }
             if (patientData.registrationDate) {
-                const isoDateMatch = patientData.registrationDate.match(/\d{4}-\d{2}-\d{2}/);
-                if (isoDateMatch) {
-                    const parsedDate = new Date(isoDateMatch[0]);
-                    if (!isNaN(parsedDate.getTime())) {
-                        formStore.registrationDate.set(parsedDate);
+                const isRegDateDisabled = formStore.parentStore.sessionStore.isPatientLoggedIn || formStore.parentStore.isSelfRegistration;
+                if (!isRegDateDisabled) {
+                    const isoDateMatch = patientData.registrationDate.match(/\d{4}-\d{2}-\d{2}/);
+                    if (isoDateMatch) {
+                        const parsedDate = new Date(isoDateMatch[0]);
+                        if (!isNaN(parsedDate.getTime())) {
+                            formStore.registrationDate.set(parsedDate);
+                        }
                     }
                 }
             }
             if (patientData.registrationTime) {
-                const timeMatch = patientData.registrationTime.match(/(\d{1,2}):(\d{2})/);
-                if (timeMatch) {
-                    const hours = parseInt(timeMatch[1], 10);
-                    const minutes = parseInt(timeMatch[2], 10);
-                    if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
-                        formStore.registrationTime.set({ hours, minutes });
+                const isRegTimeDisabled = formStore.parentStore.sessionStore.isPatientLoggedIn || formStore.parentStore.isSelfRegistration;
+                if (!isRegTimeDisabled) {
+                    const timeMatch = patientData.registrationTime.match(/(\d{1,2}):(\d{2})/);
+                    if (timeMatch) {
+                        const hours = parseInt(timeMatch[1], 10);
+                        const minutes = parseInt(timeMatch[2], 10);
+                        if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+                            formStore.registrationTime.set({ hours, minutes });
+                        }
                     }
                 }
             }
@@ -196,7 +205,7 @@ export function handleTranscriptionResult(
             if (patientData.accountCreatedBy) {
                 formStore.accountCreatedBy.set(patientData.accountCreatedBy);
             }
-            if (patientData.phone) {
+            if (patientData.phone && !formStore.parentStore.isUpdate) {
                 formStore.phone.set(patientData.phone);
             }
             if (patientData.whatsappNo) {
@@ -281,18 +290,24 @@ export function handleTranscriptionResult(
                 formStore.emergencyContactPhone.set(patientData.emergencyContactPhone);
             }
             if (patientData.branch != null && formStore.parentStore.branchOptions) {
-                const branchIdStr = patientData.branch;
-                const selectedBranch = formStore.parentStore.branchOptions.find(
-                    b => b.branchId === branchIdStr
-                );
-                if (selectedBranch) {
-                    formStore.branch.set(selectedBranch);
-                } else {
-                    logger.warn(`[PatientTranscription] Branch not found with ID: ${patientData.branch}`);
+                const isBranchDisabled = formStore.parentStore.isUpdate && formStore.parentStore.sessionStore.isPatientLoggedIn;
+                if (!formStore.parentStore.isSelfRegistration && !isBranchDisabled) {
+                    const branchIdStr = patientData.branch;
+                    const selectedBranch = formStore.parentStore.branchOptions.find(
+                        b => b.branchId === branchIdStr
+                    );
+                    if (selectedBranch) {
+                        formStore.branch.set(selectedBranch);
+                    } else {
+                        logger.warn(`[PatientTranscription] Branch not found with ID: ${patientData.branch}`);
+                    }
                 }
             }
             if (patientData.regMode) {
-                formStore.regMode.set(patientData.regMode);
+                const isRegModeDisabled = formStore.parentStore.isUpdate && formStore.parentStore.sessionStore.isPatientLoggedIn;
+                if (!formStore.parentStore.isSelfRegistration && !isRegModeDisabled) {
+                    formStore.regMode.set(patientData.regMode);
+                }
             }
         });
 

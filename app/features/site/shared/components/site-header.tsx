@@ -1,8 +1,9 @@
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { MobileRefreshButton } from "@/features/shared/components/mobile-refresh-button";
 import { useSiteStore } from "@/features/site-shell/context";
 import { useSessionStore } from "@/features/session/context";
 import { SiteUserProfile } from "./site-user-profile";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import React from "react";
 import { Link } from "react-router";
@@ -61,15 +62,21 @@ export const SiteHeader = observer(function SiteHeader() {
     <header className="fixed top-0 z-40 w-full bg-white/60 backdrop-blur-md shadow-sm">
       {/* Mobile phone number header */}
       <div className="lg:hidden bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-4 py-3">
-  <div className="flex justify-center">
-    <Link
-      to={NEW_APPOINTMENT_PATH}
-      className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
-    >
-      {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
-    </Link>
-  </div>
-</div>
+        <div className="flex flex-col items-center gap-0.5">
+          <Link
+            to={NEW_APPOINTMENT_PATH}
+            className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
+          >
+            {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
+          </Link>
+          <a
+            href={`tel:${contactInfo.bookingPhone}`}
+            className="text-white hover:text-white/80 transition text-xs cursor-pointer"
+          >
+            Call Us At - {contactInfo.bookingPhone}
+          </a>
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto">
         <div className="px-6 py-3">
@@ -133,6 +140,7 @@ export const SiteHeader = observer(function SiteHeader() {
               )}
             </nav>
             <div className="lg:hidden flex items-center gap-3">
+              <MobileRefreshButton variant="light" />
               {/* Mobile User Profile - only show when logged in */}
               {isLoggedIn && <SiteUserProfile />}
               <button

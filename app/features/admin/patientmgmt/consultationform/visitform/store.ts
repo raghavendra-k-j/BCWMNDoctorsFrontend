@@ -33,7 +33,10 @@ export class VisitFormStore {
     planOfManagement!: FieldState<string>;
     doctorNotes!: FieldState<string>;
     visibleToPatient!: FieldState<boolean>;
-    prescriptions!: FieldState<string>; // This was in the main list in store.ts, seems relevant to visit as "Prescriptions" text field, distinct from the list? Checking store.ts... yes line 88.
+    prescriptions!: FieldState<string>; 
+    consultationMode!: FieldState<string | null>;
+    branch!: FieldState<number | null>;
+    branchName!: FieldState<string>;
 
     constructor(private form: FieldsController, private sessionStore: SessionStore) {
         makeAutoObservable(this);
@@ -69,8 +72,9 @@ export class VisitFormStore {
             // Optional field, no validator needed
         });
 
-        // Initialize seenBy with current logged-in user's name
-        const currentUserName = this.sessionStore.adminUser?.fullName || "";
+        // Initialize seenBy with current logged-in user's name and salutation
+        //27-03-2026 current-user doctor saluation is added
+        const currentUserName = this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser.fullNameWithSalutation : "";
         this.seenBy = this.form.field<string>("seenBy", currentUserName, {
             // validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
         });
@@ -108,6 +112,10 @@ export class VisitFormStore {
         this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
             validator: composeRules<boolean>([])
         });
+
+        this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
+        this.branch = this.form.field<number | null>("branch", null);
+        this.branchName = this.form.field<string>("branchName", "");
     }
 
     /**
@@ -149,7 +157,9 @@ export class VisitFormStore {
         this.risks.set(consultation.risks || "");
         this.planOfManagement.set(consultation.planOfManagement || "");
         this.doctorNotes.set(consultation.doctorPrivateNotes || "");
-
+        this.consultationMode.set(consultation.consultationMode || "Online");
+        this.branch.set(consultation.branchId || null);
+        // branchName is set from populateForm in parent store using branchOptions lookup
     }
 
     reset() {
@@ -163,7 +173,8 @@ export class VisitFormStore {
         this.visitType.set("");
         this.visitCategory.set("");
         this.status.set("");
-        this.seenBy.set(this.sessionStore.adminUser.fullName);
+        //27-03-2026 current-user doctor saluation is added
+        this.seenBy.set(this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser.fullNameWithSalutation : "");
         this.chiefComplaints.set("");
         this.symptoms.set("");
         this.diagnosis.set("");
@@ -172,6 +183,8 @@ export class VisitFormStore {
         this.prescriptions.set("");
         this.doctorNotes.set("");
         this.visibleToPatient.set(false);
+        this.consultationMode.set("Online");
+        // branch reset in top-level store
 
         // Clear errors after resetting values so they don't show by default
         this.visitType.clearError();

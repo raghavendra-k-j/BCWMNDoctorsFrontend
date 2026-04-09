@@ -1,7 +1,7 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PrescriptionDataStore } from "../prescription/store";
 import { MedicalHistoryTab, type AllMedicalHistoryData, type AllMedicalHistoryDataProvider } from "./models";
@@ -78,6 +78,7 @@ export class MedicalHistoryDataStore {
             isMounted: observable,
             _activeTab: observable.ref,
             readOnly: observable,
+            hasUnsavedChanges: computed,
         });
     }
 
@@ -111,6 +112,19 @@ export class MedicalHistoryDataStore {
         this.personalHistoryStore.setDataProvider(dataProvider.personalHistoryProvider);
         this.drugAllergiesStore.setDataProvider(dataProvider.drugAllergiesProvider);
         this.prescriptionStore.setDataProvider(dataProvider.currentMedicationsProvider);
+    }
+
+    get hasUnsavedChanges() {
+        if (this.readOnly) {
+            return false;
+        }
+
+        return this.pastMedicalHistoryStore.hasUnsavedChanges
+            || this.surgicalHistoryStore.hasUnsavedChanges
+            || this.familyHistoryStore.hasUnsavedChanges
+            || this.personalHistoryStore.hasUnsavedChanges
+            || this.drugAllergiesStore.hasUnsavedChanges
+            || this.prescriptionStore.hasUnsavedChanges;
     }
 
     getData({ 

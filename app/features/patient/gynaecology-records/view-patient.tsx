@@ -21,7 +21,7 @@ export function ViewPatientDetails({ onBack, data, mode = "admin" }: ViewPatient
             <PatientRecordsTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
             {/* Content Area */}
-            <div className="flex-1 overflow-auto p-2 sm:p-6">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-2 pb-20 sm:pb-6 sm:p-6">
                 {/* Mobile View */}
                 <div className="md:hidden">
                     <MobilePatientView data={data} activeTab={activeTab} />

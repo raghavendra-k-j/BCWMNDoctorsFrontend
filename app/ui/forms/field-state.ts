@@ -4,7 +4,9 @@ import type { FieldValidator, FieldStateOptions } from "./field-state.types";
 export class FieldState<T> {
     value: T;
     error?: string;
+    warning?: string;
     validator?: FieldValidator<T>;
+    warningValidator?: FieldValidator<T>;
 
     _touched = false;
     _disabled = false;
@@ -12,11 +14,13 @@ export class FieldState<T> {
     constructor(initialValue: T, options?: FieldStateOptions<T>) {
         this.value = initialValue;
         this.validator = options?.validator;
+        this.warningValidator = options?.warningValidator;
         this._disabled = options?.disabled ?? false;
 
         makeObservable(this, {
             value: observable.ref,
             error: observable,
+            warning: observable,
             _touched: observable,
             _disabled: observable,
             set: action,
@@ -33,14 +37,22 @@ export class FieldState<T> {
         if (this.validator) {
             this.error = this.validator(newVal) || undefined;
         }
+        if (this.warningValidator) {
+            this.warning = this.warningValidator(newVal) || undefined;
+        }
     }
 
     validate(): boolean {
-        if (!this.validator) {
+        if (this.validator) {
+            this.error = this.validator(this.value) || undefined;
+        } else {
             this.error = undefined;
-            return true;
         }
-        this.error = this.validator(this.value) || undefined;
+        if (this.warningValidator) {
+            this.warning = this.warningValidator(this.value) || undefined;
+        } else {
+            this.warning = undefined;
+        }
         return !this.error;
     }
 
