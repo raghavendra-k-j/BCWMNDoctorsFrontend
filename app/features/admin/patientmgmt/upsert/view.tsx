@@ -108,7 +108,6 @@ function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
     const NAME_MAX_LENGTH = PATIENT_FULL_NAME_MAX_LENGTH;
-    const today = formatInputDateString(new Date());
     const yesterdayDate = new Date();
     yesterdayDate.setDate(yesterdayDate.getDate() - 1);
 
@@ -179,7 +178,6 @@ function BasicInformation() {
                                 clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
                                 toYear={new Date().getFullYear()}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                                max={today}
                             />
 
 
