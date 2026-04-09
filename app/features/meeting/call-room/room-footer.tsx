@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import type { ReactNode } from "react";
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { isDocumentPiPSupported } from "../../../ui/utils/document-pip";
 import { isScreenSharingSupported } from "../../../ui/utils/screen-share";
 import { MeetingAction } from "../components/action-button";
@@ -21,7 +22,9 @@ import {
     VideoToggleButton
 } from "../components/call-buttons";
 import { PopoverMenu } from "../components/popover-menu";
+import { showEndCallConfirmationToast } from "../components/toast";
 import { useMeetingStore } from "../context";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { isMobileDevice, MobileCameraFacingMode } from "../core/device-specs";
 import { MediaDeviceState, MeetingViewMode } from "../models";
 import { OpenedCallPanel } from "./models";
@@ -43,8 +46,31 @@ function FooterControl({ children, className = "" }: { children: ReactNode; clas
 export function CallRoomFooter({ className }: { className?: string }) {
     const callRoomStore = useCallRoomStore();
     const meetingStore = useMeetingStore();
+    const inAppStore = useOptionalInAppMeetingStore();
     const t = callRoomStore.t;
     const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
+    const isDoctor = callRoomStore.localParticipant.role === AttendeeRole.DOCTOR;
+
+    const handleEndCall = async () => {
+        if (!isDoctor) {
+            // Patient - show confirmation toast
+            showEndCallConfirmationToast(t, async () => {
+                await callRoomStore.leave({ shouldEndMeeting: false });
+            });
+        } else {
+            // Doctor - check if minimized
+            const isMinimizedDoctor = inAppStore && inAppStore.isMinimized;
+            if (isMinimizedDoctor) {
+                // Set explicit close flag for PostCallView to handle
+                inAppStore.setExplicitDoctorClose(true);
+            }
+            await callRoomStore.leave({ shouldEndMeeting: true });
+            // Close in-app view immediately for minimized doctor (prevents post-call from showing)
+            if (isMinimizedDoctor) {
+                inAppStore.close();
+            }
+        }
+    };
 
     return (
         <div className="flex justify-center items-center gap-1.5 @sm:gap-2 p-2 @sm:p-3 @md:p-4 shrink-0 meeting-room-footer">
@@ -235,7 +261,7 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         <MeetingAction
                             icon={Phone}
                             label={t("footer.endCall")}
-                            onClick={() => callRoomStore.leave()}
+                            onClick={handleEndCall}
                             variant="destructive"
                             isLoading={callRoomStore.leaveState.isLoading}
                         />

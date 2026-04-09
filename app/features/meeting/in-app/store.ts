@@ -95,6 +95,9 @@ export class InAppMeetingStore {
     /** Tracks if the end call confirmation toast is currently active */
     private _isEndCallToastActive: boolean = false;
 
+    /** Tracks if the doctor explicitly closed the meeting while in minimized mode */
+    private _isExplicitDoctorClose: boolean = false;
+
 
     constructor() {
         makeObservable(this, {
@@ -123,6 +126,8 @@ export class InAppMeetingStore {
             hasAnyRecommendation: computed,
             isEndCallToastActive: computed,
             setEndCallToastActive: action,
+            isExplicitDoctorClose: computed,
+            setExplicitDoctorClose: action,
         });
 
         // Auto-dismiss end call toast when state changes
@@ -221,6 +226,16 @@ export class InAppMeetingStore {
     /** Set the end call confirmation toast active state */
     setEndCallToastActive(active: boolean) {
         this._isEndCallToastActive = active;
+    }
+
+    /** Whether the doctor explicitly closed the meeting while in minimized mode */
+    get isExplicitDoctorClose() {
+        return this._isExplicitDoctorClose;
+    }
+
+    /** Set the explicit doctor close flag */
+    setExplicitDoctorClose(value: boolean) {
+        this._isExplicitDoctorClose = value;
     }
 
     //#endregion
