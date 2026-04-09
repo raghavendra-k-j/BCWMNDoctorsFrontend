@@ -381,7 +381,11 @@ function ApptFiltersBar() {
 
                         <div className="ml-4 w-full max-w-[300px] hidden text-xs md:block">
                             <SearchInput
-                                placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
+                                placeholder={
+                                    store.actor.sessionRole.type.isDoctor
+                                        ? t("filters.adminListPageSearchPlaceholderDoctor", { ns: apptMgmtNamespace })
+                                        : t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })
+                                }
                                 value={store.searchQuery}
                                 onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
