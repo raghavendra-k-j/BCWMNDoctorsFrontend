@@ -92,6 +92,7 @@ export class ConsultationFormStore {
   // UI State
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
+  fallbackApptId: string | null = null;
   selectedItems: Set<number> = new Set();
   activeTab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment' = 'form';
 
@@ -401,9 +402,13 @@ export class ConsultationFormStore {
 
     logger.debug("Form populated with consultation data:", { consultationData });
 
-    // Load appointment details into visitApptStore if consultation has an appointment
-    if (consultationData.appointmentId && consultationData.appointmentId !== 0) {
-      await this.visitApptStore.onVisitDetailsLoaded(String(consultationData.appointmentId));
+    this.fallbackApptId =
+      consultationData.appointmentId && consultationData.appointmentId !== 0
+        ? String(consultationData.appointmentId)
+        : null;
+
+    if (this.fallbackApptId) {
+      await this.visitApptStore.onVisitDetailsLoaded(this.fallbackApptId);
     }
 
     // Load previous visit data for sidebar display
@@ -855,6 +860,10 @@ export class ConsultationFormStore {
     logger.info("Form populated with consultation data");
   }
 
+  private getLinkedApptIdForSave(): string | null {
+    return this.visitApptStore.optApptDetails?.apptId || this.fallbackApptId || null;
+  }
+
   resetForm() {
     this.visitForm.reset();
     this.labsScans.reset();
@@ -862,6 +871,7 @@ export class ConsultationFormStore {
 
     this.prescriptionStore.clearPrescriptions();
     this.parentVisitId = 0;
+    this.fallbackApptId = null;
 
     // Reset branch to default online
     const onlineBranch = this.branchStore.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
@@ -1138,14 +1148,13 @@ export class ConsultationFormStore {
 
     // Use visitApptStore for apptId and completeAppt
     // When apptId is null, completeAppt should also be null (domain-oriented)
-    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const apptId: string | null = this.getLinkedApptIdForSave();
     const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
 
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
       visitId: Number(this.visitForm.visitNumber.value) || 0,
       parentVisitId: this.parentVisitId,
-      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
@@ -1276,7 +1285,7 @@ export class ConsultationFormStore {
 
     // Use visitApptStore for apptId and completeAppt
     // When apptId is null, completeAppt should also be null (domain-oriented)
-    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const apptId: string | null = this.getLinkedApptIdForSave();
     const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
 
     // Build request body directly from current form state
@@ -1284,7 +1293,6 @@ export class ConsultationFormStore {
       visitHistoryId: Number(this.editingConsultationId),
       visitId: Number(this.visitForm.visitNumber.value),
       parentVisitId: this.parentVisitId,
-      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",

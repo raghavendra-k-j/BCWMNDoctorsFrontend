@@ -88,6 +88,7 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      clearSubmitError: action,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
@@ -175,8 +176,17 @@ export class GynacAddStore {
   //endregion
 
   //region Operations
+  clearSubmitError() {
+    runInAction(() => {
+      if (this.submitState.isError) {
+        this.submitState = DataState.init();
+      }
+    });
+  }
+
   async submit(onSuccess: () => void) {
     logger.debug("Submitting gynac visit");
+    this.clearSubmitError();
     const isFormValid = this.form.validateForm();
     const errorMessages: string[] = [];
 
@@ -233,7 +243,10 @@ export class GynacAddStore {
         result = await GynacService.createVisit(payload);
       }
       if (result.isError()) throw result.getError();
-      runInAction(() => this.submitState = DataState.data(undefined));
+      runInAction(() => {
+        this.submitState = DataState.data(undefined);
+        this.isSubmitting = false;
+      });
       successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
       onSuccess();

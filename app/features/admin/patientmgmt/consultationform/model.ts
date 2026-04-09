@@ -296,7 +296,6 @@ export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
     parentVisitId: number;
-    appointmentId: string | null;
     visitCategory: string;
     visitType: string;
     patientId: string;
