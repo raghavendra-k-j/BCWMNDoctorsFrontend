@@ -239,7 +239,7 @@ function ConfigsTable({ t }: ConfigsTableProps) {
             },
             {
                 id: "actions",
-                headerRenderFn: () => t('table.columns.actions', { ns: configMgmtNamespace }),
+                headerRenderFn: () => "",
                 cellRenderFn: (config: ConfigItem) => (
                     <ActionCell
                         actions={[

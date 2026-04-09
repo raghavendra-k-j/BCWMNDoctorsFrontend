@@ -261,7 +261,7 @@ export function ApptListTable(props: ApptListTableProps) {
         if (hasAnyAction) {
             cols.push({
                 id: 'actions',
-                headerRenderFn: () => t("apptListTable.actions", { ns: apptMgmtNamespace }),
+                headerRenderFn: () => "",
                 cellRenderFn: (appt) => (
                     <div onClick={(e) => e.stopPropagation()} className="flex justify-end">
                         <ApptActions appt={appt} props={props} />

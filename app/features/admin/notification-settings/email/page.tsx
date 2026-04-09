@@ -176,7 +176,7 @@ function EmailTemplates() {
         },
         {
             id: "actions",
-            headerRenderFn: () => "Actions",
+            headerRenderFn: () => "",
             cellRenderFn: (template) => (
                 <div className="flex gap-2">
                     <Button variant="ghost" size="sm">

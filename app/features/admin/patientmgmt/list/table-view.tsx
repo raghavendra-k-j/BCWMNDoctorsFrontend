@@ -142,7 +142,7 @@ export function PatientTableView() {
         if (hasActions) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => t('actions', { ns: commonNamespace }),
+                headerRenderFn: () => "",
                 sticky: 'right',
                 cellRenderFn: (patient) => (
                     <ActionCell

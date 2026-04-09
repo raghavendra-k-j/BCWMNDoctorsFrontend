@@ -409,7 +409,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
 
             {
                 id: "actions",
-                headerRenderFn: () => store.t("actions_label", { ns: patientNamespace }),
+                headerRenderFn: () => "",
                 cellRenderFn: (r) => {
                     const sessionStore = useSessionStore();
                     const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
