@@ -9,7 +9,6 @@ import {
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { staffMgmtNamespace } from '@/i18n/namespaces';
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -143,17 +142,6 @@ function BasicInformationView() {
                                 optionDisabledMessage={() => store.t('fields.role.superAdminDisabledHint', { ns: staffMgmtNamespace })}
                             />
 
-                            {!store.isUpdate && (
-                                <PasswordFormField
-                                    id="input-password"
-                                    placeholder={store.t('fields.password.placeholder', { ns: staffMgmtNamespace })}
-                                    className="col-span-4"
-                                    required={true}
-                                    label={store.t('fields.password.label', { ns: staffMgmtNamespace })}
-                                    autoComplete="new-password"
-                                    field={store.formStore.password}
-                                />
-                            )}
                         </div>
                     </div>
 
