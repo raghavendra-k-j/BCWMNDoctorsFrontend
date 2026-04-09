@@ -484,6 +484,8 @@ export class PatientFormStore {
         reaction(
             () => this.maritalStatus.value,
             (maritalStatus) => {
+                if (this.parentStore.initDataState.isLoading) return;
+
                 if (maritalStatus) {
                     if (maritalStatus.toLowerCase() === "single") {
                         this.salutation.set("Ms");
