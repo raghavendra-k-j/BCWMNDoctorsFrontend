@@ -42,7 +42,7 @@ export function StaffTableView() {
                     );
                 },
                 sticky: "left",
-                width: { kind: "flex", min: 220 },
+                width: { kind: "flex", min: 220, max: 280 },
             },
             {
                 id: "email",
