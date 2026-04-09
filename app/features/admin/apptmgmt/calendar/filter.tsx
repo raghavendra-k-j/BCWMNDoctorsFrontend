@@ -468,7 +468,7 @@ function ApptStatusFilter() {
                                     onCheckedChange={() => store.toggleStatus(status)}
                                     className="size-3.5 data-[state=checked]:bg-primary-500 data-[state=checked]:border-primary-500"
                                 />
-                                <span className="text-[13px] text-neutral-700 group-hover:text-neutral-900 transition-colors truncate">
+                                <span className="text-sm-m text-neutral-700 group-hover:text-neutral-900 transition-colors truncate">
                                     {apptDerivedUserStatuses[status]}
                                 </span>
                             </label>
@@ -498,7 +498,7 @@ function PaymentStatusFilter() {
                                     onCheckedChange={() => store.togglePaymentStatus(status)}
                                     className="size-3.5 data-[state=checked]:bg-primary-500 data-[state=checked]:border-primary-500"
                                 />
-                                <span className="text-[13px] text-neutral-700 group-hover:text-neutral-900 transition-colors truncate">
+                                <span className="text-sm-m text-neutral-700 group-hover:text-neutral-900 transition-colors truncate">
                                     {apptPaymentDerivedStatuses[status]}
                                 </span>
                             </label>

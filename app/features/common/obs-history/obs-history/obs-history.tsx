@@ -186,11 +186,11 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
 
                         {/* Header: title + year + actions */}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-primary">
+                          <span className="text-sm-m font-semibold text-primary">
                             {t("table.columns.pregnancy_no")} #{pregnancyNo}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[13px] font-medium text-secondary bg-muted/60 border border-default px-2 py-1 rounded">
+                            <span className="text-sm-m font-medium text-secondary bg-muted/60 border border-default px-2 py-1 rounded">
                               {year}
                             </span>
                             {canView && (
@@ -198,7 +198,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                                 variant="outline"
                                 size="sm"
                                 type="button"
-                                className="h-[30px] px-2.5 text-[13px] gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
+                                className="h-[30px] px-2.5 text-sm-m gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
                                 onClick={() => handleView(index, row)}
                               >
                                 <Eye size={11} />

@@ -12,5 +12,6 @@ import { LoginView } from "./view";
 export default function StaffLoginPage() {
     const [searchParams] = useSearchParams();
     const redirectPath = getRedirectPath(searchParams, adminHomeRoute);
-    return <LoginView userType={UserType.STAFF} redirectPath={redirectPath} />;
+    const identifier = searchParams.get("identifier") ?? undefined;
+    return <LoginView userType={UserType.STAFF} redirectPath={redirectPath} prefillIdentifier={identifier} />;
 }

@@ -271,15 +271,15 @@ function AddressInformationView() {
                     <FormDataItem
                         label={t('field_address_line1_label', { ns: patientManagementNamespace })}
                         value={patientDetails.addressLine1}
-                        className="@2xs/addr:col-span-12 @4xl/addr:col-span-6"
+                        className="@2xs/addr:col-span-12 @4xl/addr:col-span-12"
                     />
 
                     {/* Address Line 2 */}
-                    <FormDataItem
+                    {/* <FormDataItem
                         label={t('field_address_line2_label', { ns: patientManagementNamespace })}
                         value={patientDetails.addressLine2}
                         className="@2xs/addr:col-span-12 @4xl/addr:col-span-6"
-                    />
+                    /> */}
 
                     {/* City */}
                     <FormDataItem

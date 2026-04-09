@@ -152,7 +152,7 @@ export function ObstetricHistoryReadView({
                                                                 <p className="font-semibold text-on-surface">{item.outCome || item.outcome || "-"}</p>
                                                             </div>
                                                             <div>
-                                                                <p className="text-secondary font-medium">{t("fields.delivery_mode.label")}</p>
+                                                                <p className="text-secondary font-medium">{(item.outCome || item.outcome) === "Termination" ? "Termination Mode" : t("fields.delivery_mode.label")}</p>
                                                                 <p className="font-semibold text-on-surface">{item.deliveryMode || "-"}</p>
                                                             </div>
                                                             <div>

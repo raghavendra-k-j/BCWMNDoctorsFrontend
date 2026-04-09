@@ -98,7 +98,7 @@ export function PersonSelector<T>({
                             <Button
                                 variant="outline"
                                 className={cn(
-                                    "w-full justify-between font-normal h-auto py-2 px-3 min-h-[40px] items-start whitespace-normal min-w-0",
+                                    "w-full justify-between font-normal py-0 px-3 items-center whitespace-normal min-w-0",
                                     selectedIds.length > 0 ? "border-primary ring-1 ring-primary/20" : "border-default",
                                     className
                                 )}
@@ -131,7 +131,7 @@ export function PersonSelector<T>({
                                         ))
                                     )}
                                 </div>
-                                <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2 mt-1.5" />
+                                <ChevronDown className="shrink-0 opacity-50 ml-2" />
                             </Button>
                         }
                         itemRenderer={(item, isSelected, toggle) => (
