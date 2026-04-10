@@ -13,15 +13,15 @@ type AdminPageTitleProps = {
  */
 export function AdminPageTitle({ title, icon: Icon }: AdminPageTitleProps) {
     return (
-        <h1 className="text-sm font-semibold flex items-center gap-1 text-default">
-            {Icon && <Icon className="size-4 mr-2" />}
-            <span>{title}</span>
+        <h1 className="flex min-w-0 items-center gap-1 text-sm font-semibold text-default">
+            {Icon && <Icon className="mr-2 size-4 shrink-0" />}
+            <span className="min-w-0">{title}</span>
         </h1>
     );
 }
 
 const adminPageCrumbItemVariants = cva(
-    "text-base-m font-normal flex items-center gap-1",
+    "text-base-m font-normal flex min-w-0 items-center gap-1",
     {
         variants: {
             variant: {
@@ -54,8 +54,8 @@ type AdminPageCrumbItemProps = VariantProps<typeof adminPageCrumbItemVariants> &
 export function AdminPageCrumb({ title, variant = 'active', icon: Icon, onClick, to }: AdminPageCrumbItemProps) {
     const content = (
         <>
-            {Icon && <Icon className="size-4 mr-2" />}
-            <span>{title}</span>
+            {Icon && <Icon className="mr-2 size-4 shrink-0" />}
+            <span className="min-w-0">{title}</span>
         </>
     );
     if (to) {
@@ -88,6 +88,6 @@ export function AdminPageCrumb({ title, variant = 'active', icon: Icon, onClick,
  */
 export function AdminPageCrumbSeparator() {
     return (
-        <span className="text-secondary text-sm mx-2">/</span>
+        <span className="mx-2 shrink-0 text-sm text-secondary">/</span>
     );
 }

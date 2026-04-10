@@ -8,7 +8,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { canCreateStaff } from "@/features/shared/permissions";
 import { adminDoctorListRoute, adminStaffDetailsProfileRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
-import { baseNamespace, staffMgmtNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -23,7 +23,7 @@ import { StaffUpsertForm } from "../upsert/view";
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([staffMgmtNewNamespace, staffMgmtNamespace, baseNamespace]);
+    const { t } = useTranslation([staffMgmtNamespace, baseNamespace]);
 
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
@@ -55,15 +55,15 @@ export default function AdminNewUserPage() {
     }
 
     const { listTitle, listIcon, listRoute, newTitle } = routeType === StaffListRouteType.DOCTORS ? {
-        listTitle: t('listPage.title.doctor'),
+        listTitle: t('listPage.title.doctor', { ns: staffMgmtNamespace }),
         listIcon: Stethoscope,
         listRoute: adminDoctorListRoute,
-        newTitle: t('upsert.title.doctor'),
+        newTitle: t('staffUpsert.title.doctor', { ns: staffMgmtNamespace }),
     } : {
-        listTitle: t('listPage.title.staff'),
+        listTitle: t('listPage.title.staff', { ns: staffMgmtNamespace }),
         listIcon: Users,
         listRoute: adminStaffsListRoute,
-        newTitle: t('upsert.title.staff'),
+        newTitle: t('staffUpsert.title.staff', { ns: staffMgmtNamespace }),
     };
 
     return (<AdminMain scrollable={false}>
