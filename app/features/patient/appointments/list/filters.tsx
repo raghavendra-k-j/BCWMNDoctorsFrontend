@@ -51,7 +51,7 @@ export function ApptAdvancedFilterDrawer() {
         const et = endTime !== undefined ? endTime : store.createdEndTime;
         if (s) s.setHours(store.useCreatedTime && st ? st.hours : 0, store.useCreatedTime && st ? st.minutes : 0, 0, 0);
         if (e) e.setHours(store.useCreatedTime && et ? et.hours : 23, store.useCreatedTime && et ? et.minutes : 59, 59, 999);
-        runInAction(() => { store.createdDateError = validateDateFilterRange(s, e, true); });
+        runInAction(() => { store.createdDateError = validateDateFilterRange(s, e); });
     };
 
 
@@ -437,7 +437,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime, true);
+                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
                                         placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
@@ -508,7 +508,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime, true);
+                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
                                         placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}

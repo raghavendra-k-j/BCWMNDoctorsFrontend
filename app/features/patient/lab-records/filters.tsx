@@ -28,7 +28,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
   useEffect(() => {
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
-    setDateError(validateDateFilterRange(start, end, true));
+    setDateError(validateDateFilterRange(start, end));
   }, [fromDate, toDate]);
 
   // sync local state when popover opens
