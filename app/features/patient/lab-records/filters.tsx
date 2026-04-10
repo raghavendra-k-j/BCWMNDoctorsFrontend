@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Input } from "@/ui/components/input";
 import { usePatientLabRecordsStore } from "./store";
-import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { FieldError } from "@/ui/components/field/field";
 import { errorToast } from "@/ui/components/toast";
 import { FilterCard } from "@/ui/components/filter/card";
@@ -22,7 +22,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
   const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [dateError, setDateError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<DateFilterErrors | null>(null);
 
   // validate dates whenever they change
   useEffect(() => {
@@ -130,6 +130,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
               value={fromDate ? new Date(fromDate) : null}
               onDateChange={(v) => setFromDate(v ? formatLocalDateIso(v) : "")}
             />
+            {dateError?.start && <div className="mt-1"><FieldError>{dateError.start}</FieldError></div>}
           </div>
           <div>
             <label className="text-xs font-medium text-secondary mb-1.5 block">
@@ -140,9 +141,9 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
               value={toDate ? new Date(toDate) : null}
               onDateChange={(v) => setToDate(v ? formatLocalDateIso(v) : "")}
             />
+            {dateError?.end && <div className="mt-1"><FieldError>{dateError.end}</FieldError></div>}
           </div>
         </div>
-        {dateError && <FieldError>{dateError}</FieldError>}
       </FilterSection>
 
       {/* Location Filter */}

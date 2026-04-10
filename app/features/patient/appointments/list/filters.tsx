@@ -41,7 +41,7 @@ export function ApptAdvancedFilterDrawer() {
         const et = endTime !== undefined ? endTime : store.apptEndTime;
         if (s) s.setHours(store.useApptTime && st ? st.hours : 0, store.useApptTime && st ? st.minutes : 0, 0, 0);
         if (e) e.setHours(store.useApptTime && et ? et.hours : 23, store.useApptTime && et ? et.minutes : 59, 59, 999);
-        runInAction(() => { store.apptDateError = validateDateFilterRange(s, e); });
+        runInAction(() => { store.apptDateError = validateDateFilterRange(s, e, true); });
     };
 
     const revalidateCreatedDate = (startTime?: typeof store.createdStartTime, endTime?: typeof store.createdEndTime) => {
@@ -253,7 +253,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime);
+                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime, true);
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
@@ -267,8 +267,8 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
+                                {store.apptDateError?.start && <div className="mt-1"><FieldError>{store.apptDateError.start}</FieldError></div>}
                             </div>
-
                             {store.useApptTime && <div className="my-0.5" />}
 
                             {/* End Range */}
@@ -325,7 +325,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime);
+                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime, true);
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
@@ -339,12 +339,9 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
+                                {store.apptDateError?.end && <div className="mt-1"><FieldError>{store.apptDateError.end}</FieldError></div>}
                             </div>
                         </div>
-
-                        {store.apptDateError && (
-                            <FieldError>{store.apptDateError}</FieldError>
-                        )}
 
                         {store.startDateValue && !store.endDateValue && (
                             <FieldWarning>
@@ -450,8 +447,8 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
+                                {store.createdDateError?.start && <div className="mt-1"><FieldError>{store.createdDateError.start}</FieldError></div>}
                             </div>
-
                             {store.useCreatedTime && <div className="my-0.5" />}
 
                             {/* To Date */}
@@ -521,12 +518,9 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
+                                {store.createdDateError?.end && <div className="mt-1"><FieldError>{store.createdDateError.end}</FieldError></div>}
                             </div>
                         </div>
-
-                        {store.createdDateError && (
-                            <FieldError>{store.createdDateError}</FieldError>
-                        )}
 
                         {store.createdStartDateValue && !store.createdEndDateValue && (
                             <FieldWarning>

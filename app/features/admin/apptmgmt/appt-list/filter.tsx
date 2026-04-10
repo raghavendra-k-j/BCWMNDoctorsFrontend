@@ -267,7 +267,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     }
 
                                                     runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
                                                         store.syncDateFilterTabs();
                                                     });
                                                 }}
@@ -281,6 +281,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.start && <div className="mt-1"><FieldError>{store.apptDateError.start}</FieldError></div>}
                                     </div>
 
                                     {store.useApptTime && <div className="my-0.5" />}
@@ -339,7 +340,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     }
 
                                                     runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
                                                         store.syncDateFilterTabs();
                                                     });
                                                 }}
@@ -353,12 +354,9 @@ export function ApptAdvancedFilterDrawer() {
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.end && <div className="mt-1"><FieldError>{store.apptDateError.end}</FieldError></div>}
                                     </div>
                                 </div>
-
-                                {store.apptDateError && (
-                                    <FieldError>{store.apptDateError}</FieldError>
-                                )}
 
                                 {store.startDateValue && !store.endDateValue && (
                                     <FieldWarning>
@@ -465,6 +463,7 @@ export function ApptAdvancedFilterDrawer() {
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.start && <div className="mt-1"><FieldError>{store.createdDateError.start}</FieldError></div>}
                                 </div>
 
                                 {store.useCreatedTime && <div className="my-0.5" />}
@@ -536,12 +535,9 @@ export function ApptAdvancedFilterDrawer() {
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.end && <div className="mt-1"><FieldError>{store.createdDateError.end}</FieldError></div>}
                                 </div>
                             </div>
-
-                            {store.createdDateError && (
-                                <FieldError>{store.createdDateError}</FieldError>
-                            )}
 
                             {store.createdStartDateValue && !store.createdEndDateValue && (
                                 <FieldWarning>
