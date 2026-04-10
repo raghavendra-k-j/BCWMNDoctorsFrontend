@@ -41,7 +41,7 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
 
     
     useEffect(() => {
-        callRoomStore.onMaximizeMeeting = () => inAppStore?.maximize();
+        callRoomStore.onMaximizeMeeting = inAppStore ? () => inAppStore.maximize() : null;
         const disposer = reaction(
             () => inAppStore?.isMinimized ?? false,
             (isMinimized) => {

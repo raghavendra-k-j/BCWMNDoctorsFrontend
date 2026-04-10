@@ -134,6 +134,11 @@ export class ParticipantStore {
         return this.removeUserState.get(userId) ?? DataState.init();
     }
 
+    get isCurrentParticipantDoctor(): boolean {
+        return this.callRoomStore.localParticipant.role === AttendeeRole.DOCTOR;
+    }
+
+
     async removeUser(userId: number): Promise<void> {
         if (!this.canRemoveParticipants) {
             logger.warn("User does not have permission to remove participants");

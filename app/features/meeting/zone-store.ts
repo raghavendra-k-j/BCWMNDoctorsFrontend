@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { CallExitContext } from "./call-room/models";
 import { DeviceStore } from "./device-store";
 import { HeartbeatStore } from "./heartbeat-store";
 import {
@@ -59,6 +60,8 @@ export class MeetingZoneStore {
 
     // Call Room Params
     callRoomParams: CallRoomParams | null = null;
+    /** Rich metadata describing how the most recent call exit happened. */
+    callExitContext: CallExitContext | null = null;
     postCallReason: PostCallReason | null = null;
     postCallErrorCode: number | null = null;
 
@@ -80,6 +83,7 @@ export class MeetingZoneStore {
         makeObservable(this, {
             callPhase: observable.ref,
             initState: observable.ref,
+            callExitContext: observable.ref,
             postCallReason: observable,
             postCallErrorCode: observable,
         });
@@ -101,6 +105,7 @@ export class MeetingZoneStore {
         navigator.mediaDevices.addEventListener('devicechange', this.deviceStore.syncDevices);
 
         // Reset post call state
+        this.callExitContext = null;
         this.postCallReason = null;
         this.postCallErrorCode = null;
 
@@ -302,17 +307,22 @@ export class MeetingZoneStore {
     enterCallRoom(callRoomParams: CallRoomParams): void {
         runInAction(() => {
             this.callRoomParams = callRoomParams;
+            this.callExitContext = null;
+            this.postCallReason = null;
+            this.postCallErrorCode = null;
             this.callPhase = CallPhase.CALL_ROOM;
         });
     }
 
-    enterPostCall(reason: PostCallReason = PostCallReason.ENDED_BY_USER, errorCode?: number): void {
+    /**
+     * Transitions the meeting lifecycle into post-call using the supplied exit context.
+     */
+    enterPostCall(exitContext: CallExitContext): void {
         runInAction(() => {
             this.callPhase = CallPhase.POST_CALL;
-            this.postCallReason = reason;
-            if (errorCode !== undefined) {
-                this.postCallErrorCode = errorCode;
-            }
+            this.callExitContext = exitContext;
+            this.postCallReason = exitContext.postCallReason;
+            this.postCallErrorCode = exitContext.postCallErrorCode ?? null;
         });
     }
     //#endregion
