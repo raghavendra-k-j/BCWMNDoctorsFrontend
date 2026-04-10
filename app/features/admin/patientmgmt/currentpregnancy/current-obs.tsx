@@ -26,8 +26,8 @@ export const PregnancyStatusForm = observer(({
             <div className="space-y-3">
                 <Observer>
                     {() => (
-                        <div className="flex flex-col gap-2">
-                            <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-2 shrink-0">
                                 <span className="text-sm  text-black">Woman&apos;s Status</span>
                                 <span className="text-destructive font-bold">*</span>
                             </div>

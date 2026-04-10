@@ -12,15 +12,6 @@ import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
 import type { TranscribeResult } from "@/features/transcribe";
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { PREGNANCY_OUTCOMES } from "@/domain/common/const/currentpregancy-const";
-import { TextField } from "@/ui/components/text-field/text-field";
-import { RadioGroup, RadioGroupItem } from "@/ui/components/radio/radio-group";
-import type { PregnancyStatus } from "./const";
-
-
-// ============================================================================
-// TRANSCRIPTION PROMPT GENERATOR
-// ============================================================================
-
 /**
  * Generates prompt for current pregnancy data extraction
  */
@@ -186,6 +177,8 @@ interface PregnantFieldsProps {
  * Hides: Pregnancy Outcome, Pregnancy End Date
  */
 import { formatDateShort } from "@/core/utils/date-fmt";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { GestationalAgeInput, getGALabelForStatus, getEndDateLabelsForStatus } from "./component";
 
 export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
     const { t } = useTranslation([pregnancyNamespace]);
@@ -243,11 +236,12 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                         </div>
 
                         {/* GA at recorded date (static snapshot) */}
-                        <TextField
+                        <TextFormField
                             id={`${idPrefix}-gestational-age-recorded`}
                             label={recordedAtLabel}
                             field={store.gestationalAge as any}
                             disabled={true}
+
                             placeholder="-"
                         />
 
@@ -258,7 +252,7 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                                 // Returns null when pregnancy has ended (outcome selected).
                                 const currentGA = store.currentGestationalAge;
                                 return (
-                                    <TextField
+                                    <TextFormField
                                         id={`${idPrefix}-current-ga`}
                                         label="Current GA"
                                         field={{ value: currentGA ?? "", set: () => { } } as any}
@@ -281,45 +275,52 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                             disabled={disabled}
                         />
 
-                        {/* Outcome Section */}
-                        <div className="md:col-span-2 space-y-4 pt-4 border-t border-slate-100 mt-2">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <SelectFormField
-                                    id={`${idPrefix}-pregnant-outcome`}
-                                    label="Pregnancy Outcome"
-                                    placeholder="Select outcome..."
-                                    field={store.pregnancyOutcome}
-                                    options={Array.from(PREGNANCY_OUTCOMES)}
-                                    optionValue={(option: string) => option}
-                                    optionLabel={(option: string) => option}
-                                    disabled={disabled}
-                                />
+                        {/* Outcome Section — Only shown in edit mode (not in create or view) */}
 
-                                {/* Conditional Outcome Date — only shown when a valid clinical outcome is selected */}
-                                <Observer>
-                                    {() => {
-                                        const outcome = store.pregnancyOutcome.value;
-                                        const isValidOutcome = outcome && outcome !== "Pregnant";
+                        {store.isEditing && (
+                            <div className="md:col-span-2   ">
 
-                                        return isValidOutcome ? (
-                                            <DateFormField
-                                                id={`${idPrefix}-pregnant-outcome-date`}
-                                                label={`${outcome} Date`}
-                                                placeholder={`Select ${outcome.toLowerCase()} date...`}
-                                                field={store.pregnancyEndDate}
-                                                disabled={disabled}
-                                                required
-                                                max={formatInputDateString(new Date())}
-                                            />
-                                        ) : null;
-                                    }}
-                                </Observer>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <SelectFormField
+                                        id={`${idPrefix}-pregnant-outcome`}
+                                        label="Pregnancy Outcome"
+                                        placeholder="Select outcome..."
+                                        field={store.pregnancyOutcome}
+                                        options={Array.from(PREGNANCY_OUTCOMES)}
+                                        optionValue={(option: string) => option}
+                                        optionLabel={(option: string) => option}
+                                        disabled={disabled}
+
+                                    />
+
+                                    {/* Conditional Outcome Date — only shown when a valid clinical outcome is selected */}
+                                    <Observer>
+                                        {() => {
+                                            const outcome = store.pregnancyOutcome.value;
+                                            const isValidOutcome = outcome && outcome !== "Pregnant";
+
+                                            return isValidOutcome ? (
+                                                <DateFormField
+                                                    id={`${idPrefix}-pregnant-outcome-date`}
+                                                    label={`${outcome} Date`}
+                                                    placeholder={`Select ${outcome.toLowerCase()} date...`}
+                                                    field={store.pregnancyEndDate}
+                                                    disabled={disabled}
+                                                    required
+                                                    max={formatInputDateString(new Date())}
+                                                />
+                                            ) : null;
+                                        }}
+                                    </Observer>
+                                </div>
                             </div>
-                        </div>
+
+                        )
+                        }
                     </div>
                 );
             }}
-        </Observer>
+        </Observer >
     );
 }
 
@@ -343,21 +344,8 @@ export function PostPregnancyFields({ idPrefix, disabled, status }: PostPregnanc
     const { t } = useTranslation([pregnancyNamespace]);
     const store = useCurrentPregnancyStore();
 
-    const endDateLabel =
-        status === "Mother (PNC)" ? "Delivery Date" :
-            status === "Post-Termination" ? "Termination Date" :
-                "Miscarriage Date";
-
-    const endDatePlaceholder =
-        status === "Mother (PNC)" ? "Select delivery date..." :
-            status === "Post-Termination" ? "Select termination date..." :
-                "Select miscarriage date...";
-
-    // Min date for delivery: must be after 24 weeks gestation (approx 168 days before today as a proxy)
-    // For termination/miscarriage: 4–24 weeks range — no absolute floor without LMP, so optional
-    const minDeliveryDate = status === "Mother (PNC)"
-        ? formatInputDateString(new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000))
-        : undefined;
+    const { label: endDateLabel, placeholder: endDatePlaceholder } = getEndDateLabelsForStatus(status);
+    const gaLabel = getGALabelForStatus(status);
 
     return (
         <Observer>
@@ -374,27 +362,24 @@ export function PostPregnancyFields({ idPrefix, disabled, status }: PostPregnanc
                                 disabled={disabled}
                                 required
                                 max={formatInputDateString(new Date())}
-                            // min={minDeliveryDate}
                             />
                         </div>
 
-                        {/* GA at Outcome (Calculated) */}
-                        <TextField
-                            id={`${idPrefix}-gestational-age-outcome`}
-                            label={status === "Mother (PNC)" ? "GA At Delivery" :
-                                status === "Post-Termination" ? "GA At Termination" :
-                                    "GA At Miscarriage"}
-                            field={store.gestationalAge as any}
-
-                            placeholder="Enter GA"
+                        {/* GA at Outcome — reusable split input */}
+                        <GestationalAgeInput
+                            id={`${idPrefix}-ga`}
+                            label={gaLabel}
+                            field={store.gestationalAge}
+                            disabled={disabled}
+                            readOnly={store.isReadOnly}
                         />
                     </div>
 
                     {/* Optional fields */}
                     <div>
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
+                        {/* <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
                             Optional
-                        </p>
+                        </p> */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <DateFormField
                                 id={`${idPrefix}-lmp-date`}
@@ -496,7 +481,7 @@ export function PregnancyFormFields({
                                 ) : null}
                             </Observer>
                         </div>
-                        <TextField
+                        <TextFormField
                             id={`${idPrefix}-gestational-age`}
                             label="Gestational Age"
                             field={store.gestationalAge as any}
@@ -513,16 +498,18 @@ export function PregnancyFormFields({
                             optionLabel={(option: string) => option}
                             disabled={disabled}
                         />
-                        <SelectFormField
-                            id={`${idPrefix}-pregnancy-outcome`}
-                            label="Pregnancy Outcome"
-                            placeholder="Select outcome..."
-                            field={store.pregnancyOutcome}
-                            options={Array.from(PREGNANCY_OUTCOMES)}
-                            optionValue={(option: string) => option}
-                            optionLabel={(option: string) => option}
-                            disabled={disabled}
-                        />
+                        {store.isEditing && (
+                            <SelectFormField
+                                id={`${idPrefix}-pregnancy-outcome`}
+                                label="Pregnancy Outcome"
+                                placeholder="Select outcome..."
+                                field={store.pregnancyOutcome}
+                                options={Array.from(PREGNANCY_OUTCOMES)}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                disabled={disabled}
+                            />
+                        )}
                     </div>
 
                     {store.pregnancyOutcome.value && (
