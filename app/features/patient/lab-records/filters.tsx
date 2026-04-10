@@ -5,8 +5,10 @@ import { usePatientLabRecordsStore } from "./store";
 import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { FieldError } from "@/ui/components/field/field";
 import { errorToast } from "@/ui/components/toast";
-import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
+import { DateInput } from "@/ui/components/date-input/date-input";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 type Props = {
   includeSearch?: boolean;
@@ -101,12 +103,12 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
       activeFiltersCount={getActiveFiltersCount()}
       onApply={apply}
       onClear={clearAll}
-      width="w-80"
+      width="w-[calc(100vw-2rem)] sm:w-[400px]"
     >
       {includeSearch && (
         <FilterSection label="Search" count={localSearch ? 1 : 0}>
           <Input
-            placeholder="Search lab records..."
+            placeholder="Search By repoort type or hospital/facility name..."
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
           />
@@ -118,27 +120,25 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
         label="Date Range"
         count={(fromDate || toDate) ? 1 : 0}
       >
-        <div className="grid grid-cols-2 gap-3 mb-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
           <div>
-            <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+            <label className="text-xs font-medium text-secondary mb-1.5 block">
               Start Date
             </label>
-            <Input
-              type="date"
-              className="text-sm h-9"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+            <DateInput
+              className="w-full"
+              value={fromDate ? new Date(fromDate) : null}
+              onDateChange={(v) => setFromDate(v ? formatLocalDateIso(v) : "")}
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+            <label className="text-xs font-medium text-secondary mb-1.5 block">
               End Date
             </label>
-            <Input
-              type="date"
-              className="text-sm h-9"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+            <DateInput
+              className="w-full"
+              value={toDate ? new Date(toDate) : null}
+              onDateChange={(v) => setToDate(v ? formatLocalDateIso(v) : "")}
             />
           </div>
         </div>
