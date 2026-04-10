@@ -8,7 +8,7 @@ import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import {
-    User, MapPin, Users, AlertCircle, ChevronDown,
+    User, MapPin, Users, AlertCircle,
 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 
@@ -88,20 +88,23 @@ export function PatientPortalProfileReadView() {
                 {/* ── Tabbed content card ──────────────────────────── */}
                 <div className="bg-surface rounded-xl border border-default shadow-sm overflow-hidden">
 
-                    {/* Mobile: dropdown */}
-                    <div className="lg:hidden border-b border-default px-3 py-2">
-                        <div className="relative">
-                            <select
-                                value={activeTab}
-                                onChange={(e) => setActiveTab(e.target.value as TabId)}
-                                className="w-full appearance-none bg-background border border-default rounded-lg px-3 py-1.5 text-sm font-medium text-default pr-8 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    {/* Mobile: scrollable tab bar */}
+                    <div className="lg:hidden flex overflow-x-auto no-scrollbar border-b border-default">
+                        {TABS.map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                className={cn(
+                                    "flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors shrink-0",
+                                    activeTab === tab.id
+                                        ? "border-primary text-primary bg-primary/5"
+                                        : "border-transparent text-secondary hover:text-default"
+                                )}
                             >
-                                {TABS.map((t) => (
-                                    <option key={t.id} value={t.id}>{t.label}</option>
-                                ))}
-                            </select>
-                            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-secondary pointer-events-none" />
-                        </div>
+                                {tab.icon}
+                                {tab.label}
+                            </button>
+                        ))}
                     </div>
 
                     {/* Desktop: tab bar */}
@@ -154,11 +157,11 @@ function Field({ label, value, className }: {
 }) {
     return (
         <div className={cn("flex flex-col gap-0.5", className)}>
-            <span className="text-xs font-medium text-secondary uppercase tracking-wide leading-none">
+            <span className="text-[10px] lg:text-xs font-medium text-secondary uppercase tracking-wide leading-none">
                 {label}
             </span>
             <span className={cn(
-                "text-sm leading-snug break-words",
+                "text-xs lg:text-sm leading-snug break-words",
                 value ? "text-default font-medium" : "text-secondary italic"
             )}>
                 {value || "Not provided"}
@@ -188,7 +191,7 @@ function SectionBlock({ title, children }: { title: string; children: React.Reac
     return (
         <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-primary-700 uppercase tracking-widest whitespace-nowrap">
+                <span className="text-[10px] lg:text-xs font-semibold text-primary-700 uppercase tracking-wider whitespace-nowrap">
                     {title}
                 </span>
                 <div className="flex-1 h-px bg-primary-50/60 border-t border-default" />
