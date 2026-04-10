@@ -257,7 +257,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
-                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                    //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useApptTime && (
                                         <TimeInput
@@ -329,7 +329,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
-                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                    //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useApptTime && (
                                         <TimeInput
@@ -343,17 +343,17 @@ export function ApptAdvancedFilterDrawer() {
                             </div>
                         </div>
 
-                        {store.startDateValue && !store.endDateValue && (
+                        {/* {store.startDateValue && !store.endDateValue && (
                             <FieldWarning>
                                 {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
                             </FieldWarning>
-                        )}
+                        )} */}
 
-                        {!store.startDateValue && store.endDateValue && (
+                        {/* {!store.startDateValue && store.endDateValue && (
                             <FieldWarning>
                                 {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
                             </FieldWarning>
-                        )}
+                        )} */}
                     </FilterSection>
 
                     {/* ─── Created Date Section ─── */}
@@ -437,7 +437,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
-                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                    //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useCreatedTime && (
                                         <TimeInput
@@ -508,7 +508,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
-                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                    //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useCreatedTime && (
                                         <TimeInput
@@ -522,7 +522,7 @@ export function ApptAdvancedFilterDrawer() {
                             </div>
                         </div>
 
-                        {store.createdStartDateValue && !store.createdEndDateValue && (
+                        {/* {store.createdStartDateValue && !store.createdEndDateValue && (
                             <FieldWarning>
                                 {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
                             </FieldWarning>
@@ -532,7 +532,7 @@ export function ApptAdvancedFilterDrawer() {
                             <FieldWarning>
                                 {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
                             </FieldWarning>
-                        )}
+                        )} */}
                     </FilterSection>
 
                     {/* ─── Doctor Filter ─── */}
