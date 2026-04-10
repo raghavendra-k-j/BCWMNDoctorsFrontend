@@ -5,9 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
 import { MeetingPageRoot } from "../components/page-components";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
+import { createUserExitRequest } from "./call-exit-request-factory";
 import { MiniTimer } from "./meeting-timer";
+import { CallExitSource, InAppClosePolicy } from "./models";
+import { requestConfirmedInAppExit } from "./request-confirmed-in-app-exit";
 import { CallRoomAppBar } from "./room-appbar";
 import { CallRoomFooter } from "./room-footer";
 import { CallRoomStreamArea } from "./room-stream-area";
@@ -137,6 +141,7 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
  */
 function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     const t = callRoomStore.t;
+    const inAppStore = useOptionalInAppMeetingStore();
 
     return (
         <div className={cn(
@@ -160,7 +165,31 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
                     <MeetingAction
                         icon={Phone}
                         label={t("footer.endCall")}
-                        onClick={() => callRoomStore.leave()}
+                        onClick={async () => {
+                            if (inAppStore && callRoomStore.participantStore.isCurrentParticipantDoctor) {
+                                requestConfirmedInAppExit({
+                                    t,
+                                    inAppStore,
+                                    callRoomStore,
+                                    source: CallExitSource.CALL_ROOM_MINI_CONTROLS,
+                                });
+                                return;
+                            }
+
+                            const shouldCloseInAppWindow = inAppStore?.isMinimized ?? false;
+
+                            await callRoomStore.requestCallExit(
+                                createUserExitRequest({
+                                    source: CallExitSource.CALL_ROOM_MINI_CONTROLS,
+                                    shouldEndMeeting: callRoomStore.participantStore.isCurrentParticipantDoctor,
+                                    closePolicy: shouldCloseInAppWindow ? InAppClosePolicy.IF_MINIMIZED : InAppClosePolicy.NEVER,
+                                })
+                            );
+
+                            if (shouldCloseInAppWindow) {
+                                inAppStore?.close();
+                            }
+                        }}
                         variant="destructive"
                         isLoading={callRoomStore.leaveState.isLoading}
                     />

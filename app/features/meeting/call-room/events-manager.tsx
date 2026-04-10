@@ -3,7 +3,8 @@ import { showChatMessageToast, showParticipantJoinedToast, showParticipantLeftTo
 import { CALL_SOUND_FILES } from "../constants";
 import { ConnectionState, type ConnectionChangePayload } from "../core/meeting-client";
 import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
-import { PostCallReason, type DeviceChangePayload } from "../models";
+import { CallPhase, PostCallReason, type DeviceChangePayload } from "../models";
+import { createTransportClosedExitRequest, createTransportFailedExitRequest } from "./call-exit-request-factory";
 import { OpenedCallPanel } from "./models";
 import type { CallRoomStore } from "./store";
 
@@ -230,13 +231,13 @@ export class MeetingEventsManager {
     private onConnectionChange(payload: ConnectionChangePayload) {
         logger.debug("Connection change event received:", payload);
 
-        if (payload.state === ConnectionState.Closed) {
-            // Exit PiP before transitioning — ensures DOM is moved back to main window
-            // before React unmounts CallRoomView on phase transition
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
+        // Skip if another exit path already transitioned to POST_CALL
+        if (this.callRoomStore.meetingZone.callPhase === CallPhase.POST_CALL) {
+            logger.debug("Already in POST_CALL, skipping duplicate transition");
+            return;
+        }
 
+        if (payload.state === ConnectionState.Closed) {
             let reason = PostCallReason.ENDED_BY_USER;
 
             if (payload.reason === "ended by host") {
@@ -246,19 +247,14 @@ export class MeetingEventsManager {
             }
 
             logger.info(`Session ended (${reason}), transitioning to post-call`);
-            this.meetingZone.enterPostCall(reason);
+            void this.callRoomStore.requestCallExit(createTransportClosedExitRequest(reason));
 
         } else if (payload.state === ConnectionState.Reconnecting) {
             logger.info("Connection reconnecting...");
 
         } else if (payload.state === ConnectionState.Fail) {
-            // Exit PiP before transitioning
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
-
             logger.error("Connection failed:", payload.reason, payload.errorCode);
-            this.meetingZone.enterPostCall(PostCallReason.CONNECTION_FAILED, payload.errorCode);
+            void this.callRoomStore.requestCallExit(createTransportFailedExitRequest(payload.errorCode));
         }
     }
     //#endregion

@@ -22,6 +22,8 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { createUserExitRequest } from "@/features/meeting/call-room/call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy } from "@/features/meeting/call-room/models";
 import { MEETING_CONST } from "@/features/meeting/constants";
 import { CallPhase } from "@/features/meeting/models";
 import { CallRoomStore } from "@/features/meeting/call-room/store";
@@ -356,7 +358,13 @@ export class InAppMeetingStore {
     /** Leave the active call if one exists (properly releases media tracks) */
     async leaveActiveCall() {
         if (this.callRoomStore) {
-            await this.callRoomStore.leave();
+            await this.callRoomStore.requestCallExit(
+                createUserExitRequest({
+                    source: CallExitSource.IN_APP_STORE_EXIT,
+                    shouldEndMeeting: this.callRoomStore.participantStore.isCurrentParticipantDoctor,
+                    closePolicy: InAppClosePolicy.ALWAYS,
+                })
+            );
         }
     }
 

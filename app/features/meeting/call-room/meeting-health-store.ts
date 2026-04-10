@@ -1,7 +1,11 @@
 import { logger } from "@/core/utils/logger";
 import { MEETING_CONST, MEETING_ERROR_CODES } from "../constants";
 import { dismissNoParticipantsToast, showNoParticipantsToast } from "../components/toast";
-import { PostCallReason } from "../models";
+import {
+    createHeartbeatJoinedAnotherSessionExitRequest,
+    createHeartbeatMeetingCompletedExitRequest,
+    createNoParticipantsExitRequest,
+} from "./call-exit-request-factory";
 import type { CallRoomStore } from "./store";
 
 /**
@@ -103,12 +107,9 @@ export class MeetingHealthStore {
 
     async leaveMeetingSinceNoParticipants() {
         dismissNoParticipantsToast();
-        // Exit PiP before leaving — ensures DOM is moved back before phase transition
-        if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-            this.callRoomStore.miniPlayerStore.togglePip();
-        }
-        await this.callRoomStore.leave();
-        this.meetingZone.enterPostCall(PostCallReason.NO_PARTICIPANTS);
+        await this.callRoomStore.requestCallExit(
+            createNoParticipantsExitRequest(this.callRoomStore.participantStore.isCurrentParticipantDoctor)
+        );
     }
 
     dismissNoParticipantsWarning() {
@@ -121,20 +122,18 @@ export class MeetingHealthStore {
         if (this._hasHandledHeartbeatError) return;
         const error = this.meetingZone.heartbeatStore.appError;
         if (error?.code === MEETING_ERROR_CODES.MEETING_SESSION_TOKEN_NOT_FOUND) {
+            // If the call was ended because of session token not found,
+            // Then end call for the current user.
             this._hasHandledHeartbeatError = true;
-            // Exit PiP before leaving — ensures DOM is moved back before phase transition
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
-            await this.callRoomStore.leave({ shouldEndMeeting: false });
-            this.meetingZone.enterPostCall(PostCallReason.JOINED_ANOTHER_SESSION);
-        } else if (error?.code === MEETING_ERROR_CODES.MEETING_APPT_COMPLETED) {
+            await this.callRoomStore.requestCallExit(createHeartbeatJoinedAnotherSessionExitRequest());
+        }
+        else if (error?.code === MEETING_ERROR_CODES.MEETING_APPT_COMPLETED) {
+            // If the call was ended because of meeting completed,
+            // Then end call + if doctor, end meeting too.
             this._hasHandledHeartbeatError = true;
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
-            await this.callRoomStore.leave({ shouldEndMeeting: false });
-            this.meetingZone.enterPostCall(PostCallReason.MEETING_COMPLETED);
+            await this.callRoomStore.requestCallExit(
+                createHeartbeatMeetingCompletedExitRequest(this.callRoomStore.participantStore.isCurrentParticipantDoctor)
+            );
         }
     }
     //#endregion
