@@ -40,7 +40,7 @@ export function calculatePostnatalAge(deliveryDateStr: string | null | undefined
         if (diffDays < 0) return "-";
 
         if (diffDays === 1) return "1 day";
-        return `${diffDays} d `;
+        return `${diffDays} D `;
     } catch {
         return "-";
     }

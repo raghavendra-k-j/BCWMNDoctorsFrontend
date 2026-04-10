@@ -150,10 +150,14 @@ export class CurrentPregnancyStore {
     setStatus(next: string | null) {
         this.status = next;
         this.statusField.set(next);
-        this.pregnancyOutcome.set(next); // Sync the outcome field to trigger validator reactions
 
+        // Map status to outcome only for ending clinical outcomes. 
+        // If "Pregnant", clear the outcome field.
         if (next === "Pregnant") {
+            this.pregnancyOutcome.set(null);
             this.pregnancyEndDate.set(null as any);
+        } else {
+            this.pregnancyOutcome.set(next);
         }
     }
 
