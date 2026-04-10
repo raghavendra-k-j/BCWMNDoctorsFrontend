@@ -21,7 +21,7 @@ export interface YearFormFieldProps {
     disabled?: boolean
     allowClear?: boolean
     className?: string
-    maxYear?: number  // ✅ new prop
+    maxYear?: number  //  new prop
 }
 
 const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
@@ -38,7 +38,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
             disabled = false,
             allowClear = true,
             className,
-            maxYear,  // ✅ new prop
+            maxYear,  //  new prop
         },
         ref
     ) => {
@@ -58,7 +58,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
         };
 
         const handleYearSelect = (year: number) => {
-            if (maxYear !== undefined && year > maxYear) return;  // ✅ block future years
+            if (maxYear !== undefined && year > maxYear) return;  //  block future years
             setPendingYear(year);
         };
 
@@ -117,10 +117,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                         type="button"
                                         variant="destructive"
                                         size="sm"
-                                        onClick={() => {
-                                            field.set(null);
-                                            setIsOpen(false);
-                                        }}
+                                        onClick={() => setIsOpen(false)}
                                         className="flex-1"
                                     >
                                         Close
@@ -179,7 +176,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                         {/* Year grid (5 columns) */}
                                         <div className="grid grid-cols-5 gap-2 mb-3">
                                             {years.map((year) => {
-                                                const isFuture = maxYear !== undefined && year > maxYear;  // ✅
+                                                const isFuture = maxYear !== undefined && year > maxYear;
                                                 return (
                                                     <Button
                                                         key={year}
@@ -187,8 +184,8 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                                         variant={pendingYear === year ? "default" : "secondary"}
                                                         size="sm"
                                                         onClick={() => handleYearSelect(year)}
-                                                        className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}  // ✅
-                                                        disabled={isFuture}  // ✅
+                                                        className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}
+                                                        disabled={isFuture}
                                                     >
                                                         {year}
                                                     </Button>
