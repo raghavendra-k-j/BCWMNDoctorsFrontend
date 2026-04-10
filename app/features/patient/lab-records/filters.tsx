@@ -28,7 +28,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
   useEffect(() => {
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
-    setDateError(validateDateFilterRange(start, end));
+    setDateError(validateDateFilterRange(start, end, true));
   }, [fromDate, toDate]);
 
   // sync local state when popover opens
@@ -117,7 +117,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
 
       {/* Date Range */}
       <FilterSection
-        label="Date Range"
+        label="Performed Date"
         count={(fromDate || toDate) ? 1 : 0}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">

@@ -32,7 +32,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   useEffect(() => {
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
-    setDateError(validateDateFilterRange(start, end));
+    setDateError(validateDateFilterRange(start, end, true));
   }, [fromDate, toDate]);
 
   // Sync local state when popover opens
