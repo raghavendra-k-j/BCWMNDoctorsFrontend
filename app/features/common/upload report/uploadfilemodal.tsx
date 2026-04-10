@@ -94,8 +94,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                             </ActionDialogTitle>
                         </ActionDialogHeader>
 
-                        <ActionDialogBody className="p-6">
-                            <div className="grid grid-cols-2 gap-6">
+                        <ActionDialogBody className="p-6 @container">
+                            <div className="grid grid-cols-1 gap-6 @md:grid-cols-2">
                                 {/* Report Type */}
                                 <div className="space-y-2">
                                     <Label>
@@ -148,7 +148,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* Source & Facility */}
-                                <div className="col-span-2 grid grid-cols-2 gap-6">
+                                <div className="col-span-1 @md:col-span-2 grid grid-cols-1 gap-6 @md:grid-cols-2">
                                     <div className="space-y-2">
                                         <Label>
                                             {store.t("where_test_done_label", { ns: patientNamespace })}{" "}
@@ -207,7 +207,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* File Upload */}
-                                <div className="col-span-2 space-y-2">
+                                <div className="col-span-1 @md:col-span-2 space-y-2">
                                     <Label>
                                         {store.t("upload_report_title", { ns: patientNamespace })} <span className="text-destructive">*</span>
                                     </Label>
@@ -291,7 +291,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* Description */}
-                                <div className="col-span-2">
+                                <div className="col-span-1 @md:col-span-2">
                                     <TextareaFormField
                                         rows={3}
                                         label={store.t("description_optional_label", { ns: patientNamespace })}

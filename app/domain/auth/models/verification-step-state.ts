@@ -7,6 +7,7 @@ export const VerificationStepStateSchema = z.object({
     maskedIdentifier: z.string().nullable(),
     otpSessionData: OtpSessionDataSchema.nullable(),
     mustVerify: z.boolean(),
+    canEditIdentifier: z.boolean(),
 });
 
 export type VerificationStepState = z.infer<typeof VerificationStepStateSchema>;

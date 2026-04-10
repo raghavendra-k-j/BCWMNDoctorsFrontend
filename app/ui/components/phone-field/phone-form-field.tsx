@@ -104,12 +104,10 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
             <Observer>
                 {() => {
                     const error = field.errorMessage;
-                    const displayError = error || (showLimitWarning && maxLength ? `Cannot exceed ${maxLength} Characters` : null);
 
-                    return displayError ? (
+                    return error ? (
                         <FieldError
-                            errors={[{ message: displayError }]}
-                            className={cn(!error && showLimitWarning ? "text-warning-500 " : "")}
+                            errors={[{ message: error }]}
                         />
                     ) : null;
                 }}

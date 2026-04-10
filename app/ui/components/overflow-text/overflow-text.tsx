@@ -57,7 +57,7 @@ export function OverflowText({
                 content={text}
                 contentProps={{
                     variant: "light",
-                    className: cn("max-w-xs", tooltipClassName),
+                    className: cn("max-w-xs break-words", tooltipClassName),
                 }}
             />
         );

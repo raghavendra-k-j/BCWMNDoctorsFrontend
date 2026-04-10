@@ -9,8 +9,6 @@ import { useRecordingNavigationController } from "@/features/shared/components/r
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { ApiError } from "@/infra/api/api-error";
-import { DataState } from "@/ui/utils/data-state";
-import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -198,19 +196,6 @@ function PageInner({ onBack }: AncAddPageProps) {
                 />
               );
             }
-          }
-
-          if (store.submitState?.isError) {
-            return (
-              <PageError
-                error={store.submitState.error}
-                onRetry={() => {
-                  runInAction(() => {
-                    store.submitState = DataState.init();
-                  });
-                }}
-              />
-            );
           }
 
           return (

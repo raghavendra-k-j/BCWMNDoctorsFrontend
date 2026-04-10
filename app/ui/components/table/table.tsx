@@ -10,7 +10,7 @@ const Table = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <table
     ref={ref}
-    className={cn("min-w-full caption-bottom text-sm", className)}
+    className={cn("min-w-full caption-bottom [font-size:var(--font-size-default)]", className)}
     {...props}
   />
 ))
@@ -74,7 +74,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-9 px-4 text-left align-middle font-semibold text-secondary bg-(--table-header-bg) [&:has([role=checkbox])]:pr-0",
+      "h-9 px-4 text-left align-middle font-semibold text-secondary bg-(--table-header-bg) [font-size:var(--font-size-secondary)] [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

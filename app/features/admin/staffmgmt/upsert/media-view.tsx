@@ -77,6 +77,7 @@ export function StaffDigitalSignatureView() {
                             maxSize: 'staffUpsert.photoUpload.maxSize',
                             change: 'staffUpsert.signUpload.change',
                             remove: 'staffUpsert.signUpload.delete',
+                            view: 'staffUpsert.signUpload.view',
                             ns: staffMgmtNamespace
                         }}
 

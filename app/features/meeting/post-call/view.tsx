@@ -72,6 +72,28 @@ function AutoCloseOnCompleted({
 }
 
 /**
+ * Handles auto-closing the in-app window when doctor explicitly ends call while minimized.
+ * Renders nothing but manages the auto-close effect.
+ */
+function AutoCloseOnExplicitDoctorEnd({
+    inAppStore
+}: {
+    inAppStore: InAppMeetingStore | null;
+}) {
+    return (
+        <Observer>
+            {() => {
+                if (inAppStore?.isExplicitDoctorClose && inAppStore?.isMinimized) {
+                    inAppStore.close();
+                    inAppStore.setExplicitDoctorClose(false);
+                }
+                return null;
+            }}
+        </Observer>
+    );
+}
+
+/**
  * Renders the main content card for the post-call screen, including status icons and messages.
  * Handles actions like rejoining the meeting, returning home, or closing the window based on the call end reason.
  */
@@ -112,6 +134,7 @@ function PostCallCard() {
                             isInAppMode={isInAppMode}
                             inAppStore={inAppStore}
                         />
+                        <AutoCloseOnExplicitDoctorEnd inAppStore={inAppStore} />
                         <div className="rounded-2xl overflow-hidden bg-(--meeting-surface) border border-(--meeting-border-strong)">
                             <PostCallIcon
                                 isCompleted={isCompleted}

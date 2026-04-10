@@ -222,7 +222,13 @@
         "close": "Close",
         "move": "Move",
         "minimizeToMove": "Minimize first to move",
-        "moreOptions": "More options"
+        "moreOptions": "More options",
+        "endCallConfirmation": {
+            "title": "End Meeting?",
+            "description": "Are you sure you want to end the meeting for all participants?",
+            "confirmLabel": "End Meeting",
+            "cancelLabel": "Cancel"
+        }
     },
     "participants": {
         "title": "Participants",

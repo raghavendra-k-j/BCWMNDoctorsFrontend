@@ -5,6 +5,7 @@ import { AccountSetupStepSchema } from "./account-setup-step";
 import { OtpDeliveryChannelSchema } from "@/domain/common/models/otp-delivery-channel";
 import { AccountSetupStateSchema } from "./account-setup-state";
 import { parseLoginRes } from "@/domain/common/utils/current-user-helper";
+import { AspectRatioSchema } from "@/domain/common/models/apect-ratio";
 
 
 export const AccountSetupDataSchema = z.object({
@@ -81,10 +82,29 @@ export const SetupDoctorProfileReqSchema = z.object({
     speciality: z.string(),
     registrationNo: z.string(),
     careerStartDate: z.string(),
-    registrationCertificate: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
-    digitalSignature: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
+    registrationCertificate: typeof File !== "undefined" ? z.instanceof(File).nullable().optional() : z.any().nullable().optional(),
+    digitalSignature: typeof File !== "undefined" ? z.instanceof(File).nullable().optional() : z.any().nullable().optional(),
 });
 export type SetupDoctorProfileReq = z.infer<typeof SetupDoctorProfileReqSchema>;
+
+export const DoctorProfilePrefillResSchema = z.object({
+    qualification: z.string().nullable(),
+    speciality: z.string().nullable(),
+    registrationNo: z.string().nullable(),
+    careerStartDate: z.string().nullable(),
+    yearsOfExperience: z.number().nullable(),
+    registrationCertificateUrl: z.string().nullable(),
+    digitalSignatureUrl: z.string().nullable(),
+    qualificationMaxLength: z.number(),
+    specialityMaxLength: z.number(),
+    registrationNoMaxLength: z.number(),
+    registrationCertificateMaxFileSizeInBytes: z.number(),
+    registrationCertificateAllowedExtensions: z.array(z.string()),
+    digitalSignatureMaxFileSizeInBytes: z.number(),
+    digitalSignatureAllowedExtensions: z.array(z.string()),
+    digitalSignatureAspectRatio: AspectRatioSchema,
+});
+export type DoctorProfilePrefillRes = z.infer<typeof DoctorProfilePrefillResSchema>;
 
 
 
@@ -94,4 +114,9 @@ export const AccountSetupStateResSchema = z.object({
 });
 export type AccountSetupStateRes = z.infer<typeof AccountSetupStateResSchema>;
 export const ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED = "ACCOUNT_SETUP_ALREADY_COMPLETED";
-export const ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED = "ACCOUNT_SETUP_TOKEN_EXPIRED";
+export const ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED = "ACCOUNT_SETUP_TOKEN_EXPIRED";
+export const ACCOUNT_SETUP_ERROR_PAGE_INACTIVE = "ACCOUNT_SETUP_PAGE_INACTIVE";
+export const ACCOUNT_SETUP_ERROR_OUTDATED = "ACCOUNT_SETUP_OUTDATED";
+export const ACCOUNT_SETUP_ERROR_RATE_LIMITED = "ACCOUNT_SETUP_RATE_LIMITED";
+export const ACCOUNT_SETUP_ERROR_RESEND_COOLDOWN = "ACCOUNT_SETUP_RESEND_COOLDOWN";
+export const ACCOUNT_SETUP_ERROR_OTP_SESSION_EXPIRED = "ACCOUNT_SETUP_OTP_SESSION_EXPIRED";

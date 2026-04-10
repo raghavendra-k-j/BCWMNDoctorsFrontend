@@ -25,8 +25,9 @@ import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { MEETING_CONST } from "@/features/meeting/constants";
 import { CallPhase } from "@/features/meeting/models";
 import { CallRoomStore } from "@/features/meeting/call-room/store";
+import { dismissEndCallConfirmationToast } from "@/features/meeting/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 
 
 //#region Type Definitions
@@ -91,6 +92,12 @@ export class InAppMeetingStore {
     /** Timer ID for the recommendation polling interval */
     private pollTimerId: ReturnType<typeof setInterval> | null = null;
 
+    /** Tracks if the end call confirmation toast is currently active */
+    private _isEndCallToastActive: boolean = false;
+
+    /** Tracks if the doctor explicitly closed the meeting while in minimized mode */
+    private _isExplicitDoctorClose: boolean = false;
+
 
     constructor() {
         makeObservable(this, {
@@ -117,7 +124,36 @@ export class InAppMeetingStore {
             callPhase: observable.ref,
             callRoomStore: observable.ref,
             hasAnyRecommendation: computed,
+            isEndCallToastActive: computed,
+            setEndCallToastActive: action,
+            isExplicitDoctorClose: computed,
+            setExplicitDoctorClose: action,
         });
+
+        // Auto-dismiss end call toast when state changes
+        // Dismisses toast when: window is maximized, meeting closes, call phase changes, or call ends
+        reaction(
+            () => ({
+                displayMode: this.displayMode,
+                callPhase: this.callPhase,
+                isOpen: this.isOpen,
+                hasCallRoomStore: !!this.callRoomStore,
+            }),
+            ({ displayMode, callPhase, isOpen, hasCallRoomStore }) => {
+                if (this._isEndCallToastActive) {
+                    const shouldDismiss = displayMode === DisplayMode.MAXIMIZED
+                        || !isOpen
+                        || callPhase !== CallPhase.CALL_ROOM
+                        || !hasCallRoomStore;
+
+                    if (shouldDismiss) {
+                        dismissEndCallConfirmationToast();
+                        this._isEndCallToastActive = false;
+                    }
+                }
+            },
+            { fireImmediately: false }
+        );
     }
 
 
@@ -180,6 +216,26 @@ export class InAppMeetingStore {
      */
     get hasAnyRecommendation() {
         return this.activeMeetingAppt != null || this.ongoingAppt != null;
+    }
+
+    /** Whether the end call confirmation toast is currently active */
+    get isEndCallToastActive() {
+        return this._isEndCallToastActive;
+    }
+
+    /** Set the end call confirmation toast active state */
+    setEndCallToastActive(active: boolean) {
+        this._isEndCallToastActive = active;
+    }
+
+    /** Whether the doctor explicitly closed the meeting while in minimized mode */
+    get isExplicitDoctorClose() {
+        return this._isExplicitDoctorClose;
+    }
+
+    /** Set the explicit doctor close flag */
+    setExplicitDoctorClose(value: boolean) {
+        this._isExplicitDoctorClose = value;
     }
 
     //#endregion

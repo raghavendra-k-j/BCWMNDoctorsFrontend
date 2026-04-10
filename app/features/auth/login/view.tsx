@@ -1,9 +1,11 @@
 import { UserType } from "@/domain/common/models/user-type";
+import { LOGIN_IDENTIFIER_MAX_LENGTH } from "@/domain/common/const/common-entity-const";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { lengthLimitingFormatter } from "@/ui/input-formatters";
 import { ArrowRight, Hospital, UserRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
@@ -40,6 +42,7 @@ const pageTransition = {
 export interface LoginViewProps {
     userType: UserType;
     redirectPath?: string;
+    prefillIdentifier?: string;
 }
 //#endregion
 
@@ -49,7 +52,7 @@ export interface LoginViewProps {
  * Unified login view component that handles both patient and staff authentication.
  * The behavior is determined by the userType prop.
  */
-export function LoginView({ userType, redirectPath }: LoginViewProps) {
+export function LoginView({ userType, redirectPath, prefillIdentifier }: LoginViewProps) {
     const sessionStore = useSessionStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
     const navigate = useNavigate();
@@ -59,7 +62,8 @@ export function LoginView({ userType, redirectPath }: LoginViewProps) {
         sessionStore,
         navigate,
         t,
-        userType
+        userType,
+        prefillIdentifier,
     }), [sessionStore, navigate, t, userType]);
 
     // Update redirect path when provided
@@ -204,7 +208,10 @@ function LoginContent() {
                                                 placeholder={store.t("fields.identifier.placeholder", { ns: authNamespace })}
                                                 field={store.identifierField}
                                                 required
+                                                maxLength={LOGIN_IDENTIFIER_MAX_LENGTH}
+                                                inputFormatters={[lengthLimitingFormatter(LOGIN_IDENTIFIER_MAX_LENGTH)]}
                                                 disabled={!store.isIdentifierEditable}
+                                                onValueChange={() => store.triggerDebouncedCheck()}
                                             />
                                             {!store.isIdentifierEditable && (
                                                 <Button
@@ -242,22 +249,21 @@ function LoginContent() {
                                     if (store.isAccountSetupPending) {
                                         return (
                                             <>
-                                                <div className="border-l-4 border-primary bg-primary/10 p-3 mt-4 rounded-md">
-                                                    <p className="text-primary font-semibold">
-                                                        {t("loginForm.pendingSetup.title", { ns: authNamespace })}
+                                                <div className="mt-4 border-l-4 border-l-primary-500 bg-primary/5 px-4 py-3">
+                                                    <p className="text-sm font-semibold text-default">
+                                                        Finish Account Setup
                                                     </p>
-                                                    <p className="text-default text-sm mt-1">
-                                                        {t("loginForm.pendingSetup.message", { ns: authNamespace })}
+                                                    <p className="text-sm text-secondary mt-1">
+                                                        Confirm your contact details and create a password to activate your account.
                                                     </p>
                                                 </div>
                                                 <Button
                                                     type="submit"
                                                     size="lg"
-                                                    className="w-full mt-4"
+                                                    className="w-full mt-2"
                                                     loading={store.isInitiatingSetup}
-                                                    onClick={() => store.goToAccountSetup()}
                                                 >
-                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : t("loginForm.pendingSetup.action", { ns: authNamespace })}
+                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : "Get Started"}
                                                     {!store.isInitiatingSetup && <ArrowRight className="size-4 ml-1" />}
                                                 </Button>
                                             </>
@@ -274,6 +280,7 @@ function LoginContent() {
                                                     placeholder={t("commonLogin.password.placeholder", { ns: authNamespace })}
                                                     field={store.passwordField}
                                                     required
+                                                    autoFocus={true}
                                                 />
 
                                                 {/* Remember Me & Forgot Password */}

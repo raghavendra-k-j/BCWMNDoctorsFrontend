@@ -116,6 +116,8 @@ export class VisitApptStore {
         runInAction(() => {
             this._apptDetails = apptDetails;
             this._isUnlinkable = isUnlinkable;
+            this._noLinkedApptContext = null;
+            this.completeApptOnSave = false;
             this.viewState = VisitApptViewState.APPT_DETAILS_VIEW;
         });
     }
@@ -128,6 +130,7 @@ export class VisitApptStore {
             this._apptDetails = null;
             this._isUnlinkable = false;
             this._noLinkedApptContext = context;
+            this.completeApptOnSave = false;
         });
     }
 

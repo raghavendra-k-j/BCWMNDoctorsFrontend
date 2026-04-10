@@ -12,5 +12,6 @@ import { LoginView } from "./view";
 export default function PatientLoginPage() {
     const [searchParams] = useSearchParams();
     const redirectPath = getRedirectPath(searchParams, patientHomePageRoute);
-    return <LoginView userType={UserType.PATIENT} redirectPath={redirectPath} />;
+    const identifier = searchParams.get("identifier") ?? undefined;
+    return <LoginView userType={UserType.PATIENT} redirectPath={redirectPath} prefillIdentifier={identifier} />;
 }

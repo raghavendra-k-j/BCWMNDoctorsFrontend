@@ -90,7 +90,7 @@
       "change": "Change Certificate",
       "delete": "Delete Certificate",
       "confirmDelete": "Registration Certificate Delete Confirmation",
-      "view": "View / Download Certificate",
+      "view": "View Certificate",
       "uploaded": "Uploaded",
       "empty": "No certificate uploaded",
       "loading": "Uploading registration certificate...",
@@ -101,6 +101,7 @@
       "placeholder": "Drag and drop or click to upload signature",
       "change": "Change Signature",
       "delete": "Delete Signature",
+      "view": "View Signature",
       "confirmDelete": "Digital Signature Delete Confirmation",
       "empty": "No signature uploaded",
       "loading": "Uploading digital signature...",
@@ -144,7 +145,8 @@
     },
     "role": {
       "label": "Role",
-      "placeholder": "Select role"
+      "placeholder": "Select role",
+      "superAdminDisabledHint": "Only super admins are allowed to create staff with super admin role"
     },
     "password": {
       "label": "Password",

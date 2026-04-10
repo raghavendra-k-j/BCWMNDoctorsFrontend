@@ -10,6 +10,7 @@ export const StaffListItemSchema = z.object({
     phone: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
     roleName: z.string(),
+    isSuperAdmin: z.boolean(),
     isActive: z.boolean(),
     accountSetupCompleted: z.boolean(),
     speciality: z.string().nullable(),

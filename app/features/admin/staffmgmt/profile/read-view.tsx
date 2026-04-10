@@ -18,7 +18,8 @@ import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
 import { ReadMore } from "@/ui/components/readmore";
-import { Download, ExternalLink, Eye, FileText } from "lucide-react";
+import { TooltipView } from "@/ui/components/tooltip";
+import { ExternalLink, Eye, FileText, Image } from "lucide-react";
 import { useStaffDetailsStore } from "../details/context";
 import { useStaffProfileStore } from "./store";
 
@@ -195,22 +196,29 @@ function RegistrationCertificateView({ url, t }: { url?: string | null, t: typeo
 
     if (isImage && fullUrl) {
         return (
-            <div className="border border-default rounded-lg p-2 min-h-[9rem] flex items-center justify-center bg-gray-50/50 relative group overflow-hidden">
-                <img
-                    src={fullUrl}
-                    alt="Registration Certificate"
-                    className="max-h-40 max-w-full object-contain"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center gap-2">
-                    <Button
-                        variant="secondary"
-                        size="icon"
-                        className="size-8 rounded-full shadow-sm"
-                        onClick={() => window.open(fullUrl, '_blank')}
-                        title={t('staffUpsert.certUpload.view', { ns: staffMgmtNamespace })}
-                    >
-                        <ExternalLink className="size-4" />
-                    </Button>
+            <div className="border border-default rounded-lg p-2 min-h-[9rem] flex items-center justify-center bg-gray-50/50 relative overflow-hidden">
+                <div className="flex flex-col items-center gap-2">
+                    <Image className="size-8 text-primary/80" />
+                    <img
+                        src={fullUrl}
+                        alt="Registration Certificate"
+                        className="max-h-40 max-w-full object-contain"
+                    />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/50 to-transparent flex justify-center gap-2">
+                    <TooltipView
+                        trigger={
+                            <Button
+                                variant="secondary"
+                                size="icon"
+                                className="size-8 rounded-full shadow-sm"
+                                onClick={() => window.open(fullUrl, '_blank')}
+                            >
+                                <ExternalLink className="size-4" />
+                            </Button>
+                        }
+                        content={t('staffUpsert.certUpload.view', { ns: staffMgmtNamespace })}
+                    />
                 </div>
             </div>
         );
@@ -218,32 +226,16 @@ function RegistrationCertificateView({ url, t }: { url?: string | null, t: typeo
 
     return (
         <div className="border border-default rounded-lg p-4 min-h-[9rem] flex flex-col items-center justify-center gap-3 bg-gray-50/50">
-            <FileText className="size-8 text-primary/80" />
-            <div className="flex gap-2">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={() => window.open(fullUrl || '', '_blank')}
-                >
-                    <Eye className="size-3.5" />
-                    {t('actions.view', { ns: baseNamespace })}
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={() => {
-                        const link = document.createElement('a');
-                        link.href = fullUrl || '';
-                        link.download = url.split('/').pop() || 'document';
-                        link.click();
-                    }}
-                >
-                    <Download className="size-3.5" />
-                    {t('actions.download', { ns: baseNamespace })}
-                </Button>
-            </div>
+            <FileText className="size-8 text-red-500" />
+            <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => window.open(fullUrl || '', '_blank')}
+            >
+                <Eye className="size-3.5" />
+                {t('actions.view', { ns: baseNamespace })}
+            </Button>
         </div>
     );
 }
@@ -260,12 +252,27 @@ function DigitalSignatureView({ url, t }: { url?: string | null, t: typeof impor
     const fullUrl = serverFileUrlSafe(url);
 
     return (
-        <div className="border border-default rounded-lg p-2 min-h-[9rem] flex items-center justify-center bg-white relative group">
+        <div className="border border-default rounded-lg p-2 min-h-[9rem] flex items-center justify-center bg-gray-50/50 relative overflow-hidden">
             <img
                 src={fullUrl || undefined}
                 alt={t('staffUpsert.signUpload.label', { ns: staffMgmtNamespace })}
                 className="max-h-32 max-w-full object-contain"
             />
+            <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/50 to-transparent flex justify-center gap-2">
+                <TooltipView
+                    trigger={
+                        <Button
+                            variant="secondary"
+                            size="icon"
+                            className="size-8 rounded-full shadow-sm"
+                            onClick={() => window.open(fullUrl || '', '_blank')}
+                        >
+                            <ExternalLink className="size-4" />
+                        </Button>
+                    }
+                    content={t('staffUpsert.signUpload.view', { ns: staffMgmtNamespace })}
+                />
+            </div>
         </div>
     );
 }

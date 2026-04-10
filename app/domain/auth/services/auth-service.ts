@@ -25,7 +25,6 @@ import {
     checkAccountEndpoint,
     completeAccountSetupEndpoint,
     getAccountSetupDataEndpoint,
-    getUserOnboardingStatusEndpoint,
     patientChangePasswordEndpoint,
     patientTokenLoginEndpoint,
     staffChangePasswordEndpoint,
@@ -37,7 +36,8 @@ import {
     skipAccountSetupVerificationEndpoint,
     getAccountSetupStateEndpoint,
     setAccountSetupPasswordEndpoint,
-    setupDoctorProfileEndpoint
+    setupDoctorProfileEndpoint,
+    getDoctorProfilePrefillEndpoint
 } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
@@ -60,6 +60,8 @@ import {
     type SetAccountSetupPasswordReq,
     SetupDoctorProfileReqSchema,
     type SetupDoctorProfileReq,
+    DoctorProfilePrefillResSchema,
+    type DoctorProfilePrefillRes,
     AccountSetupStateResSchema,
     type AccountSetupStateRes,
 } from "../models/account-setup-models";
@@ -76,10 +78,6 @@ import {
     type LoginReq,
     type TokenLoginReq,
 } from "../models/login-models";
-import {
-    parseUserOnboardingStatus,
-    type UserOnboardingStatus,
-} from "../models/user-onboarding-status";
 
 
 //#region Auth Preflight
@@ -289,25 +287,6 @@ export async function completeAccountSetup({
 }
 //#endregion
 
-//#region getUserOnboardingStatus
-export async function getUserOnboardingStatus({
-    signal,
-}: { signal?: AbortSignal } = {}): Promise<
-    ResEither<AppError, UserOnboardingStatus>
-> {
-    try {
-        const response = await api.client.get(getUserOnboardingStatusEndpoint, {
-            signal: signal,
-        });
-        const data = parseUserOnboardingStatus(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to get user onboarding status:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-//#endregion
 
 //#region Change Password
 export async function changePassword({
@@ -429,9 +408,13 @@ export async function setupDoctorProfile(accountSetupId: string, req: SetupDocto
         formData.append("speciality", parsedReq.speciality);
         formData.append("registrationNo", parsedReq.registrationNo);
         formData.append("careerStartDate", parsedReq.careerStartDate);
-        formData.append("registrationCertificate", parsedReq.registrationCertificate);
-        formData.append("digitalSignature", parsedReq.digitalSignature);
-        
+        if (parsedReq.registrationCertificate) {
+            formData.append("registrationCertificate", parsedReq.registrationCertificate);
+        }
+        if (parsedReq.digitalSignature) {
+            formData.append("digitalSignature", parsedReq.digitalSignature);
+        }
+
         const response = await api.client.post(setupDoctorProfileEndpoint(accountSetupId), formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
@@ -441,6 +424,17 @@ export async function setupDoctorProfile(accountSetupId: string, req: SetupDocto
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to setup doctor profile:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function getDoctorProfilePrefill(accountSetupId: string): Promise<ResEither<AppError, DoctorProfilePrefillRes>> {
+    try {
+        const response = await api.client.get(getDoctorProfilePrefillEndpoint(accountSetupId));
+        const data = DoctorProfilePrefillResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to get doctor profile prefill:", error);
         return ResEither.error(parseApiError(error));
     }
 }

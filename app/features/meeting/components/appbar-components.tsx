@@ -48,7 +48,7 @@ export function AppBarInfoTile({
             <div className={cn("text-[10px] uppercase tracking-wider text-(--meeting-text-secondary) font-semibold", labelClassName)}>
                 {label}
             </div>
-            <div className={cn("text-xs font-medium text-(--meeting-text-default) leading-none", valueClassName)}>
+            <div className={cn("text-xs text-start font-medium text-(--meeting-text-default) leading-none", valueClassName)}>
                 {value}
             </div>
         </div>
@@ -89,7 +89,7 @@ export function AppBarParticipantTile({
                 <div className={cn("text-[10px] uppercase tracking-wider text-(--meeting-text-secondary) font-semibold", labelClassName)}>
                     {label}{hashedId ? ` | ${hashedId}` : ""}
                 </div>
-                <div className={cn("text-xs font-medium text-(--meeting-text-default) leading-none truncate", valueClassName)}>
+                <div className={cn("text-xs text-start font-medium text-(--meeting-text-default) leading-none truncate", valueClassName)}>
                     {participant.name}
                 </div>
             </div>
@@ -149,9 +149,9 @@ export function AppBarParticipantLinkTile({
             <div className={cn("flex flex-col gap-0.5 min-w-0", tileDataClassName)}>
                 <div className={cn("text-[10px] uppercase tracking-wider text-(--meeting-text-secondary) font-semibold flex items-center gap-1", labelClassName)}>
                     {label}{hashedId ? ` | ${hashedId}` : ""}
-                    <ExternalLink className="size-3 opacity-0 group-hover:opacity-70 transition-opacity" />
+                    <ExternalLink className="size-3 opacity-70" />
                 </div>
-                <div className={cn("text-xs font-medium text-(--meeting-text-default) leading-none truncate", valueClassName)}>
+                <div className={cn("text-xs text-start font-medium text-(--meeting-text-default) leading-none truncate", valueClassName)}>
                     {participant.name}
                 </div>
             </div>
@@ -198,9 +198,9 @@ export function AppBarInfoLinkTile({
         >
             <div className={cn("text-[10px] uppercase tracking-wider text-(--meeting-text-secondary) font-semibold flex items-center gap-1", labelClassName)}>
                 {label}
-                <ExternalLink className="size-3 opacity-0 group-hover:opacity-70 transition-opacity" />
+                <ExternalLink className="size-3 opacity-70" />
             </div>
-            <div className={cn("text-xs font-medium text-(--meeting-text-default) leading-none", valueClassName)}>
+            <div className={cn("text-xs text-start font-medium text-(--meeting-text-default) leading-none", valueClassName)}>
                 {value}
             </div>
         </button>

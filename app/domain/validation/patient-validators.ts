@@ -13,7 +13,7 @@ import {
     PATIENT_OCCUPATION_MIN_LENGTH
 } from "../common/const/patient-const";
 
-export function buildHospitalNoValidator({label = "Hospital Number"}: {label?: string} = {}) {
+export function buildHospitalNoValidator({ label = "Hospital Number" }: { label?: string } = {}) {
     return composeRules([
         min(PATIENT_HOSPITAL_NO_MIN_LENGTH, `${label} must be at least {{min}} characters long.`),
         max(PATIENT_HOSPITAL_NO_MAX_LENGTH, `${label} cannot exceed {{max}} characters.`)
@@ -42,7 +42,7 @@ export function buildPatientDobValidator({
     }
 
     rules.push(validDate(`Enter a valid ${label}`));
-    rules.push(past(`${label} must be in the past`));
+    rules.push(past(`${label} must be before today's date`));
 
     const baseDate = isUpdate && createdAt ? createdAt : new Date();
 
@@ -87,7 +87,7 @@ export function buildAgeValidator({
     maxAge?: number;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     if (isRequired()) {
         rules.push(required(`${label} is Required`));
     }
@@ -105,7 +105,7 @@ export function buildAgeValidator({
 
         // Check range
         if (age < minAge) {
-            return `${label}  cannot be less than ${minAge} years ago` ;
+            return `${label}  cannot be less than ${minAge} years ago`;
         }
         if (age > maxAge) {
             return `${label} cannot be more than ${maxAge} years ago`;

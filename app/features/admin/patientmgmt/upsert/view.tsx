@@ -1,4 +1,5 @@
 import { facilityConfig } from "@/core/config/facility-config";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
@@ -8,7 +9,6 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldError, FieldLabel, FieldReqMark, FieldWarning } from "@/ui/components/field/field";
 import { InputGroupAddon, InputGroupFormField, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
@@ -16,7 +16,8 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { TimeFormField } from "@/ui/components/time-field/time-form-field";
+import { AriaDateFormField } from "@/ui/components/aria-datepicker/aria-date-form-field";
+import { AriaTimeFormField } from "@/ui/components/aria-datepicker/aria-time-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
@@ -27,7 +28,7 @@ import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
-import { LocationPermissionBanner } from "./location-permission-banner";
+
 import {
     ADDRESS_LINE_MAX_LENGTH,
     CITY_MAX_LENGTH,
@@ -84,6 +85,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
                             </FormCard>
+                            <SalutationConfirmationDialog />
                         </UnsavedChangesGuard>
                     </PatientUpsertContext.Provider>);
                 }
@@ -106,6 +108,8 @@ function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
     const NAME_MAX_LENGTH = PATIENT_FULL_NAME_MAX_LENGTH;
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
 
     return (
         <FormCardSection>
@@ -166,25 +170,22 @@ function BasicInformation() {
                             />
 
 
-                            <DateFormField
+                            <AriaDateFormField
                                 id="input-registration-date"
                                 label="Registration Date"
-                                placeholder="Select registration date"
                                 field={store.formStore.registrationDate}
                                 required
                                 clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
-                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
+                                toYear={new Date().getFullYear()}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
 
-                            <TimeFormField
+                            <AriaTimeFormField
                                 id="input-registration-time"
                                 label="Registration Time"
-                                placeholder="HH:MM"
                                 field={store.formStore.registrationTime}
                                 required
-                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -257,12 +258,12 @@ function BasicInformation() {
                             </div>
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
-                                <DateFormField
+                                <AriaDateFormField
                                     id="input-dob"
                                     label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
                                     field={store.formStore.dob}
                                     clearable
+                                    toYear={yesterdayDate.getFullYear()}
                                 />
                             </div>
 
@@ -436,7 +437,7 @@ function AddressInformation() {
                 <FormSectionTitle>{t('upsert_section_address', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6 ">
-                <LocationPermissionBanner store={store} />
+
                 <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
                     <TextFormField
                         id="input-address-line1"
@@ -523,31 +524,6 @@ function AddressInformation() {
 function HusbandInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
-    const [showSalutationDialog, setShowSalutationDialog] = useState(false);
-    const hasPromptedRef = useRef(false);
-
-    // Show confirmation dialog when husband name is entered while salutation is "Ms"
-    useEffect(() => {
-        const dispose = reaction(
-            () => store.formStore.husbandName.value,
-            (husbandName) => {
-                const trimmed = (husbandName || "").trim();
-                if (
-                    trimmed.length > 0 &&
-                    store.formStore.salutation.value === "Ms" &&
-                    !hasPromptedRef.current
-                ) {
-                    hasPromptedRef.current = true;
-                    setShowSalutationDialog(true);
-                }
-                // Reset prompt flag when husband name is cleared
-                if (trimmed.length === 0) {
-                    hasPromptedRef.current = false;
-                }
-            }
-        );
-        return () => dispose();
-    }, [store]);
 
     return (
         <FormCardSection>
@@ -588,18 +564,6 @@ function HusbandInformation() {
                     />
                 </div>
             </FormSectionContent>
-
-            <ConfirmationDialog
-                open={showSalutationDialog}
-                onOpenChange={setShowSalutationDialog}
-                title="Change Salutation?"
-                description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
-                confirmLabel="Change Salutation"
-                cancelLabel="Cancel"
-                onConfirm={() => {
-                    store.formStore.salutation.set("Mrs");
-                }}
-            />
         </FormCardSection>
     );
 }
@@ -772,6 +736,40 @@ function ConsentInformation() {
                 </div>
             </FormSectionContent>
         </FormCardSection>
+    );
+}
+//endregion
+
+//region Global Dialogs
+/**
+ * SalutationConfirmationDialog — shown when saving if husband name is entered but salutation is "Ms".
+ */
+function SalutationConfirmationDialog() {
+    const store = usePatientUpsertStore();
+    return (
+        <Observer>
+            {() => (
+                <ConfirmationDialog
+                    open={store.showSalutationConfirm}
+                    onOpenChange={(open) => {
+                        if (!open) store.setShowSalutationConfirm(false);
+                    }}
+                    title="Change Salutation?"
+                    description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
+                    confirmLabel="Change Salutation"
+                    cancelLabel="Cancel"
+                    onConfirm={async () => {
+                        store.formStore.salutation.set("Mrs");
+                        store.setShowSalutationConfirm(false);
+                        await store.savePatient(true);
+                    }}
+                    onCancel={async () => {
+                        store.setShowSalutationConfirm(false);
+                        await store.savePatient(true);
+                    }}
+                />
+            )}
+        </Observer>
     );
 }
 //endregion

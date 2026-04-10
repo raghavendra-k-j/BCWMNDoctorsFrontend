@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
@@ -42,22 +42,27 @@ export default function PatientSelfRegistrationPage() {
     }
     const store = storeRef.current;
 
+    const [isRecording, setIsRecording] = useState(false);
+
     return (
         <div className="flex flex-col h-screen h-[100dvh] overflow-hidden bg-gray-50">
             <AuthHeader />
             <AdminPageHeaderBar>
-                <AdminTitleGroup>
-                    <AdminPageCrumb
-                        title="Patient Self Registration"
-                        variant="active"
-                    />
-                </AdminTitleGroup>
+                <div className={isRecording ? "hidden sm:block" : ""}>
+                    <AdminTitleGroup>
+                        <AdminPageCrumb
+                            title="Patient Self Registration"
+                            variant="active"
+                        />
+                    </AdminTitleGroup>
+                </div>
 
                 {/* Desktop Actions */}
                 <div className="hidden sm:flex flex-row items-center gap-2">
                     <RecordButton
                         prompt={() => store.getTranscriptionPrompt()}
                         onResult={(result) => store.handleTranscriptionResult(result)}
+                        onStateChange={(active) => setIsRecording(active)}
                     />
                     <Observer>
                         {() => store.hasUserInput ? (
@@ -76,6 +81,7 @@ export default function PatientSelfRegistrationPage() {
                     <RecordButton
                         prompt={() => store.getTranscriptionPrompt()}
                         onResult={(result) => store.handleTranscriptionResult(result)}
+                        onStateChange={(active) => setIsRecording(active)}
                     />
                 </div>
             </AdminPageHeaderBar>

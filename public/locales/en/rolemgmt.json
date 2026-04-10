@@ -18,7 +18,8 @@
     "staffCount": "Total Staff",
     "createdAt": "Created Date",
     "status": "Status",
-    "badgeDefault": "Default"
+    "badgeDefault": "Default",
+    "badgeSuperAdmin": "Super Admin"
   },
   "upsert": {
     "createTitle": "Create New Role",

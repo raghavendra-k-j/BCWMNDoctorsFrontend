@@ -1,11 +1,13 @@
 import { formatCountdown } from "@/features/shared/utils/time-format";
 import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
+import { EMAIL_MAX_LENGTH, MOBILE_IND_FIXED_LENGTH } from "@/domain/common/const/common-entity-const";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { OtpFormField } from "@/ui/components/otp-field/otp-field";
 import { PhoneFormFieldDisabled } from "@/ui/components/phone-field/phone-form-field-disabled";
 import { PhoneFormField } from "@/ui/components/phone-field/phone-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { lengthLimitingFormatter } from "@/ui/input-formatters";
 import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
 import { ArrowLeft, ArrowRight, Clock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -54,7 +56,7 @@ export function VerificationStepView() {
  */
 function IdentifierEntryPage() {
     const store = useVerificationStore();
-    const t = store.t;
+    const { title, description } = getVerificationIntroCopy(store);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -65,12 +67,8 @@ function IdentifierEntryPage() {
         <AuthFormCard>
             <AuthFormHeader
                 icon={store.isEmailMode ? <Mail className="size-6 text-primary-600" /> : <Phone className="size-6 text-primary-600" />}
-                title={store.isEmailMode
-                    ? t("emailVerification.title", { ns: authNamespace })
-                    : t("phoneVerification.title", { ns: authNamespace })}
-                description={store.isEmailMode
-                    ? t("emailVerification.description", { ns: authNamespace })
-                    : t("phoneVerification.description", { ns: authNamespace })}
+                title={title}
+                description={description}
             />
             <form onSubmit={handleSubmit} className="space-y-6">
                 <Observer>
@@ -78,13 +76,15 @@ function IdentifierEntryPage() {
                         <>
                             <IdentifierSection />
                             <FormActions
-                                submitLabel={t("actions.sendCode", { ns: authNamespace })}
+                                submitLabel={store.t("actions.sendCode", { ns: authNamespace })}
                                 isSubmitting={store.isSendingOtp}
+                                isSubmitDisabled={store.isInitSubmitBlocked}
                                 canSkip={store.canSkip}
                                 onSkip={() => store.skipVerification()}
                                 isSkipping={store.isSkipping}
-                                skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
+                                skipLabel={store.t("actions.skipForNow", { ns: baseNamespace })}
                             />
+                            <InitRateLimitHelper />
                             {store.isPrimaryStep && (
                                 <div className="pt-2 text-center">
                                     <Button
@@ -94,7 +94,7 @@ function IdentifierEntryPage() {
                                         onClick={() => store.navigateToLogin()}
                                     >
                                         <ArrowLeft className="size-3.5" />
-                                        {t("actions.backToLogin", { ns: authNamespace })}
+                                        {store.t("actions.backToLogin", { ns: authNamespace })}
                                     </Button>
                                 </div>
                             )}
@@ -128,8 +128,8 @@ function OtpInputPage() {
                     ? t("emailVerification.otpTitle", { ns: authNamespace })
                     : t("phoneVerification.otpTitle", { ns: authNamespace })}
                 description={store.isEmailMode
-                    ? t("emailVerification.otpDescription", { ns: authNamespace })
-                    : t("phoneVerification.otpDescription", { ns: authNamespace })}
+                    ? t("emailVerification.otpDescription", { ns: authNamespace, identifier: store.identifierField.value })
+                    : t("phoneVerification.otpDescription", { ns: authNamespace, identifier: store.identifierField.value })}
             />
 
             <Observer>
@@ -257,7 +257,8 @@ function IdentifierInput() {
                 placeholder={t("fields.email.placeholder", { ns: authNamespace })}
                 field={store.identifierField}
                 required
-                inputFormatters={[emailFormatter()]}
+                maxLength={EMAIL_MAX_LENGTH}
+                inputFormatters={[emailFormatter(), lengthLimitingFormatter(EMAIL_MAX_LENGTH)]}
             />
         );
     }
@@ -270,6 +271,7 @@ function IdentifierInput() {
             field={store.identifierField}
             required
             defaultCountry="IN"
+            maxLength={MOBILE_IND_FIXED_LENGTH}
         />
     );
 }
@@ -285,7 +287,9 @@ function ChannelSelector() {
         <Observer>
             {() => (
                 <div className="space-y-2">
-                    <p className="text-sm font-medium text-secondary">Send OTP via</p>
+                    <p className="text-sm font-medium text-secondary">
+                        {store.t("phoneVerification.channelLabel", { ns: authNamespace })}
+                    </p>
                     <div className="flex gap-2">
                         <Button
                             type="button"
@@ -401,14 +405,15 @@ function OtpInputSection() {
 function OtpExpiryInfo({ expiryMinutes }: { expiryMinutes: number }) {
     const store = useVerificationStore();
     const t = store.t;
+    const messageKey = store.isEmailMode ? "emailVerification.otpExpiry" : "phoneVerification.otpExpiry";
 
     return (
         <div className="flex items-center justify-center gap-1.5 text-xs text-secondary">
             <Clock className="size-3 shrink-0" />
             <span>
-                {t("emailVerification.otpExpiry", {
+                {t(messageKey, {
                     ns: authNamespace,
-                    count: expiryMinutes
+                    duration: formatCountdown(expiryMinutes * 60)
                 })}
             </span>
         </div>
@@ -443,7 +448,7 @@ function ResendControl() {
                         <span className="text-sm text-secondary">
                             {t("actions.resendCountdown", {
                                 ns: authNamespace,
-                                countdown: formatCountdown(store.resendCountdown, { isShort: true })
+                                countdown: formatCountdown(store.resendCountdown)
                             })}
                         </span>
                     )}
@@ -456,6 +461,7 @@ function ResendControl() {
 interface FormActionsProps {
     submitLabel: string;
     isSubmitting: boolean;
+    isSubmitDisabled?: boolean;
     canSkip: boolean;
     onSkip: () => void;
     isSkipping: boolean;
@@ -466,7 +472,7 @@ interface FormActionsProps {
  * Renders form action buttons including submit and optional skip button.
  * Used by both identifier entry and OTP input pages for consistent action button layout.
  */
-function FormActions({ submitLabel, isSubmitting, canSkip, onSkip, isSkipping, skipLabel }: FormActionsProps) {
+function FormActions({ submitLabel, isSubmitting, isSubmitDisabled = false, canSkip, onSkip, isSkipping, skipLabel }: FormActionsProps) {
     return (
         <div className="flex flex-col gap-3 pt-2">
             <Button
@@ -474,6 +480,7 @@ function FormActions({ submitLabel, isSubmitting, canSkip, onSkip, isSkipping, s
                 size="lg"
                 className="w-full"
                 loading={isSubmitting}
+                disabled={isSubmitDisabled}
             >
                 {submitLabel}
                 {!isSubmitting && <ArrowRight className="size-4" />}
@@ -492,4 +499,46 @@ function FormActions({ submitLabel, isSubmitting, canSkip, onSkip, isSkipping, s
             )}
         </div>
     );
+}
+
+function InitRateLimitHelper() {
+    const store = useVerificationStore();
+
+    return (
+        <Observer>
+            {() => {
+                if (!store.isInitRateLimited || store.resendCountdown <= 0) {
+                    return null;
+                }
+
+                return (
+                    <div className="border-l-4 border-l-warning-500 bg-warning-50 px-4 py-3">
+                        <div className="space-y-1">
+                            <p className="text-sm font-semibold text-default">
+                                New code requests are temporarily paused
+                            </p>
+                            <p className="text-sm text-secondary">
+                                Please wait{" "}
+                                <span className="font-semibold text-default">
+                                    {formatCountdown(store.resendCountdown)}
+                                </span>{" "}
+                                before requesting another verification code.
+                            </p>
+                        </div>
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+function getVerificationIntroCopy(store: VerificationStore): { title: string; description: string } {
+    const verificationScope = store.isPrimaryStep ? "primary" : "secondary";
+    const verificationMode = store.isEmailMode ? "email" : "phone";
+    const baseKey = `accountSetup.verification.intro.${verificationScope}.${verificationMode}`;
+
+    return {
+        title: store.t(`${baseKey}.title`, { ns: authNamespace }),
+        description: store.t(`${baseKey}.description`, { ns: authNamespace }),
+    };
 }

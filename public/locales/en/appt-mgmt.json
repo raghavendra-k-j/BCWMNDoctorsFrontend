@@ -420,6 +420,7 @@
     "personSelectorInitialMessage": "Please type the name to be searched in search bar",
     "patientListPageSearchPlaceholder": "Appointment Id, Doctor Name",
     "adminListPageSearchPlaceholder": "Search by Appointment Id, Doctor Name, Patient name, Email or Phone number",
+    "adminListPageSearchPlaceholderDoctor": "Search by Appointment Id, Patient name, Email or Phone number",
     "statusTabs": {
       "all": "All",
       "pendingPayment": "Pending Payment",

@@ -150,6 +150,9 @@ export class PasswordSetupStore {
         catch (error) {
             logger.error("Error during password setup:", error);
             const appError = toAppError(error);
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {

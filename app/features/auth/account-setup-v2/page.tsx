@@ -18,7 +18,6 @@ import {
     AuthPageLoader,
 } from "../components/auth-page-container";
 import { Button } from "@/ui/components/button";
-import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { DoctorProfileStepView } from "./doctor-profile/view";
 import { PasswordSetupStepView } from "./password-setup/view";
 import { SetupCompletedStepView } from "./setup-completed/view";
@@ -77,16 +76,14 @@ export default function AccountSetupV2Page() {
                                     </AuthCenteredContent>
                                 );
                             case DataStatus.ERROR: {
-                                const appError = initState.error;
-
-                                if (store.isExpired) {
-                                    return <ExpiredLinkView />;
+                                if (store.recoveryState) {
+                                    return <AccountSetupRecoveryView />;
                                 }
 
                                 return (
                                     <AuthCenteredContent>
                                         <AuthPageError
-                                            appError={appError}
+                                            appError={initState.error}
                                             onRetry={() => store.fetchState()}
                                         />
                                     </AuthCenteredContent>
@@ -168,18 +165,22 @@ function StepRouter() {
 //#endregion
 
 
-//#region Expired Link View
-function ExpiredLinkView() {
+//#region Recovery View
+function AccountSetupRecoveryView() {
     const store = useAccountSetupV2Store();
-    const { t } = useTranslation([authNamespace]);
-    const userType = store.expiredUserType;
+    const { t } = useTranslation([authNamespace, baseNamespace]);
+    const recoveryState = store.recoveryState;
 
-    const handleGoToLogin = () => {
-        if (userType) {
-            store.navigate(getLoginPageRoute(userType), { replace: true });
-        } else {
-            store.navigate("/", { replace: true });
+    if (!recoveryState) {
+        return null;
+    }
+
+    const handlePrimaryAction = () => {
+        if (recoveryState.action === "login") {
+            store.navigateToLogin();
+            return;
         }
+        store.fetchState();
     };
 
     return (
@@ -187,12 +188,14 @@ function ExpiredLinkView() {
             <AuthFormCard>
                 <AuthFormHeader
                     icon={<CircleAlert className="size-6 text-destructive" />}
-                    title={t("expiredLink.title", { ns: authNamespace })}
-                    description={t("expiredLink.description", { ns: authNamespace })}
+                    title={recoveryState.appError.message}
+                    description={recoveryState.appError.description ?? undefined}
                 />
                 <div className="mt-6">
-                    <Button onClick={handleGoToLogin} className="w-full inline-flex items-center gap-2">
-                        {t("expiredLink.action", { ns: authNamespace })}
+                    <Button onClick={handlePrimaryAction} className="w-full inline-flex items-center gap-2">
+                        {recoveryState.action === "login"
+                            ? t("actions.backToLogin", { ns: authNamespace })
+                            : t("actions.reloadPage", { ns: baseNamespace })}
                         <ArrowRight className="size-4" />
                     </Button>
                 </div>

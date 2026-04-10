@@ -5,6 +5,7 @@ import { ApiError } from "@/infra/api/api-error";
 import { AUTH_REVALIDATE_INTERVAL_MS } from "@/features/shared/const/auth-const";
 import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
+import { getGlobalInAppMeetingStore } from "@/features/meeting/in-app";
 import { SessionExpiredDialog } from "./session-expired-dialog";
 import type { SessionStore } from "./store";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,7 +21,7 @@ interface UseAuthMonitorReturn {
  * Behavior:
  * - Only runs when a user is logged in
  * - On 401 (session expired): Shows a dialog and waits for user confirmation
- * - User clicks "Log In Again" → logout → redirect to appropriate login page
+ * - User clicks "Log In Again" → end meeting → logout → redirect to appropriate login page
  * - On non-401 errors: Logs a warning but keeps session active (could be network blip)
  * - Timer auto-stops on logout or component unmount
  *
@@ -48,9 +49,24 @@ export function useAuthMonitor(store: SessionStore): UseAuthMonitorReturn {
     }, []);
 
     /**
-     * Handle dialog confirm - logout and redirect to appropriate login page
+     * Handle dialog confirm - end meeting, logout and redirect to appropriate login page
      */
-    const handleDialogConfirm = useCallback(() => {
+    const handleDialogConfirm = useCallback(async () => {
+        const inAppStore = getGlobalInAppMeetingStore();
+
+        // End any active meeting before logging out
+        if (inAppStore && inAppStore.isOpen) {
+            // Close the in-app meeting window first (prevents post-call from showing)
+            inAppStore.close();
+
+            try {
+                // Leave the active call if one exists (ends meeting for doctor, leaves for patient)
+                await inAppStore.leaveActiveCall();
+            } catch (error) {
+                logger.warn("Failed to leave active call during session expiry:", error);
+            }
+        }
+
         // Logout (clears store + cookies)
         store.logout();
 

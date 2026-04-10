@@ -750,3 +750,80 @@ export function dismissRefreshConfirmationToast() {
 }
 
 //#endregion
+
+//#region End Call Confirmation Toast
+
+/**
+ * Toast notification for confirming end call from minimized view.
+ * Only shown when user is in an active call (CALL_ROOM phase).
+ */
+export function showEndCallConfirmationToast(
+    t: TFunction,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <EndCallConfirmationToast
+                t={t}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "end-call-confirmation",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function EndCallConfirmationToast({
+    t,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={AlertTriangle} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t("window.endCallConfirmation.title")}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t("window.endCallConfirmation.description")}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t("window.endCallConfirmation.cancelLabel")}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t("window.endCallConfirmation.confirmLabel")}
+                    onClick={onConfirm}
+                    variant="danger"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+/**
+ * Dismiss the end call confirmation toast
+ */
+export function dismissEndCallConfirmationToast() {
+    toast.dismiss("end-call-confirmation");
+}
+
+//#endregion

@@ -180,7 +180,7 @@ const InputGroupInput = observer(React.forwardRef<HTMLInputElement, InputProps>(
           "text-default text-(--input-font-size) flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
           className
         )}
-        value={ctx ? ctx.field.value : (value !== undefined ? value : "")}
+        value={ctx ? ctx.field.value : value}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
@@ -235,7 +235,7 @@ const InputGroupTextarea = observer(React.forwardRef<HTMLTextAreaElement, Textar
           "text-default text-(--input-font-size) flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
           className
         )}
-        value={ctx ? ctx.field.value : (value !== undefined ? value : "")}
+        value={ctx ? ctx.field.value : value}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
