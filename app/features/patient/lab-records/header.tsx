@@ -23,7 +23,7 @@ export function LabRecordsHeader() {
       <AdminActionsGroup className="hidden sm:flex flex-1 justify-end gap-3">
         <SearchInput
           className="w-full max-w-sm"
-          placeholder="Search By Report Type, Name, or Facility"
+          placeholder="Search By report type or hospital/facility name"
           onTextChanged={(text) => store.changeSearchQuery(text)}
         />
 

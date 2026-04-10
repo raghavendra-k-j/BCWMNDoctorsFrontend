@@ -5,6 +5,12 @@ import { Input } from "@/ui/components/input";
 import { usePatientListStore } from "./store";
 import { FilterCard } from "@/ui/components/filter/card";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
+import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
+import { FieldError } from "@/ui/components/field/field";
+import { errorToast } from "@/ui/components/toast";
+import { DateInput } from "@/ui/components/date-input/date-input";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
+import { cn } from "@/ui/utils/cn";
 
 type Props = {
   includeSearch?: boolean;
@@ -20,6 +26,14 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   const [ageFrom, setAgeFrom] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [dateError, setDateError] = useState<DateFilterErrors | null>(null);
+
+  // Validate dates whenever they change
+  useEffect(() => {
+    const start = fromDate ? new Date(fromDate) : null;
+    const end = toDate ? new Date(toDate) : null;
+    setDateError(validateDateFilterRange(start, end));
+  }, [fromDate, toDate]);
 
   // Sync local state when popover opens
   useEffect(() => {
@@ -38,6 +52,11 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   }, [open]);
 
   const apply = () => {
+    if (dateError) {
+      errorToast("Please fix validation errors before applying filters");
+      return;
+    }
+
     // Build age range
     const minAge = ageFrom ? parseInt(ageFrom) : null;
     const maxAge = ageTo ? parseInt(ageTo) : null;
@@ -105,35 +124,35 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
           onClear={clearAll}
           clearLabel="Clear All"
           applyLabel="Apply"
-          width="w-80"
+          width="w-[calc(100vw-2rem)] sm:w-[400px]"
         >
           {/* Created Date Range */}
           <FilterSection
             label="Created Date Range"
             count={(fromDate || toDate) ? 1 : 0}
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
-                  From
+                <label className="text-xs font-medium text-secondary mb-1.5 block">
+                  Start Date
                 </label>
-                <Input
-                  type="date"
-                  className="text-sm h-9"
-                  value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
+                <DateInput
+                  className="w-full"
+                  value={fromDate ? new Date(fromDate) : null}
+                  onDateChange={(v) => setFromDate(v ? formatLocalDateIso(v) : "")}
                 />
+                {dateError?.start && <div className="mt-1"><FieldError>{dateError.start}</FieldError></div>}
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
-                  To
+                <label className="text-xs font-medium text-secondary mb-1.5 block">
+                  End Date
                 </label>
-                <Input
-                  type="date"
-                  className="text-sm h-9"
-                  value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
+                <DateInput
+                  className="w-full"
+                  value={toDate ? new Date(toDate) : null}
+                  onDateChange={(v) => setToDate(v ? formatLocalDateIso(v) : "")}
                 />
+                {dateError?.end && <div className="mt-1"><FieldError>{dateError.end}</FieldError></div>}
               </div>
             </div>
           </FilterSection>
@@ -143,9 +162,9 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
             label="Age Range"
             count={(ageFrom || ageTo) ? 1 : 0}
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                <label className="text-xs font-medium text-secondary mb-1.5 block">
                   Min Age
                 </label>
                 <Input
@@ -158,7 +177,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                <label className="text-xs font-medium text-secondary mb-1.5 block">
                   Max Age
                 </label>
                 <Input
@@ -179,23 +198,23 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
             count={selectedStatus !== null ? 1 : 0}
           >
             <div className="space-y-2">
-              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
+              <label className="flex items-center space-x-2 cursor-pointer  p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedStatus === true}
                   onCheckedChange={() =>
                     setSelectedStatus(selectedStatus === true ? null : true)
                   }
                 />
-                <span className="text-sm text-gray">Active</span>
+                <span className="text-sm text-secondary">Active</span>
               </label>
-              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
+              <label className="flex items-center space-x-2 cursor-pointer p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedStatus === false}
                   onCheckedChange={() =>
                     setSelectedStatus(selectedStatus === false ? null : false)
                   }
                 />
-                <span className="text-sm text-gray">Inactive</span>
+                <span className="text-sm text-secondary">Inactive</span>
               </label>
             </div>
           </FilterSection>
@@ -206,23 +225,23 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
             count={selectedRisk !== null ? 1 : 0}
           >
             <div className="space-y-2">
-              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
+              <label className="flex items-center space-x-2 cursor-pointer p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedRisk === true}
                   onCheckedChange={() =>
                     setSelectedRisk(selectedRisk === true ? null : true)
                   }
                 />
-                <span className="text-sm text-gray">Has Risks</span>
+                <span className="text-sm text-secondary">Has Risks</span>
               </label>
-              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
+              <label className="flex items-center space-x-2 cursor-pointer p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedRisk === false}
                   onCheckedChange={() =>
                     setSelectedRisk(selectedRisk === false ? null : false)
                   }
                 />
-                <span className="text-sm text-gray">No Risks</span>
+                <span className="text-sm text-secondary">No Risks</span>
               </label>
             </div>
           </FilterSection>
