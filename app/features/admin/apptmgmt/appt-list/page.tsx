@@ -98,10 +98,10 @@ export default function ApptListPage() {
                                     onPageChange={(page: number) => store.changePageNumber(page)}
                                     onPageSizeChange={(size: number) => store.changePageSize(size)}
 
-                                    patientNameSort={store.patientNameSort}
-                                    doctorNameSort={store.doctorNameSort}
-                                    apptDateSort={store.apptDateSort}
-                                    createdDateSort={store.createdDateSort}
+                                    patientNameSort={store.displayedPatientNameSort}
+                                    doctorNameSort={store.displayedDoctorNameSort}
+                                    apptDateSort={store.displayedApptDateSort}
+                                    createdDateSort={store.displayedCreatedDateSort}
                                     onSortChange={(field, direction) => store.changeSort(field, direction)}
                                 />
                             );

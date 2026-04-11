@@ -71,6 +71,7 @@ export default function PatientApptListPage() {
                                         showCancelAppt={false}
                                         showRescheduleAppt={false}
                                         showViewReports={true}
+                                        canManageExpiredAppt={false}
 
                                         isInit={() => store.apptsListState.isInit}
                                         isLoading={() => store.apptsListState.isLoading}
@@ -94,9 +95,9 @@ export default function PatientApptListPage() {
                                         onPageSizeChange={(size: number) => store.changePageSize(size)}
 
                                         patientNameSort={null}
-                                        doctorNameSort={store.doctorNameSort}
-                                        apptDateSort={store.apptDateSort}
-                                        createdDateSort={store.createdDateSort}
+                                        doctorNameSort={store.displayedDoctorNameSort}
+                                        apptDateSort={store.displayedApptDateSort}
+                                        createdDateSort={store.displayedCreatedDateSort}
                                         onSortChange={(field, direction) => store.changeSort(field as any, direction)}
                                     />
                                 )}
