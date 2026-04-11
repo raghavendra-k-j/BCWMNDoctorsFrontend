@@ -33,6 +33,7 @@ export const facilityConfig = {
     get timeFormat() { return ensureConfig().timeFormat; },
     get dateRangeFormat() { return ensureConfig().dateRangeFormat; },
     get facilityName() { return ensureConfig().facilityName; },
+    get logo() { return ensureConfig().logo; },
     get printableName() { return ensureConfig().printableName; },
     get brandName() { return ensureConfig().brandName; },
     get developerBrandingName() { return ensureConfig().developerBrandingName; },
