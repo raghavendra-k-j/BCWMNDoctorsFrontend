@@ -161,17 +161,20 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     return (
         <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="px-4 pt-3.5 pb-3">
-                {/* Header row: checkbox + date (prominent) + admin menu */}
+                {/* Header: checkbox + [date / badge+visit#] + admin menu */}
                 <div className="flex items-start justify-between mb-2.5">
-                    <div className="flex items-center gap-2.5 flex-1">
+                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
                         <Checkbox
                             checked={store.selectedItems.has(record.id)}
                             onCheckedChange={() => store.toggleItemSelection(record.id)}
+                            className="mt-0.5 shrink-0"
                         />
-                        <span className="font-bold text-base text-default">
-                            {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
-                        </span>
-                        <span className="ml-auto text-tiny text-slate-400 font-medium">{t("table.visit.number")} {record.id}</span>
+                        <div className="flex items-center justify-between w-full min-w-0 flex-1">
+                            <span className="font-bold text-base text-default">
+                                {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
+                            </span>
+                            <span className="text-tiny text-slate-400 font-medium">{t("table.visit.number")} {record.id}</span>
+                        </div>
                     </div>
                     <div className="flex items-center gap-1.5">
                         {hasAdminActions && (
@@ -205,13 +208,16 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
 
                 {/* Compact inline rows */}
                 <div className="space-y-1.5">
-                    {/* Seen By + Category badge on same line */}
-                    <div className="flex items-center justify-between gap-4 min-w-0">
-                        <div className="flex items-center gap-1 min-w-0 flex-1">
-                            <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("table.seen.label")}</span>
-                            <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
+                    {/* Category badge */}
+                    {record.visit_category && (
+                        <div className="pb-1">
+                            <CategoryBadge category={record.visit_category} />
                         </div>
-                        {record.visit_category && <CategoryBadge category={record.visit_category} />}
+                    )}
+                    {/* Seen By — full width */}
+                    <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("table.seen.label")}</span>
+                        <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
                     </div>
                     {/* Mode + Next Visit on same line */}
                     <div className="flex items-center justify-between min-w-0">
