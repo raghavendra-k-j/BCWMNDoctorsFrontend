@@ -1,13 +1,14 @@
 // features/patient/lab-records/filters.tsx
 import { useState, useEffect } from "react";
-import { Observer } from "mobx-react-lite";
-import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
-import { Checkbox } from "@/ui/components/checkbox";
-import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { Filter } from "lucide-react";
 import { usePatientLabRecordsStore } from "./store";
-import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
+import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
+import { FieldError } from "@/ui/components/field/field";
+import { errorToast } from "@/ui/components/toast";
+import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
+import { DateInput } from "@/ui/components/date-input/date-input";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 type Props = {
   includeSearch?: boolean;
@@ -21,6 +22,14 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
   const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [dateError, setDateError] = useState<DateFilterErrors | null>(null);
+
+  // validate dates whenever they change
+  useEffect(() => {
+    const start = fromDate ? new Date(fromDate) : null;
+    const end = toDate ? new Date(toDate) : null;
+    setDateError(validateDateFilterRange(start, end));
+  }, [fromDate, toDate]);
 
   // sync local state when popover opens
   useEffect(() => {
@@ -35,12 +44,17 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
   }, [open]);
 
   const apply = () => {
+    if (dateError) {
+      errorToast("Please fix validation errors before applying filters");
+      return;
+    }
+
     // Build date range
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
     const dateRange = (start || end) ? {
-      startDate: start || new Date(),
-      endDate: end || (start || new Date()),
+      startDate: start,
+      endDate: end,
     } : null;
 
     // Update all filters at once WITHOUT triggering individual loads
@@ -74,72 +88,66 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
     setOpen(false);
   };
 
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (store.searchQuery) count++;
+    if (store.locationFilter.length > 0) count++;
+    if (store.dateRangeFilter) count++;
+    return count;
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="flex items-center gap-2">
-          <Filter size={16} />
+    <FilterCard
+      open={open}
+      onOpenChange={setOpen}
+      activeFiltersCount={getActiveFiltersCount()}
+      onApply={apply}
+      onClear={clearAll}
+      width="w-[calc(100vw-2rem)] sm:w-[400px]"
+    >
+      {includeSearch && (
+        <FilterSection label="Search" count={localSearch ? 1 : 0}>
+          <Input
+            placeholder="Search By repoort type or hospital/facility name..."
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
+          />
+        </FilterSection>
+      )}
 
-          <Observer>
-            {() => {
-              const labels: string[] = [];
-
-              if (store.searchQuery) labels.push(`"${store.searchQuery}"`);
-              if (store.locationFilter.length)
-                labels.push(`${store.locationFilter.length} location`);
-              if (store.dateRangeFilter)
-                labels.push("date");
-
-              return <span>{labels.length ? labels.join(" · ") : "Filters"}</span>;
-            }}
-          </Observer>
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent className="w-80 p-0">
-        <div className="max-h-96 overflow-y-auto p-4 space-y-5">
-          {includeSearch && (
-            <div>
-              <h3 className="text-sm font-semibold mb-2">Search</h3>
-              <Input
-                placeholder="Search lab records..."
-                value={localSearch}
-                onChange={(e) => setLocalSearch(e.target.value)}
-              />
-            </div>
-          )}
-
-          {/* Date Range */}
+      {/* Date Range */}
+      <FilterSection
+        label="Performed Date"
+        count={(fromDate || toDate) ? 1 : 0}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
           <div>
-            <h3 className="text-sm font-semibold mb-2">Date Range</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-              />
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-              />
-            </div>
+            <label className="text-xs font-medium text-secondary mb-1.5 block">
+              Start Date
+            </label>
+            <DateInput
+              className="w-full"
+              value={fromDate ? new Date(fromDate) : null}
+              onDateChange={(v) => setFromDate(v ? formatLocalDateIso(v) : "")}
+            />
+            {dateError?.start && <div className="mt-1"><FieldError>{dateError.start}</FieldError></div>}
           </div>
-
-          {/* Location Filter */}
-         
+          <div>
+            <label className="text-xs font-medium text-secondary mb-1.5 block">
+              End Date
+            </label>
+            <DateInput
+              className="w-full"
+              value={toDate ? new Date(toDate) : null}
+              onDateChange={(v) => setToDate(v ? formatLocalDateIso(v) : "")}
+            />
+            {dateError?.end && <div className="mt-1"><FieldError>{dateError.end}</FieldError></div>}
+          </div>
         </div>
+      </FilterSection>
 
-        {/* Footer */}
-        <div className="flex justify-between border-t p-3 bg-white sticky bottom-0">
-          <Button variant="ghost" size="sm" onClick={clearAll}>
-            Clear All
-          </Button>
-          <Button size="sm" onClick={apply}>
-            Apply
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+      {/* Location Filter */}
+
+    </FilterCard>
   );
 }

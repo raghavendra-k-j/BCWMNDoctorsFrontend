@@ -2,7 +2,7 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { buildAcceptFromExtensions, getFileTypeFromUrl } from "@/core/utils/file-utils";
 import { ImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { ImageUploadContainer } from "@/features/common/shared/components/picture-upload-preview";
-import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { TooltipView } from "@/ui/components/tooltip";
@@ -348,8 +348,8 @@ export function RegistrationCertificateUpload() {
                         <Observer>
                             {() => (
                                 <DocumentUploadField
-                                    label={t('fields.registrationCertificate.labelSelf', { ns: staffManagementNamespace })}
-                                    tooltip={t('fields.registrationCertificate.helperTextSelf', { ns: staffManagementNamespace })}
+                                    label={t('fields.registrationCertificate.labelSelf', { ns: staffMgmtNamespace })}
+                                    tooltip={t('fields.registrationCertificate.helperTextSelf', { ns: staffMgmtNamespace })}
                                     file={store.registrationCertificateFile}
                                     existingFileUrl={store.existingCertificateUrl}
                                     onDelete={() => {
@@ -360,8 +360,8 @@ export function RegistrationCertificateUpload() {
                                         }
                                     }}
                                     onChangeClick={open}
-                                    changeLabel={t('fields.registrationCertificate.actionChange', { ns: staffManagementNamespace })}
-                                    deleteTooltip={t('fields.registrationCertificate.actionDelete', { ns: staffManagementNamespace })}
+                                    changeLabel={t('fields.registrationCertificate.actionChange', { ns: staffMgmtNamespace })}
+                                    deleteTooltip={t('fields.registrationCertificate.actionDelete', { ns: staffMgmtNamespace })}
                                     allowedFileTypes={store.certificateAllowedExtensions}
                                     maxSize={store.certificateMaxFileSize}
                                     icon={FileText}
@@ -399,8 +399,8 @@ export function DigitalSignatureUpload() {
                         <Observer>
                             {() => (
                                 <DocumentUploadField
-                                    label={t('fields.digitalSignature.labelSelf', { ns: staffManagementNamespace })}
-                                    tooltip={t('fields.digitalSignature.helperTextSelf', { ns: staffManagementNamespace })}
+                                    label={t('fields.digitalSignature.labelSelf', { ns: staffMgmtNamespace })}
+                                    tooltip={t('fields.digitalSignature.helperTextSelf', { ns: staffMgmtNamespace })}
                                     file={store.digitalSignatureFile}
                                     existingFileUrl={store.existingSignatureUrl}
                                     onDelete={() => {
@@ -411,8 +411,8 @@ export function DigitalSignatureUpload() {
                                         }
                                     }}
                                     onChangeClick={open}
-                                    changeLabel={t('fields.digitalSignature.actionChange', { ns: staffManagementNamespace })}
-                                    deleteTooltip={t('fields.digitalSignature.actionDelete', { ns: staffManagementNamespace })}
+                                    changeLabel={t('fields.digitalSignature.actionChange', { ns: staffMgmtNamespace })}
+                                    deleteTooltip={t('fields.digitalSignature.actionDelete', { ns: staffMgmtNamespace })}
                                     allowedFileTypes={store.signAllowedExtensions}
                                     maxSize={store.signMaxFileSize}
                                     icon={Edit}

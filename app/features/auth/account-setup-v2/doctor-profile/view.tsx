@@ -1,7 +1,7 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { ComponentError } from "@/features/common/shared/components/component-error";
 import { ComponentLoader } from "@/features/common/shared/components/component-loader";
-import { authNamespace, baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { authNamespace, baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Button } from "@/ui/components/button";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
@@ -25,7 +25,7 @@ import { DoctorProfileContext, DoctorProfileStore } from "./store";
  */
 export function DoctorProfileStepView() {
     const accountSetupV2Store = useAccountSetupV2Store();
-    const { t } = useTranslation([authNamespace, staffManagementNamespace, baseNamespace]);
+    const { t } = useTranslation([authNamespace, staffMgmtNamespace, baseNamespace]);
 
     // Store Creation
     const store = useMemo(() => new DoctorProfileStore({
@@ -93,9 +93,9 @@ export function DoctorProfileStepView() {
                                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                             <TextFormField
                                                 id="input-qualification"
-                                                label={t("fields.qualification.labelSelf", { ns: staffManagementNamespace })}
-                                                placeholder={t("fields.qualification.placeholderSelf", { ns: staffManagementNamespace })}
-                                                tooltip={t("fields.qualification.helperTextSelf", { ns: staffManagementNamespace })}
+                                                label={t("fields.qualification.labelSelf", { ns: staffMgmtNamespace })}
+                                                placeholder={t("fields.qualification.placeholderSelf", { ns: staffMgmtNamespace })}
+                                                tooltip={t("fields.qualification.helperTextSelf", { ns: staffMgmtNamespace })}
                                                 field={store.qualification}
                                                 required
                                                 maxLength={store.qualificationMaxLength}
@@ -104,9 +104,9 @@ export function DoctorProfileStepView() {
 
                                             <TextFormField
                                                 id="input-speciality"
-                                                label={t("fields.speciality.labelSelf", { ns: staffManagementNamespace })}
-                                                placeholder={t("fields.speciality.placeholderSelf", { ns: staffManagementNamespace })}
-                                                tooltip={t("fields.speciality.helperTextSelf", { ns: staffManagementNamespace })}
+                                                label={t("fields.speciality.labelSelf", { ns: staffMgmtNamespace })}
+                                                placeholder={t("fields.speciality.placeholderSelf", { ns: staffMgmtNamespace })}
+                                                tooltip={t("fields.speciality.helperTextSelf", { ns: staffMgmtNamespace })}
                                                 field={store.speciality}
                                                 required
                                                 maxLength={store.specialityMaxLength}
@@ -118,9 +118,9 @@ export function DoctorProfileStepView() {
                                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                             <TextFormField
                                                 id="input-registration-number"
-                                                label={t("fields.registrationNumber.labelSelf", { ns: staffManagementNamespace })}
-                                                placeholder={t("fields.registrationNumber.placeholderSelf", { ns: staffManagementNamespace })}
-                                                tooltip={t("fields.registrationNumber.helperTextSelf", { ns: staffManagementNamespace })}
+                                                label={t("fields.registrationNumber.labelSelf", { ns: staffMgmtNamespace })}
+                                                placeholder={t("fields.registrationNumber.placeholderSelf", { ns: staffMgmtNamespace })}
+                                                tooltip={t("fields.registrationNumber.helperTextSelf", { ns: staffMgmtNamespace })}
                                                 field={store.registrationNo}
                                                 required
                                                 maxLength={store.registrationNoMaxLength}
@@ -129,8 +129,8 @@ export function DoctorProfileStepView() {
 
                                             <DateFormField
                                                 id="input-career-start-date"
-                                                label={t("fields.careerStartDate.labelSelf", { ns: staffManagementNamespace })}
-                                                placeholder={t("fields.careerStartDate.placeholderSelf", { ns: staffManagementNamespace })}
+                                                label={t("fields.careerStartDate.labelSelf", { ns: staffMgmtNamespace })}
+                                                placeholder={t("fields.careerStartDate.placeholderSelf", { ns: staffMgmtNamespace })}
                                                 field={store.careerStartDate}
                                                 max={formatInputDateString(new Date())}
                                                 required
@@ -138,8 +138,8 @@ export function DoctorProfileStepView() {
 
                                             <TextFormField
                                                 id="input-experience"
-                                                label={t("fields.experience.labelSelf", { ns: staffManagementNamespace })}
-                                                placeholder={t("fields.experience.placeholderSelf", { ns: staffManagementNamespace })}
+                                                label={t("fields.experience.labelSelf", { ns: staffMgmtNamespace })}
+                                                placeholder={t("fields.experience.placeholderSelf", { ns: staffMgmtNamespace })}
                                                 field={store.yearsOfExperience}
                                                 disabled
                                             />

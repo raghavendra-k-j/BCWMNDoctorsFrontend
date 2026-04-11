@@ -22,7 +22,7 @@ import type { NavigateFunction } from "react-router";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 
 //#region Context, Hooks and Types
@@ -87,8 +87,8 @@ export class ApptListStore {
     labelCache: Record<string, string> = {};
 
     // Error States
-    apptDateError: string | null = null;
-    createdDateError: string | null = null;
+    apptDateError: DateFilterErrors | null = null;
+    createdDateError: DateFilterErrors | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];

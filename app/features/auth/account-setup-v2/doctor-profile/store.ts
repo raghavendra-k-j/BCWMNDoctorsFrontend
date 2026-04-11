@@ -12,7 +12,7 @@ import {
 import type { DoctorProfilePrefillRes } from "@/domain/auth/models/account-setup-models";
 import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildSpecialityValidator } from "@/domain/validation/staff-validations";
 import { calculateAndFormatExperience } from "@/features/shared/utils/experience-calc";
-import { authNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { authNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -185,7 +185,7 @@ export class DoctorProfileStore {
     private initFields() {
         this.qualification = this.form.field<string>("qualification", "", {
             validator: buildQualificationValidator({
-                label: this.t('fields.qualification.errorLabel', { ns: staffManagementNamespace }),
+                label: this.t('fields.qualification.errorLabel', { ns: staffMgmtNamespace }),
                 required: () => true,
                 minLength: DOCTOR_QUALIFICATION_MIN_LENGTH,
                 maxLength: DOCTOR_QUALIFICATION_MAX_LENGTH,
@@ -193,7 +193,7 @@ export class DoctorProfileStore {
         });
         this.speciality = this.form.field<string>("speciality", "", {
             validator: buildSpecialityValidator({
-                label: this.t('fields.speciality.errorLabel', { ns: staffManagementNamespace }),
+                label: this.t('fields.speciality.errorLabel', { ns: staffMgmtNamespace }),
                 required: () => true,
                 minLength: DOCTOR_SPECIALITY_MIN_LENGTH,
                 maxLength: DOCTOR_SPECIALITY_MAX_LENGTH,
@@ -201,7 +201,7 @@ export class DoctorProfileStore {
         });
         this.registrationNo = this.form.field<string>("registrationNo", "", {
             validator: buildRegistrationNoValidator({
-                label: this.t('fields.registrationNumber.errorLabel', { ns: staffManagementNamespace }),
+                label: this.t('fields.registrationNumber.errorLabel', { ns: staffMgmtNamespace }),
                 required: () => true,
                 minLength: DOCTOR_REGISTRATION_NO_MIN_LENGTH,
                 maxLength: DOCTOR_REGISTRATION_NO_MAX_LENGTH,
@@ -209,7 +209,7 @@ export class DoctorProfileStore {
         });
         this.careerStartDate = this.form.field<Date | null>("careerStartDate", null as Date | null, {
             validator: buildCareerStartDateValidator({
-                label: this.t('fields.careerStartDate.errorLabel', { ns: staffManagementNamespace }),
+                label: this.t('fields.careerStartDate.errorLabel', { ns: staffMgmtNamespace }),
                 isUpdate: false,
                 previousDate: null,
                 required: () => true
@@ -258,14 +258,14 @@ export class DoctorProfileStore {
         let filesValid = true;
 
         if (!this.registrationCertificateFile && !this.existingCertificateUrl) {
-            runInAction(() => this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffManagementNamespace }));
+            runInAction(() => this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffMgmtNamespace }));
             filesValid = false;
         } else {
             runInAction(() => this.certificateError = null);
         }
 
         if (!this.digitalSignatureFile && !this.existingSignatureUrl) {
-            runInAction(() => this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffManagementNamespace }));
+            runInAction(() => this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffMgmtNamespace }));
             filesValid = false;
         } else {
             runInAction(() => this.signatureError = null);

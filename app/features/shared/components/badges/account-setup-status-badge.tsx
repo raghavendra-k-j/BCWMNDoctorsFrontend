@@ -4,11 +4,13 @@ import { cn } from "@/ui/utils/cn";
 interface AccountSetupStatusBadgeProps {
     isCompleted: boolean | null | undefined;
     className?: string;
+    icon?: React.ReactNode;
 }
 
 export function AccountSetupStatusBadge({
     isCompleted,
     className,
+    icon,
 }: AccountSetupStatusBadgeProps) {
     const completed = !!isCompleted;
 
@@ -23,7 +25,10 @@ export function AccountSetupStatusBadge({
                 className
             )}
         >
-            {completed ? "Completed" : "Pending"}
+            <span className="inline-flex items-center gap-1.5">
+                <span>{completed ? "Completed" : "Pending"}</span>
+                {icon ? <span className="shrink-0">{icon}</span> : null}
+            </span>
         </Badge>
     );
 }
