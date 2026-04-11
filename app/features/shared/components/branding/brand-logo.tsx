@@ -1,5 +1,6 @@
 import { useAppStore } from "@/features/app-shell/context";
 import { OverflowText } from "@/ui/components/overflow-text";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { cn } from "@/ui/utils/cn";
 
 export function BrandLogoImage({ className, inverted = false }: { className?: string; inverted?: boolean }) {
@@ -23,11 +24,9 @@ export type BrandLogoProps = {
 export function BrandTextLogo({ className }: { className?: string }) {
     const appStore = useAppStore();
     return (
-        <OverflowText
-            text={appStore.appName}
-            maxWidth="16rem"
+        <TruncatedText
             className={cn("text-sm lg:text-base font-bold tracking-tight", className)}
-        />
+        >{appStore.appName}</TruncatedText>
     );
 }
 

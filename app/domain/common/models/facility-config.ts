@@ -31,6 +31,7 @@ export const facilityConfigSchema = z.object({
     timeFormat: z.string(),
     dateRangeFormat: dateRangeFormatSchema,
     facilityName: z.string(),
+    logo: z.string().nullable(),
     printableName: z.string().nullable(),
     brandName: z.string(),
     developerBrandingName: z.string(),
