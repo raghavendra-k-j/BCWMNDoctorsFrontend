@@ -5,6 +5,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
+import type { SortCriteria, SortDirection } from "@/domain/common/models/sort-criteria";
 import { QueryStaffsReqSchema, type QueryStaffReq } from "@/domain/usermgmt/models/query-staff-models";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
@@ -39,6 +40,17 @@ type StaffListStoreProps = {
     sessionStore: SessionStore;
     t: TFunction;
 }
+
+/** Sort fields shared by both the staff list and doctors list views. */
+export type StaffSortField =
+    | "name"                    // shared
+    | "isActive"                // shared
+    | "createdAt"               // shared
+    | "accountSetupCompleted"   // staff list only
+    | "roleName"                // staff list only
+    | "speciality"              // doctors list only
+    | "registrationNo"          // doctors list only
+    | "yearsOfExperience";      // doctors list only
 //endregion
 
 //region Store
@@ -56,6 +68,18 @@ export class StaffListStore {
     rolesFilter: Set<string> = new Set();
     isActiveFilter: boolean | null = true;
     rolesSearchQuery: string = '';
+
+    // Sorting — shared
+    nameSort: SortDirection | null = null;
+    isActiveSort: SortDirection | null = null;
+    createdAtSort: SortDirection | null = null;
+    // Sorting — staff list only
+    accountSetupSort: SortDirection | null = null;
+    roleSort: SortDirection | null = null;
+    // Sorting — doctors list only
+    specialitySort: SortDirection | null = null;
+    registrationNoSort: SortDirection | null = null;
+    experienceSort: SortDirection | null = null;
 
     // Data
     roles: StaffRoleBase[] = [];
@@ -81,6 +105,18 @@ export class StaffListStore {
             rolesSearchQuery: observable,
             rolesFilter: observable.shallow,
             isActiveFilter: observable,
+
+            // Sorting — shared
+            nameSort: observable,
+            isActiveSort: observable,
+            createdAtSort: observable,
+            // Sorting — staff list only
+            accountSetupSort: observable,
+            roleSort: observable,
+            // Sorting — doctors list only
+            specialitySort: observable,
+            registrationNoSort: observable,
+            experienceSort: observable,
 
             // Data States
             initLoadStatus: observable.ref,
@@ -171,6 +207,48 @@ export class StaffListStore {
         if (this.rolesFilter.size > 0) return true;
         return false;
     }
+
+    changeSort(field: StaffSortField, direction: SortDirection | null) {
+        runInAction(() => {
+            this.clearAllSorts();
+            switch (field) {
+                case "name":                  this.nameSort = direction;         break;
+                case "isActive":              this.isActiveSort = direction;     break;
+                case "createdAt":             this.createdAtSort = direction;    break;
+                case "accountSetupCompleted": this.accountSetupSort = direction; break;
+                case "roleName":              this.roleSort = direction;         break;
+                case "speciality":            this.specialitySort = direction;   break;
+                case "registrationNo":        this.registrationNoSort = direction; break;
+                case "yearsOfExperience":     this.experienceSort = direction;   break;
+            }
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.loadUsersList();
+    }
+
+    private clearAllSorts() {
+        this.nameSort = null;
+        this.isActiveSort = null;
+        this.createdAtSort = null;
+        this.accountSetupSort = null;
+        this.roleSort = null;
+        this.specialitySort = null;
+        this.registrationNoSort = null;
+        this.experienceSort = null;
+    }
+
+    private buildSortCriteria(): SortCriteria[] | null {
+        const criteria: SortCriteria[] = [];
+        if (this.nameSort)         criteria.push({ field: "name",                  direction: this.nameSort });
+        if (this.isActiveSort)     criteria.push({ field: "isActive",              direction: this.isActiveSort });
+        if (this.createdAtSort)    criteria.push({ field: "createdAt",             direction: this.createdAtSort });
+        if (this.accountSetupSort) criteria.push({ field: "accountSetupCompleted", direction: this.accountSetupSort });
+        if (this.roleSort)         criteria.push({ field: "roleName",              direction: this.roleSort });
+        if (this.specialitySort)   criteria.push({ field: "speciality",            direction: this.specialitySort });
+        if (this.registrationNoSort) criteria.push({ field: "registrationNo",      direction: this.registrationNoSort });
+        if (this.experienceSort)   criteria.push({ field: "yearsOfExperience",     direction: this.experienceSort });
+        return criteria.length > 0 ? criteria : null;
+    }
     //endregion
 
 
@@ -218,6 +296,7 @@ export class StaffListStore {
                 searchQuery: this.searchQuery,
                 isActive: this.isActiveFilter,
                 roleIds: this.rolesFilter.size > 0 ? Array.from(this.rolesFilter) : null,
+                sortCriteria: this.buildSortCriteria(),
             });
             const res = (await queryStaff(req)).getOrThrow();
             runInAction(() => {
@@ -238,6 +317,7 @@ export class StaffListStore {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.searchQuery = '';
             this.isActiveFilter = true;
+            this.clearAllSorts();
             if (this.isDoctorsListPage) {
                 this.rolesFilter = new Set(this.roles.map(r => r.roleId));
             }
