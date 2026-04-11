@@ -495,6 +495,18 @@ export class PatientFormStore {
                 }
             }
         );
+
+        // Re-validate emergency contact group when any of its fields change
+        reaction(
+            () => ({
+                name: this.emergencyContactName.value,
+                relationship: this.emergencyContactRelationship.value,
+                phone: this.emergencyContactPhone.value
+            }),
+            () => {
+                this.parentStore.validateEmergencyContactGroup();
+            }
+        );
     }
     //endregion
 
