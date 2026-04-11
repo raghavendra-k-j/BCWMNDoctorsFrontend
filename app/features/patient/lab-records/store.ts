@@ -166,7 +166,7 @@ export class PatientLabRecordsStore {
         reportType: "",
         reportName: "",
         reportDoneFacilityName: "",
-        reportOriginalName:"",
+        reportOriginalName: "",
         reportDoneLocation: "",
         fromDate: "",
         toDate: "",
@@ -191,10 +191,14 @@ export class PatientLabRecordsStore {
 
       // Map date range filter
       if (this.dateRangeFilter) {
-        body.fromDate = this.dateRangeFilter.startDate.toISOString().split('T')[0];
-        const endDate = new Date(this.dateRangeFilter.endDate);
-        endDate.setHours(23, 59, 59, 999);
-        body.toDate = endDate.toISOString().split('T')[0];
+        if (this.dateRangeFilter.startDate) {
+          body.fromDate = this.dateRangeFilter.startDate.toISOString().split('T')[0];
+        }
+        if (this.dateRangeFilter.endDate) {
+          const endDate = new Date(this.dateRangeFilter.endDate);
+          endDate.setHours(23, 59, 59, 999);
+          body.toDate = endDate.toISOString().split('T')[0];
+        }
       }
 
       const res = await getLabRecords(body);

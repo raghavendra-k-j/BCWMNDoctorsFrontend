@@ -13,6 +13,7 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
+import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import { clearExpiredApptReminderLastClosedAt, getExpiredApptReminderLastClosedAt, setExpiredApptReminderLastClosedAt } from "@/features/common/apptmgmt/appt-list/expired-appt-reminder-storage";
 import type { SessionStore } from "@/features/session/store";
@@ -99,8 +100,8 @@ export class ApptListStore {
     labelCache: Record<string, string> = {};
 
     // Error States
-    apptDateError: string | null = null;
-    createdDateError: string | null = null;
+    apptDateError: DateFilterErrors | null = null;
+    createdDateError: DateFilterErrors | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];

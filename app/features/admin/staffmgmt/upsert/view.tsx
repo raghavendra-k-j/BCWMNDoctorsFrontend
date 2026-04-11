@@ -125,6 +125,7 @@ function BasicInformationView() {
                                 label={store.t('fields.phone.label', { ns: staffMgmtNamespace })}
                                 placeholder={store.t('fields.phone.placeholder', { ns: staffMgmtNamespace })}
                                 field={store.formStore.phone}
+                                required
                                 className="col-span-4"
                             />
 

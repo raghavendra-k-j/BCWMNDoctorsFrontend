@@ -6,7 +6,7 @@ import { StaffDetailsContext, useStaffDetailsStore } from "@/features/admin/staf
 import { StaffDetailsStore } from "@/features/admin/staffmgmt/details/store";
 import { StaffProfileContext, StaffProfileStore, useStaffProfileStore } from "@/features/admin/staffmgmt/profile/store";
 import { ProfileViewMode } from "@/features/admin/staffmgmt/details/types";
-import { adminNamespace, baseNamespace, staffManagementNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
+import { adminNamespace, baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { UserCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -26,7 +26,7 @@ import { adminMyProfileProfileRoute, adminStaffDetailsAvailabilityRoute, adminSt
 export default function MyProfileLayout() {
     const sessionStore = useSessionStore();
     const staffId = sessionStore.adminUser.staffId;
-    const { t } = useTranslation([staffManagementNamespace, staffMgmtNamespace, baseNamespace]);
+    const { t } = useTranslation([staffMgmtNamespace, baseNamespace]);
 
     const storeRef = useRef<StaffDetailsStore | null>(null);
     const profileStoreRef = useRef<StaffProfileStore | null>(null);
