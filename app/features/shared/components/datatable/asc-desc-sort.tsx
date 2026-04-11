@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowDownUp, ArrowDownWideNarrow, ArrowUpNarrowWide, type LucideIcon } from "lucide-react";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 
@@ -43,7 +42,7 @@ export function AscDescSort({
     tooltips = {},
     className = "",
 }: AscDescSortProps) {
-    const [currentValue, setCurrentValue] = useState(value);
+    const currentValue = value;
 
     // Filter out undefined values before merging to preserve defaults
     const filteredIcons = Object.fromEntries(
@@ -75,7 +74,6 @@ export function AscDescSort({
             default:
                 nextValue = AscDescSortValue.NONE;
         }
-        setCurrentValue(nextValue);
         onChange(nextValue);
     };
 
