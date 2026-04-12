@@ -3,7 +3,7 @@ import { PageForbidden } from "@/features/common/shared/components/page-forbidde
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { canUpsertAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
@@ -62,7 +62,7 @@ function PageInner() {
                 {/* Header */}
                 <AdminPageHeaderBar>
                     <AdminTitleGroup>
-                        <AdminPageCrumb title="Medical History" />
+                        <PageCrumb title="Medical History" />
                     </AdminTitleGroup>
                     <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
 
@@ -86,3 +86,4 @@ function PageInner() {
         </UnsavedChangesGuard>
     );
 }
+

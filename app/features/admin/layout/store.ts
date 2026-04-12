@@ -18,6 +18,7 @@ export class AdminLayoutStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
     isSidebarCollapsed: boolean;
+    isDrawerOpen: boolean = false;
 
     constructor({ sessionStore, navigate }: AdminLayoutStoreProps) {
         this.sessionStore = sessionStore;
@@ -28,7 +29,10 @@ export class AdminLayoutStore {
 
         makeObservable(this, {
             isSidebarCollapsed: observable,
+            isDrawerOpen: observable,
             toggleSidebar: action,
+            openDrawer: action,
+            closeDrawer: action,
         });
     }
 
@@ -39,5 +43,13 @@ export class AdminLayoutStore {
     toggleSidebar() {
         this.isSidebarCollapsed = !this.isSidebarCollapsed;
         localStorage.setItem(ADMIN_SIDEBAR_EXPANDED_KEY, String(!this.isSidebarCollapsed));
+    }
+
+    openDrawer() {
+        this.isDrawerOpen = true;
+    }
+
+    closeDrawer() {
+        this.isDrawerOpen = false;
     }
 }

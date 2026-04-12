@@ -5,9 +5,9 @@ import {
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/admin-containers/admin-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import {
   AdminNavTabs,
   AdminNavTabsList,
@@ -32,9 +32,9 @@ export default function PatientDetailShell() {
     <div className="w-full">
       <AdminTabbedPageHeaderBar>
         <div className="flex items-center gap-3">
-          <AdminPageCrumb title="Patient Details" variant="inactive" icon={UserRoundCog} />
-          <AdminPageCrumbSeparator />
-          <AdminPageCrumb title="Bhagyalaxmi" variant="active" />
+          <PageCrumb title="Patient Details" variant="inactive" icon={UserRoundCog} />
+          <PageCrumbSeparator />
+          <PageCrumb title="Bhagyalaxmi" variant="active" />
           <PatientProfileCard />
         </div>
 
@@ -65,3 +65,4 @@ export default function PatientDetailShell() {
     </>
   );
 }
+

@@ -4,7 +4,7 @@ import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import type { FacilityListItem } from '@/domain/facilitymgmt/models/facility-list-item';
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 import { CreateButton } from "@/features/shared/components/button/create-button";
@@ -39,7 +39,7 @@ function Header() {
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title={t("facilityListPage.pageTitle", { ns: facilityMgmtNamespace })}
                     icon={Building2}
                 />
@@ -176,3 +176,4 @@ function ListTable() {
     );
 }
 //#endregion
+

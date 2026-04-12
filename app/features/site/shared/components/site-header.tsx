@@ -1,9 +1,10 @@
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { MobileRefreshButton } from "@/features/shared/components/mobile-refresh-button";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { useSiteStore } from "@/features/site-shell/context";
 import { useSessionStore } from "@/features/session/context";
 import { SiteUserProfile } from "./site-user-profile";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Menu, PhoneCall, X } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import React from "react";
 import { Link } from "react-router";
@@ -60,26 +61,48 @@ export const SiteHeader = observer(function SiteHeader() {
 
   return (
     <header className="fixed top-0 z-40 w-full bg-white/60 backdrop-blur-md shadow-sm">
-      {/* Mobile phone number header */}
-      <div className="lg:hidden bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-4 py-3">
-        <div className="flex flex-col items-center gap-0.5">
-          <Link
-            to={NEW_APPOINTMENT_PATH}
-            className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
-          >
-            {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
-          </Link>
-          <a
-            href={`tel:${contactInfo.bookingPhone}`}
-            className="text-white hover:text-white/80 transition text-xs cursor-pointer"
-          >
-            Call Us At - {contactInfo.bookingPhone}
-          </a>
+      <div className="lg:hidden">
+        <div className="mx-auto max-w-7xl">
+          <div className="overflow-hidden bg-linear-to-r from-primary-900 via-primary-800 to-primary-900 shadow-lg ring-1 ring-white/10">
+            <div className="grid grid-cols-2 items-stretch">
+              <a
+                href={`tel:${contactInfo.bookingPhone}`}
+                className="flex min-w-0 items-center gap-2 px-2 py-2 text-left transition-colors hover:bg-white/5 cursor-pointer"
+              >
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
+                  <PhoneCall className="size-4" />
+                </div>
+                <TruncatedText
+                  lines={1}
+                  showInTooltip={false}
+                  className="block min-w-0 text-[13px] leading-4 font-semibold text-white"
+                >
+                  {contactInfo.bookingDisplayPhone}
+                </TruncatedText>
+              </a>
+
+              <Link
+                to={NEW_APPOINTMENT_PATH}
+                className="flex min-w-0 items-center gap-2 border-l border-white/12 px-2 py-2 text-left transition-colors hover:bg-white/5 cursor-pointer"
+              >
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-primary-950">
+                  <CalendarDays className="size-4" />
+                </div>
+                <TruncatedText
+                  lines={1}
+                  showInTooltip={false}
+                  className="block min-w-0 text-[13px] leading-4 font-semibold text-white"
+                >
+                  {t('header.mobileBanner.bookTitle')}
+                </TruncatedText>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto">
-        <div className="px-6 py-3">
+        <div className="px-4 py-2.5 lg:px-6 lg:py-3">
           <div className="flex items-center justify-between">
             <Link to="/"><BrandLogo imageClassName="h-10" textClassName="text-xl lg:text-2xl" /></Link>
             <nav className="hidden lg:flex items-center gap-8 text-base-m ml-12">

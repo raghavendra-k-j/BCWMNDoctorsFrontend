@@ -2,7 +2,7 @@ import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-i
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
@@ -94,7 +94,7 @@ function Header() {
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title={store.t('all_patients_page_title', { ns: patientManagementNamespace })}
                     icon={Users}
                 />

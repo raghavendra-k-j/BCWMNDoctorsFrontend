@@ -17,7 +17,7 @@ import {
     AdminTabbedPageHeaderBar,
     AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { Outlet, useLocation } from "react-router";
 import { staffDetailsTabRoute } from "@/features/admin/staffmgmt/details/utils";
@@ -100,7 +100,7 @@ function MyProfileHeader() {
         <AdminTabbedPageHeaderBar>
             <>
                 <AdminTitleGroup>
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={tAdmin('navmenu.my-profile')}
                         variant="active"
                         icon={UserCircle}
@@ -149,3 +149,4 @@ function NavigationSection() {
         </AdminNavTabs>
     );
 }
+

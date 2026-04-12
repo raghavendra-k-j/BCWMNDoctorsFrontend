@@ -8,7 +8,7 @@ import {
     AdminTitleGroup,
     AdminActionsGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { Button } from "@/ui/components/button";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { VisitListStore } from "@/features/admin/patientmgmt/gynac/store";
@@ -43,14 +43,14 @@ export const PatientViewHeader = observer(({ store }: PatientViewHeaderProps) =>
 
                 {/* Desktop: full breadcrumb + meta (unchanged) */}
                 <div className="hidden sm:flex flex-wrap items-center gap-2">
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t("header.title")}
                         variant="inactive"
                         onClick={() => store.closeView()}
                         icon={Calendar}
                     />
                     <span className="text-slate-400">/</span>
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={`Visit (${visitNumber || '-'})`}
                         variant="active"
                         icon={Eye}
@@ -110,3 +110,4 @@ export const PatientViewHeader = observer(({ store }: PatientViewHeaderProps) =>
         </AdminPageHeaderBar>
     );
 });
+

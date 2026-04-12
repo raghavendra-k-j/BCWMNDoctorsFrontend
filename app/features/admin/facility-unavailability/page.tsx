@@ -4,7 +4,7 @@ import type { FacilityUnavailability } from "@/domain/availability/models/facili
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -62,7 +62,7 @@ function PageInner() {
         <AdminMain>
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t("facilityHolidayListPage.title")}
                         icon={CalendarOff}
                     />

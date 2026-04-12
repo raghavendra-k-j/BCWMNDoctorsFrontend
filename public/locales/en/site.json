@@ -18,7 +18,10 @@
   },
   "header": {
     "phone.bar": "Book An Appointment",
-    "book.button": "Book An Appointment"
+    "book.button": "Book An Appointment",
+    "mobileBanner": {
+      "bookTitle": "New appointment"
+    }
   },
   "user": {
     "type.staff": "Staff",

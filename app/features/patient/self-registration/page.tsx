@@ -11,7 +11,7 @@ import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { RecordButton } from "@/features/transcribe";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { Button } from "@/ui/components/button";
 
 import { Observer } from "mobx-react-lite";
@@ -50,7 +50,7 @@ export default function PatientSelfRegistrationPage() {
             <AdminPageHeaderBar>
                 <div className={isRecording ? "hidden sm:block" : ""}>
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title="Patient Self Registration"
                             variant="active"
                         />
@@ -106,3 +106,4 @@ export default function PatientSelfRegistrationPage() {
         </div>
     );
 }
+

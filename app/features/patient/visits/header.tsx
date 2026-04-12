@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Calendar, Filter } from "lucide-react";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { SearchInput } from "@/ui/components/search-input";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
@@ -26,7 +26,7 @@ export function VisitsHeader() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="Visits" icon={Calendar} />
+      <PageTitle title="Visits" icon={Calendar} />
 
       {/* ✅ Desktop view */}
       <div className="hidden sm:flex items-center gap-3">
@@ -219,3 +219,4 @@ function FilterPopover({
     </Popover>
   );
 }
+

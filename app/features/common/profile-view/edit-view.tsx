@@ -1,6 +1,6 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminSubAppBar, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
+import { PageSubAppBar, PageSubAppBarTitle } from "@/features/common/app-layout";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { RecordButton } from "@/features/transcribe";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
@@ -41,8 +41,8 @@ export function PatientProfileEditView() {
     const store = storeRef.current;
     return (
         <AdminContainer scrollable={false}>
-            <AdminSubAppBar>
-                <AdminSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</AdminSubAppBarTitle>
+            <PageSubAppBar>
+                <PageSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</PageSubAppBarTitle>
 
                 {/* Desktop Actions */}
                 <div className="hidden sm:flex flex-row items-center gap-2">
@@ -65,7 +65,7 @@ export function PatientProfileEditView() {
                         onResult={(result) => store.handleTranscriptionResult(result)}
                     />
                 </div>
-            </AdminSubAppBar>
+            </PageSubAppBar>
             <AdminContainer scrollable={true} className="p-6 pb-24">
                 <PatientUpsertView store={store} />
             </AdminContainer>
@@ -86,3 +86,4 @@ export function PatientProfileEditView() {
         </AdminContainer>
     );
 }
+

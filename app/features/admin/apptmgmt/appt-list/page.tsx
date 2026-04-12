@@ -4,7 +4,7 @@ import { PageForbidden } from "@/features/common/shared/components/page-forbidde
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canManageExpiredAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
@@ -161,7 +161,7 @@ function ApptPageHeader() {
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title={t(titleKey, { ns: apptMgmtNamespace })}
                     icon={Calendar}
                 />
@@ -441,3 +441,4 @@ function ApptNotificationTray({ expiredCount, onViewExpired, expiredLabel }: App
         />
     );
 }
+
