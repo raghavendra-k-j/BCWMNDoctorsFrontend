@@ -27,7 +27,7 @@ interface ApptActionsViewProps {
     isSlotExpired?: boolean;
     isApptExpired?: boolean;
     /** The primary action state for the meeting button ("join" | "maximize" | "inProgress") */
-    meetingPrimaryState?: ApptMeetingPrimaryState;
+    meetingActionState?: ApptMeetingPrimaryState;
     /** Whether a different meeting is currently open in the in-app store */
     isAnotherMeetingOpenInApp?: boolean;
     /** Handler for the primary meeting action (join or maximize) */
@@ -54,7 +54,7 @@ export function ApptActionsView({
     hasVisitInfo,
     isSlotExpired = false,
     isApptExpired = false,
-    meetingPrimaryState = "join",
+    meetingActionState = "join",
     isAnotherMeetingOpenInApp = false,
     onMeetingPrimaryAction,
     onViewVisit,
@@ -106,17 +106,18 @@ export function ApptActionsView({
 
         const canUseInAppMeetingAction = !!onMeetingPrimaryAction;
         const primaryLabel =
-            meetingPrimaryState === "join"
+            meetingActionState === "join"
                 ? t("actions.joinMeeting", { ns: apptBaseNamespace })
-                : t("actions.maximizeMeeting", { ns: apptBaseNamespace });
+                : meetingActionState === "inProgress"
+                    ? t("labels.inProgress", { ns: apptBaseNamespace })
+                    : t("actions.maximizeMeeting", { ns: apptBaseNamespace });
         const shouldShowJoinInNewTab = !canUseInAppMeetingAction
-            || (meetingPrimaryState === "join" && !isAnotherMeetingOpenInApp);
+            || (meetingActionState === "join" && !isAnotherMeetingOpenInApp);
 
         primaryActionConfig = {
             label: primaryLabel,
             icon: Video,
-            variant: meetingPrimaryState === "inProgress" ? "success" : "default",
-            pulseIcon: meetingPrimaryState === "inProgress",
+            variant: meetingActionState === "inProgress" ? "success" : "default",
             onClick: canUseInAppMeetingAction ? onMeetingPrimaryAction! : handleJoinInNewTab,
             options: [
                 ...(shouldShowJoinInNewTab ? [{

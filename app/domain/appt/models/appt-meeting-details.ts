@@ -8,6 +8,7 @@ export const MeetingParticipantSchema = z.object({
     userType: z.string().nullable().transform((v) => v == null ? null : UserType.requireFromValue(v)),
     joinedAt: z.coerce.date().nullable(),
     isJoined: z.boolean(),
+    presenceLocation: z.enum(["OFFLINE", "IN_LOBBY", "IN_CALL"]).nullable(),
 });
 
 export type MeetingParticipant = z.infer<typeof MeetingParticipantSchema>;

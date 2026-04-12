@@ -47,6 +47,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             <ApptStatusHeader
                 status={computedApptStatus}
                 t={store.t}
+                isLive={apptDetails.meetingDetails?.isLiveNow}
             />
 
             {/* Reservation Expired */}
@@ -95,6 +96,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
+                meetingDetails={apptDetails.meetingDetails}
             />
 
             {/* Medical Records Reports */}
@@ -122,7 +124,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                         hasVisitInfo={!!apptDetails.visitInfo}
                         isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
                         isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
-                        meetingPrimaryState={store.meetingPrimaryState}
+                        meetingActionState={store.meetingActionState}
                         isAnotherMeetingOpenInApp={store.isAnotherMeetingOpenInApp}
                         onMeetingPrimaryAction={store.inAppMeetingStore ? () => store.handleMeetingPrimaryAction() : undefined}
                         onViewVisit={() => store.viewVisit()}
