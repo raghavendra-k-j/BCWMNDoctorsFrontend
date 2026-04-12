@@ -4,6 +4,7 @@ import { getMeetingParticipantForUserType, isCancellableInThisState, isReschedul
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import type { ApptMeetingPrimaryState } from "@/features/common/apptmgmt/models/appt-meeting-primary-state";
 import { joinMeetingFullURL, joinMeetingInNewTab } from "@/features/meeting/utils";
 import { canCancelAppt, canCompleteAppt, canRescheduleAppt } from "@/features/shared/permissions";
 import { apptBaseNamespace } from "@/i18n/namespaces";
@@ -13,6 +14,7 @@ import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action
 import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 import type { TFunction } from "i18next";
 import { CalendarClock, Check, ChevronDown, Copy, ExternalLink, FileText, type LucideIcon, MapPin, Video, X } from "lucide-react";
+import type { ComponentProps } from "react";
 
 interface ApptActionsViewProps {
     status: ApptStatus;
@@ -24,7 +26,12 @@ interface ApptActionsViewProps {
     hasVisitInfo: boolean;
     isSlotExpired?: boolean;
     isApptExpired?: boolean;
-    onJoinMeetingInApp?: () => void;
+    /** The primary action state for the meeting button ("join" | "maximize" | "inProgress") */
+    meetingPrimaryState?: ApptMeetingPrimaryState;
+    /** Whether a different meeting is currently open in the in-app store */
+    isAnotherMeetingOpenInApp?: boolean;
+    /** Handler for the primary meeting action (join or maximize) */
+    onMeetingPrimaryAction?: () => void;
     onViewVisit?: () => void;
     onReschedule: () => void;
     onCancel: () => void;
@@ -47,7 +54,9 @@ export function ApptActionsView({
     hasVisitInfo,
     isSlotExpired = false,
     isApptExpired = false,
-    onJoinMeetingInApp,
+    meetingPrimaryState = "join",
+    isAnotherMeetingOpenInApp = false,
+    onMeetingPrimaryAction,
     onViewVisit,
     onReschedule,
     onCancel,
@@ -95,14 +104,22 @@ export function ApptActionsView({
             copyToClipboard(url, { message: t("messages.linkCopied", { ns: apptBaseNamespace }) });
         };
 
-        const canJoinInApp = !!onJoinMeetingInApp;
+        const canUseInAppMeetingAction = !!onMeetingPrimaryAction;
+        const primaryLabel =
+            meetingPrimaryState === "join"
+                ? t("actions.joinMeeting", { ns: apptBaseNamespace })
+                : t("actions.maximizeMeeting", { ns: apptBaseNamespace });
+        const shouldShowJoinInNewTab = !canUseInAppMeetingAction
+            || (meetingPrimaryState === "join" && !isAnotherMeetingOpenInApp);
 
         primaryActionConfig = {
-            label: t("actions.joinMeeting", { ns: apptBaseNamespace }),
+            label: primaryLabel,
             icon: Video,
-            onClick: canJoinInApp ? onJoinMeetingInApp! : handleJoinInNewTab,
+            variant: meetingPrimaryState === "inProgress" ? "success" : "default",
+            pulseIcon: meetingPrimaryState === "inProgress",
+            onClick: canUseInAppMeetingAction ? onMeetingPrimaryAction! : handleJoinInNewTab,
             options: [
-                ...(canJoinInApp ? [{
+                ...(shouldShowJoinInNewTab ? [{
                     label: t("actions.joinMeetingNewTab", { ns: apptBaseNamespace }),
                     icon: ExternalLink,
                     onClick: handleJoinInNewTab
@@ -211,6 +228,8 @@ interface ActionOption {
 interface ActionButtonConfig {
     label: string;
     icon: LucideIcon;
+    variant?: ComponentProps<typeof Button>["variant"];
+    pulseIcon?: boolean;
     onClick: () => void;
     options: ActionOption[];
 }
@@ -220,18 +239,18 @@ interface ActionButtonConfig {
  * Code Review: COMPLETED
  */
 function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
-    const { label, icon: Icon, onClick, options } = config;
+    const { label, icon: Icon, onClick, options, variant = "default", pulseIcon = false } = config;
     const showDropdown = options && options.length > 0;
 
     if (!showDropdown) {
         return (
             <Button
-                variant="default"
+                variant={variant}
                 size="lg"
                 className="w-full @2xl/appt-actions:w-auto font-bold"
                 onClick={onClick}
             >
-                <Icon className="size-4" />
+                <ActionButtonIcon icon={Icon} pulse={pulseIcon} />
                 {label}
             </Button>
         );
@@ -240,18 +259,18 @@ function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
     return (
         <ButtonGroup className="w-full @2xl/appt-actions:w-auto shadow-sm shrink-0 flex">
             <Button
-                variant="default"
+                variant={variant}
                 size="lg"
                 className="flex-1 font-bold"
                 onClick={onClick}
             >
-                <Icon className="size-4" />
+                <ActionButtonIcon icon={Icon} pulse={pulseIcon} />
                 {label}
             </Button>
             <ActionPopover
                 trigger={
                     <Button
-                        variant="default"
+                        variant={variant}
                         size="lg"
                         className="px-2"
                     >
@@ -270,6 +289,26 @@ function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
                 ))}
             </ActionPopover>
         </ButtonGroup>
+    );
+}
+
+function ActionButtonIcon({
+    icon: Icon,
+    pulse = false,
+}: {
+    icon: LucideIcon;
+    pulse?: boolean;
+}) {
+    return (
+        <span className="relative inline-flex size-4 items-center justify-center">
+            {pulse && (
+                <span
+                    aria-hidden="true"
+                    className="absolute inline-flex size-4 rounded-full bg-current opacity-35 motion-safe:animate-ping motion-reduce:hidden"
+                />
+            )}
+            <Icon className="relative z-10 size-4" />
+        </span>
     );
 }
 //#endregion

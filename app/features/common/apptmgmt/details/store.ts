@@ -4,11 +4,13 @@ import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { computeApptComputedPaymentStatus, computeApptComputedStatus, getPaymentStatusCategory } from "@/domain/appt/utils/appt-common-utils";
+import type { ApptMeetingPrimaryState } from "@/features/common/apptmgmt/models/appt-meeting-primary-state";
+import { requestConfirmedMeetingSwitch } from "@/features/meeting/in-app/request-confirmed-meeting-switch";
 import type { InAppMeetingStore } from "@/features/meeting/in-app";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
 import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
@@ -70,6 +72,8 @@ export class ApptDetailsStore {
             _apptDetails: observable.ref,
             _computedApptStatus: observable,
             _computedPaymentStatus: observable,
+            meetingPrimaryState: computed,
+            isAnotherMeetingOpenInApp: computed,
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
             isCancellationDetailsDialogOpen: observable,
@@ -166,6 +170,47 @@ export class ApptDetailsStore {
 
     get computedPaymentStatusCategory() {
         return this._computedPaymentStatusCategory!;
+    }
+
+    /**
+     * Determines the primary action state for this appointment's meeting.
+     *
+     * Maps the in-app meeting store's runtime state to the UI action state:
+     * - "join": Meeting is closed - show "Join Meeting" button
+     * - "maximize": Meeting is open but not in call - show "Maximize" button
+     * - "inProgress": Meeting is active - show "Maximize" button with pulse animation
+     *
+     * Used by {@link ApptActionsView} to determine the button label and style.
+     *
+     * @readonly
+     */
+    get meetingPrimaryState(): ApptMeetingPrimaryState {
+        const meetingId = this.apptDetails.meetingDetails?.apptMeetingId;
+        const runtimeState = this.inAppMeetingStore?.getMeetingRuntimeState(meetingId) ?? "closed";
+
+        switch (runtimeState) {
+            case "inProgress":
+                return "inProgress";
+            case "open":
+                return "maximize";
+            default:
+                return "join";
+        }
+    }
+
+    /**
+     * Checks if a different meeting is currently open in the in-app store.
+     *
+     * Returns true when the doctor has a meeting open that is NOT this
+     * appointment's meeting. This is used to trigger the meeting switch
+     * confirmation flow.
+     *
+     * @readonly
+     * @see handleMeetingPrimaryAction
+     */
+    get isAnotherMeetingOpenInApp() {
+        const meetingId = this.apptDetails.meetingDetails?.apptMeetingId;
+        return this.inAppMeetingStore?.isDifferentMeetingOpen(meetingId) ?? false;
     }
 
     updateAppointmentDetails() {
@@ -303,17 +348,53 @@ export class ApptDetailsStore {
     //#endregion
 
     //#region Actions
-    joinMeetingInApp() {
+
+    /**
+     * Handles the primary meeting action based on the current meeting state.
+     *
+     * This is the main entry point for the meeting button on appointment cards.
+     * The action taken depends on the {@link meetingPrimaryState}:
+     *
+     * - **"join"**: Attempts to join the meeting. If another meeting is open,
+     *   shows a confirmation toast via {@link requestConfirmedMeetingSwitch}
+     * - **"maximize" / "inProgress"**: Maximizes the in-app meeting window
+     *
+     * @see meetingPrimaryState
+     * @see isAnotherMeetingOpenInApp
+     * @see requestConfirmedMeetingSwitch
+     */
+    handleMeetingPrimaryAction() {
         if (!this.inAppMeetingStore) return;
+
+        if (this.meetingPrimaryState !== "join") {
+            this.inAppMeetingStore.maximize();
+            return;
+        }
+
         const meetingDetails = this.apptDetails.meetingDetails;
-        if(!meetingDetails) return;
-        const participant = meetingDetails?.participants?.find(p => p.userType !== null && p.userType.isStaff);
-        if (!participant) return;
-        this.inAppMeetingStore.joinMeeting({
+        if (!meetingDetails) return;
+
+        const participant = meetingDetails.participants.find(
+            (p) => p.userType !== null && p.userType.isStaff && !!p.password
+        );
+        if (!participant || !participant.password) return;
+
+        const targetJoinParams = {
             meetingLink: meetingDetails.apptMeetingId,
             participantId: participant.meetingParticipantId,
-            password: participant.password!
-        });
+            password: participant.password
+        };
+
+        if (this.isAnotherMeetingOpenInApp) {
+            requestConfirmedMeetingSwitch({
+                t: this.t,
+                inAppStore: this.inAppMeetingStore,
+                targetJoinParams,
+            });
+            return;
+        }
+
+        this.inAppMeetingStore.joinMeeting(targetJoinParams);
     }
 
     viewVisit() {

@@ -110,23 +110,29 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             )}
 
             {/* Actions Section */}
-            <ApptActionsView
-                status={apptDetails.status}
-                actor={store.actor}
-                doctorId={apptDetails.doctorInfo.doctorId}
-                patientId={apptDetails.patientInfo.patientId}
-                meetingDetails={apptDetails.meetingDetails}
-                consultationMode={apptDetails.consultationMode}
-                hasVisitInfo={!!apptDetails.visitInfo}
-                isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
-                isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
-                onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
-                onViewVisit={() => store.viewVisit()}
-                onReschedule={() => store.setRescheduleDialogOpen(true)}
-                onCancel={() => store.setCancelDialogOpen(true)}
-                onComplete={() => store.setCompleteDialogOpen(true)}
-                t={store.t}
-            />
+            <Observer>
+                {() => (
+                    <ApptActionsView
+                        status={apptDetails.status}
+                        actor={store.actor}
+                        doctorId={apptDetails.doctorInfo.doctorId}
+                        patientId={apptDetails.patientInfo.patientId}
+                        meetingDetails={apptDetails.meetingDetails}
+                        consultationMode={apptDetails.consultationMode}
+                        hasVisitInfo={!!apptDetails.visitInfo}
+                        isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
+                        isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
+                        meetingPrimaryState={store.meetingPrimaryState}
+                        isAnotherMeetingOpenInApp={store.isAnotherMeetingOpenInApp}
+                        onMeetingPrimaryAction={store.inAppMeetingStore ? () => store.handleMeetingPrimaryAction() : undefined}
+                        onViewVisit={() => store.viewVisit()}
+                        onReschedule={() => store.setRescheduleDialogOpen(true)}
+                        onCancel={() => store.setCancelDialogOpen(true)}
+                        onComplete={() => store.setCompleteDialogOpen(true)}
+                        t={store.t}
+                    />
+                )}
+            </Observer>
         </ApptCard>
 
         <Observer>

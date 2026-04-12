@@ -117,6 +117,8 @@
         "uploadReports": "Upload Reports",
         "viewReports": "View Reports",
         "joinMeeting": "Join Meeting",
+        "maximizeMeeting": "Maximize",
+        "meetingInProgress": "Maximize",
         "joinMeetingNewTab": "Join Meeting in New Tab",
         "copyMeetingLink": "Copy Meeting Link",
         "viewLocation": "View on Map",
