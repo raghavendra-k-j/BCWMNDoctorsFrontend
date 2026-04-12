@@ -6,7 +6,7 @@ import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReportsUploadableInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
+import { ApptPaymentDerivedStatusBadge, LiveAnimatedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
@@ -44,6 +44,7 @@ export interface ApptListTableProps {
     showRescheduleAppt: boolean;
     showViewReports: boolean;
     canManageExpiredAppt: boolean;
+    isApptLive: (apptId: string) => boolean;
 
     onViewAppt: (apptId: string) => void;
     onCancelAppt: (apptId: string) => void;
@@ -88,6 +89,7 @@ export function ApptListTable(props: ApptListTableProps) {
         apptDateSort,
         createdDateSort,
         onSortChange,
+        isApptLive,
     } = props;
 
     // Check if any action is visible (based on permissions/config)
@@ -189,8 +191,13 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'derivedStatus',
                 headerRenderFn: () => t("apptListTable.status", { ns: apptMgmtNamespace }),
                 cellRenderFn: (appt) => (
-                    <div className="flex flex-col gap-1 items-start">
-                        <ApptDerivedStatusBadge status={appt.derivedStatus} />
+                    <div className="flex flex-col gap-1">
+                        <Observer>{() => (
+                            <LiveAnimatedStatusBadge
+                                status={appt.derivedStatus}
+                                isLive={isApptLive(appt.apptId)}
+                            />
+                        )}</Observer>
                         <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatHashedId(appt.apptId)}</span>
                     </div>
                 ),
@@ -199,9 +206,11 @@ export function ApptListTable(props: ApptListTableProps) {
             {
                 id: 'derivedPaymentStatus',
                 headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
-                cellRenderFn: (appt) => <div className="flex"><ApptPaymentDerivedStatusBadge
-                    status={appt.derivedPaymentStatus}
-                /></div>,
+                cellRenderFn: (appt) => <div className="flex">
+                    <ApptPaymentDerivedStatusBadge
+                        status={appt.derivedPaymentStatus}
+                    />
+                </div>,
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {

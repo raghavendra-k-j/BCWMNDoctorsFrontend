@@ -47,6 +47,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             <ApptStatusHeader
                 status={computedApptStatus}
                 t={store.t}
+                isLive={apptDetails.meetingDetails?.isLiveNow}
             />
 
             {/* Reservation Expired */}
@@ -95,6 +96,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
+                meetingDetails={apptDetails.meetingDetails}
             />
 
             {/* Medical Records Reports */}
@@ -110,23 +112,29 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             )}
 
             {/* Actions Section */}
-            <ApptActionsView
-                status={apptDetails.status}
-                actor={store.actor}
-                doctorId={apptDetails.doctorInfo.doctorId}
-                patientId={apptDetails.patientInfo.patientId}
-                meetingDetails={apptDetails.meetingDetails}
-                consultationMode={apptDetails.consultationMode}
-                hasVisitInfo={!!apptDetails.visitInfo}
-                isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
-                isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
-                onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
-                onViewVisit={() => store.viewVisit()}
-                onReschedule={() => store.setRescheduleDialogOpen(true)}
-                onCancel={() => store.setCancelDialogOpen(true)}
-                onComplete={() => store.setCompleteDialogOpen(true)}
-                t={store.t}
-            />
+            <Observer>
+                {() => (
+                    <ApptActionsView
+                        status={apptDetails.status}
+                        actor={store.actor}
+                        doctorId={apptDetails.doctorInfo.doctorId}
+                        patientId={apptDetails.patientInfo.patientId}
+                        meetingDetails={apptDetails.meetingDetails}
+                        consultationMode={apptDetails.consultationMode}
+                        hasVisitInfo={!!apptDetails.visitInfo}
+                        isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
+                        isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
+                        meetingActionState={store.meetingActionState}
+                        isAnotherMeetingOpenInApp={store.isAnotherMeetingOpenInApp}
+                        onMeetingPrimaryAction={store.inAppMeetingStore ? () => store.handleMeetingPrimaryAction() : undefined}
+                        onViewVisit={() => store.viewVisit()}
+                        onReschedule={() => store.setRescheduleDialogOpen(true)}
+                        onCancel={() => store.setCancelDialogOpen(true)}
+                        onComplete={() => store.setCompleteDialogOpen(true)}
+                        t={store.t}
+                    />
+                )}
+            </Observer>
         </ApptCard>
 
         <Observer>

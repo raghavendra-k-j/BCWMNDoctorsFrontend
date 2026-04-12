@@ -17,6 +17,7 @@ interface ApptPersonViewProps {
     detailsLink?: string;
     detailsLinkLabel?: string;
     className?: string;
+    liveBadge?: React.ReactNode;
 }
 
 /**
@@ -32,7 +33,8 @@ export function ApptPersonView({
     subContent,
     detailsLink,
     detailsLinkLabel,
-    className
+    className,
+    liveBadge,
 }: ApptPersonViewProps) {
     return (
         <div className={cn("flex items-start gap-4 px-4 py-3", className)}>
@@ -45,10 +47,11 @@ export function ApptPersonView({
                 className="rounded-lg shrink-0"
             />
             <div className="flex-1 min-w-0">
-                <div className="text-xs text-secondary tracking-wide mb-0.5 flex items-center gap-1">
+                <div className="text-xs text-secondary tracking-wide mb-0.5 flex items-center gap-2">
                     <span>{typeLabel}</span>
                     <span className="opacity-50">|</span>
                     <span>{formatHashedId(id)}</span>
+                    {liveBadge && <>{liveBadge}</>}
                 </div>
                 <div className="font-medium text-base-m truncate" title={name}>
                     {name}
@@ -81,13 +84,14 @@ interface ApptPatientViewProps {
     profilePictureUrl?: string | null;
     detailsLink?: string;
     className?: string;
+    liveBadge?: React.ReactNode;
 }
 
 /**
  * Displays patient information: Avatar, Patient Label, ID, and Name.
  * Code Review: COMPLETED
  */
-export function ApptPatientView({ patientId, name, profilePictureUrl, detailsLink, className }: ApptPatientViewProps) {
+export function ApptPatientView({ patientId, name, profilePictureUrl, detailsLink, className, liveBadge }: ApptPatientViewProps) {
     const { t } = useTranslation(apptBaseNamespace);
     return (
         <ApptPersonView
@@ -98,6 +102,7 @@ export function ApptPatientView({ patientId, name, profilePictureUrl, detailsLin
             detailsLink={detailsLink}
             detailsLinkLabel={t("actions.viewPatientDetails", {ns: apptBaseNamespace})}
             className={className}
+            liveBadge={liveBadge}
         />
     );
 }
@@ -109,15 +114,16 @@ interface ApptDoctorViewProps {
     speciality?: string | null;
     profilePictureUrl?: string | null;
     className?: string;
+    liveBadge?: React.ReactNode;
 }
 
 /**
  * Displays doctor information: Avatar, Doctor Label, ID, Name, and Specialization Badge.
  * Code Review: COMPLETED
  */
-export function ApptDoctorView({ doctorId, fullName, speciality, profilePictureUrl, className }: ApptDoctorViewProps) {
+export function ApptDoctorView({ doctorId, fullName, speciality, profilePictureUrl, className, liveBadge }: ApptDoctorViewProps) {
     const { t } = useTranslation(apptBaseNamespace);
-    
+
     return (
         <ApptPersonView
             id={doctorId}
@@ -126,6 +132,7 @@ export function ApptDoctorView({ doctorId, fullName, speciality, profilePictureU
             typeLabel={t("labels.doctor", {ns: apptBaseNamespace})}
             subContent={speciality ? <span className="text-sm text-secondary">{speciality}</span> : null}
             className={className}
+            liveBadge={liveBadge}
         />
     );
 }

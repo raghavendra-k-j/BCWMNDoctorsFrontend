@@ -19,7 +19,7 @@ import { PageError } from "@/features/common/shared/components/page-error";
 import { PatientPageLoader } from "@/features/shared/components/states/patient-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
-import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, baseNamespace, meetingNamespace, patientApptNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -36,7 +36,7 @@ export function PatientAppointmentDetailsPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     const inAppMeetingStore = useOptionalInAppMeetingStore();
-    const { t } = useTranslation([patientApptNamespace, apptBaseNamespace, baseNamespace]);
+    const { t } = useTranslation([patientApptNamespace, apptBaseNamespace, baseNamespace, meetingNamespace]);
 
     const store = useMemo(() => new ApptDetailsStore({
         apptId: apptId,

@@ -19,3 +19,4 @@ export const getOngoingAppointmentEndpoint = () => `dev/api/appointments/ongoing
 export const verifySlotAvailabilityEndpoint = 'dev/api/appointments/slot-availability/verify';
 export const getRescheduleHistoryEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/reschedule-history`;
 export const getLastSuccessfulAppointmentEndpoint = (patientId: string) => `dev/api/appointments/last-successful?patientId=${patientId}`;
+export const getMeetingRealtimeStatusEndpoint = 'dev/api/appointments/meeting-realtime-status';

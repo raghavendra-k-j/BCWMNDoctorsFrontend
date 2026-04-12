@@ -9,7 +9,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, apptMgmtNamespace, baseNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { CalendarCheck } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ export function StaffAppointmentDetailsPage() {
     }
 
     const inAppMeetingStore = useInAppMeetingStore();
-    const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace]);
+    const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace, meetingNamespace]);
 
     const store = useMemo(() => new ApptDetailsStore({
         apptId: apptId,

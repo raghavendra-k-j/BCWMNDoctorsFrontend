@@ -72,6 +72,7 @@ export default function PatientApptListPage() {
                                         showRescheduleAppt={false}
                                         showViewReports={true}
                                         canManageExpiredAppt={false}
+                                        isApptLive={(apptId) => store.isApptLive(apptId)}
 
                                         isInit={() => store.apptsListState.isInit}
                                         isLoading={() => store.apptsListState.isLoading}

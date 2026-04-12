@@ -4,19 +4,20 @@ import type { DateRange } from "@/core/types/date-range";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { logger } from "@/core/utils/logger";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
-import type { ExpiredApptReminderStatus } from "@/domain/appt/models/expired-appt-reminder-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
+import type { ExpiredApptReminderStatus } from "@/domain/appt/models/expired-appt-reminder-status";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import { ApptStaffListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
-import { getExpiredApptReminderStatus, queryApptList } from "@/domain/appt/services/apptmgmt-service";
+import { getExpiredApptReminderStatus, getMeetingRealtimeStatus, queryApptList } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange, type DateFilterErrors } from "@/domain/validation/date-filter-validations";
+import { type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import { clearExpiredApptReminderLastClosedAt, getExpiredApptReminderLastClosedAt, setExpiredApptReminderLastClosedAt } from "@/features/common/apptmgmt/appt-list/expired-appt-reminder-storage";
 import { buildApptDateQueryRange, buildCreatedQueryRange, getPresetDateRange, isPresetDateFilter } from "@/features/common/apptmgmt/appt-list/query-range-builder";
+import { APPT_LIST_LIVE_STATUS_POLL_INTERVAL } from "@/features/common/apptmgmt/core/constants";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { adminAppointmentDetailsRoute, adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
@@ -111,6 +112,9 @@ export class ApptListStore {
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
 
+    // State: Meeting Live Status
+    meetingLiveStatusMap: Map<string, boolean> = new Map();
+
     // State: Selection & Dialogs
     cancelDialogOpen: boolean = false;
     rescheduleDialogOpen: boolean = false;
@@ -128,6 +132,7 @@ export class ApptListStore {
     private expiredReminderFocusHandler: (() => void) | null = null;
     private expiredReminderVisibilityHandler: (() => void) | null = null;
     private debounceLoadAppts: () => void;
+    private meetingStatusPollTimerId: ReturnType<typeof setInterval> | null = null;
 
     constructor({ t, navigate, sessionStore }: ApptListStoreProps) {
         this.t = t;
@@ -224,6 +229,7 @@ export class ApptListStore {
 
             // Data
             apptsListState: observable.ref,
+            meetingLiveStatusMap: observable.shallow,
 
             // Selection & Dialogs
             cancelDialogOpen: observable,
@@ -270,6 +276,7 @@ export class ApptListStore {
 
     unmount() {
         this.stopExpiredReminderLifecycle();
+        this.stopMeetingStatusPolling();
     }
     //#endregion
 
@@ -1009,6 +1016,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.data(apptListRes);
             });
+            this.startMeetingStatusPolling();
             return true;
         }
         catch (error) {
@@ -1017,6 +1025,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.error(appError);
             });
+            this.stopMeetingStatusPolling();
             return false;
         }
     }
@@ -1102,6 +1111,54 @@ export class ApptListStore {
 
     navigateToUploadReport(apptId: string) {
         this.navigate(buildRouteUrl(adminAppointmentReportUploadRoute, { pathParams: { apptId: apptId } }));
+    }
+    //#endregion
+
+    //#region Meeting Live Status Polling
+    isApptLive(apptId: string): boolean {
+        return this.meetingLiveStatusMap.get(apptId) ?? false;
+    }
+
+    private async fetchMeetingLiveStatus() {
+        if (!this.apptsListState.isLoaded || !this.apptsListState.value?.content?.length) return;
+
+        const apptIds = this.apptsListState.value.content.map(a => a.apptId);
+        if (apptIds.length === 0) return;
+
+        try {
+            const res = await getMeetingRealtimeStatus(apptIds);
+            if (res.isData()) {
+                const newMap = new Map<string, boolean>();
+                for (const item of res.data.contents) {
+                    newMap.set(item.apptId, item.isLive);
+                }
+                runInAction(() => {
+                    this.meetingLiveStatusMap = newMap;
+                });
+            }
+        } catch (error) {
+            logger.error("Error fetching meeting live status", error);
+        }
+    }
+
+    private startMeetingStatusPolling() {
+        this.stopMeetingStatusPolling();
+        void this.fetchMeetingLiveStatus();
+        this.meetingStatusPollTimerId = setInterval(() => {
+            void this.fetchMeetingLiveStatus();
+        }, APPT_LIST_LIVE_STATUS_POLL_INTERVAL);
+    }
+
+    private stopMeetingStatusPolling() {
+        if (this.meetingStatusPollTimerId != null) {
+            clearInterval(this.meetingStatusPollTimerId);
+            this.meetingStatusPollTimerId = null;
+        }
+        if (this.meetingLiveStatusMap.size > 0) {
+            runInAction(() => {
+                this.meetingLiveStatusMap = new Map();
+            });
+        }
     }
     //#endregion
 }

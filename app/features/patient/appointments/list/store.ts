@@ -6,7 +6,7 @@ import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus, App
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { ApptPatientListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
-import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
+import { queryApptList, getMeetingRealtimeStatus } from "@/domain/appt/services/apptmgmt-service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { PatientUploadReportsRoute, patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
@@ -25,6 +25,7 @@ import { getApptTypes, getClinicalCategories } from "@/domain/common/services/ma
 import { type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import { buildApptDateQueryRange, buildCreatedQueryRange, getPresetDateRange, isPresetDateFilter } from "@/features/common/apptmgmt/appt-list/query-range-builder";
+import { APPT_LIST_LIVE_STATUS_POLL_INTERVAL } from "@/features/common/apptmgmt/core/constants";
 
 //#region Context, Hooks and Types
 export const ApptListContext = createContext<ApptListStore | null>(null);
@@ -99,6 +100,9 @@ export class ApptListStore {
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
 
+    // State: Meeting Live Status (polled every 10s)
+    meetingLiveStatusMap: Map<string, boolean> = new Map();
+
     // State: Dialogs
     advancedFilterDrawerOpen: boolean = false;
 
@@ -107,6 +111,7 @@ export class ApptListStore {
     selectedDateFilter: DateFilterType | null = null;
 
     private debounceLoadAppts: () => void;
+    private meetingStatusPollTimerId: ReturnType<typeof setInterval> | null = null;
 
     constructor({ t, navigate, patientId }: ApptListStoreProps) {
         this.t = t;
@@ -192,6 +197,7 @@ export class ApptListStore {
 
             // Data
             apptsListState: observable.ref,
+            meetingLiveStatusMap: observable.shallow,
 
             // Mobile pagination
             hasMorePages: computed,
@@ -233,7 +239,7 @@ export class ApptListStore {
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopMeetingStatusPolling();
     }
     //#endregion
 
@@ -795,6 +801,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.data(apptListRes);
             });
+            this.startMeetingStatusPolling();
             return true;
         }
         catch (error) {
@@ -803,6 +810,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.error(appError);
             });
+            this.stopMeetingStatusPolling();
             return false;
         }
     }
@@ -846,6 +854,54 @@ export class ApptListStore {
         this.advancedFilterDrawerOpen = open;
     }
 
+    //#endregion
+
+    //#region Meeting Live Status Polling
+    isApptLive(apptId: string): boolean {
+        return this.meetingLiveStatusMap.get(apptId) ?? false;
+    }
+
+    private async fetchMeetingLiveStatus() {
+        if (!this.apptsListState.isLoaded || !this.apptsListState.value?.content?.length) return;
+
+        const apptIds = this.apptsListState.value.content.map(a => a.apptId);
+        if (apptIds.length === 0) return;
+
+        try {
+            const res = await getMeetingRealtimeStatus(apptIds);
+            if (res.isData()) {
+                const newMap = new Map<string, boolean>();
+                for (const item of res.data.contents) {
+                    newMap.set(item.apptId, item.isLive);
+                }
+                runInAction(() => {
+                    this.meetingLiveStatusMap = newMap;
+                });
+            }
+        } catch (error) {
+            logger.error("Error fetching meeting live status", error);
+        }
+    }
+
+    private startMeetingStatusPolling() {
+        this.stopMeetingStatusPolling();
+        void this.fetchMeetingLiveStatus();
+        this.meetingStatusPollTimerId = setInterval(() => {
+            void this.fetchMeetingLiveStatus();
+        }, APPT_LIST_LIVE_STATUS_POLL_INTERVAL);
+    }
+
+    private stopMeetingStatusPolling() {
+        if (this.meetingStatusPollTimerId != null) {
+            clearInterval(this.meetingStatusPollTimerId);
+            this.meetingStatusPollTimerId = null;
+        }
+        if (this.meetingLiveStatusMap.size > 0) {
+            runInAction(() => {
+                this.meetingLiveStatusMap = new Map();
+            });
+        }
+    }
     //#endregion
 }
 //#endregion
