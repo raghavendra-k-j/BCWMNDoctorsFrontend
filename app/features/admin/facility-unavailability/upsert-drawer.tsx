@@ -145,11 +145,13 @@ function UpsertForm() {
             <div className="grid grid-cols-2 gap-4">
                 <DateField
                     label={t("facilityHolidayFields.fromDate.label")}
+                    required
                     field={store.fromDate}
                     placeholder={t("facilityHolidayFields.fromDate.placeholder")}
                 />
                 <DateField
                     label={t("facilityHolidayFields.toDate.label")}
+                    required
                     field={store.toDate}
                     placeholder={t("facilityHolidayFields.toDate.placeholder")}
                 />
@@ -184,10 +186,12 @@ function UpsertForm() {
                                     <div className="grid grid-cols-2 gap-4 pt-2">
                                         <TimeField
                                             label={t("facilityHolidayFields.startTime.label")}
+                                            required
                                             field={store.startTime}
                                         />
                                         <TimeField
                                             label={t("facilityHolidayFields.endTime.label")}
+                                            required
                                             field={store.endTime}
                                         />
                                     </div>
