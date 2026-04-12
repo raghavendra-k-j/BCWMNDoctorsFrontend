@@ -59,6 +59,7 @@ export function MobileApptList({ store, onViewAppt }: MobileApptListProps) {
                                     <ApptMobileCard
                                         key={appt.apptId}
                                         appt={appt}
+                                        isLive={store.isApptLive(appt.apptId)}
                                         onViewAppt={onViewAppt}
                                         onUploadReports={(id) => store.navigateToUploadReport(id)}
                                     />
