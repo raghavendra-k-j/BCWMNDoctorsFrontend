@@ -42,7 +42,7 @@ import {
     adminRolesListRoute,
     adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
-import { adminNamespace } from "@/i18n/namespaces";
+import { adminNamespace, baseNamespace } from "@/i18n/namespaces";
 import {
     Briefcase,
     Building,
@@ -144,6 +144,7 @@ export function AdminSidebar() {
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
+    const { t: tBase } = useTranslation(baseNamespace);
     const isLgUp = useMediaQuery({ minWidth: 1024 });
 
     // Compute all display options in one place
@@ -167,10 +168,10 @@ export function AdminSidebar() {
                         drawerTitle="Menu"
                         drawerDescription={t("navMenu.description", { defaultValue: "Admin navigation menu" })}
                     >
-                            {/* Home */}
+                            {/* Dashboard */}
                             <SidebarMenuItem
                                 to={adminHomeRoute}
-                                label={t("navmenu.home")}
+                                label={tBase("profile.actions.dashboard")}
                                 icon={Home}
                                 iconColor="home"
                                 isCollapsed={menuIsCollapsed}

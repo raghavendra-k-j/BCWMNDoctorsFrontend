@@ -14,6 +14,7 @@ import {
 } from "@/features/common/app-layout";
 import { useSessionStore } from "@/features/session/context";
 import { changePasswordRoute } from "@/features/shared/routes/auth-routes";
+import { adminHomeRoute, adminMyProfileRoute } from "@/features/shared/routes/admin-routes";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
@@ -45,6 +46,8 @@ export const SiteUserProfile = observer(function SiteUserProfile({
   const roleLabel = user.isStaff ? (roleName || t("labels.staff")) : t("labels.patient");
   const triggerSubtitle = user.isPatient ? formatHashedId(user.idString) : (user.email || user.identifier);
   const idLabel = user.isStaff ? t("labels.staffId") : t("labels.patientId");
+  const profileRoute = user.isStaff ? adminMyProfileRoute : homeRoute;
+  const dashboardRoute = user.isStaff ? adminHomeRoute : null;
 
   const handleLogout = () => {
     sessionStore.logout();
@@ -92,9 +95,16 @@ export const SiteUserProfile = observer(function SiteUserProfile({
         <AppLayoutProfileActions>
           {!disableNavigation && (
             <AppLayoutProfileNavAction
-              icon={user.isStaff ? LayoutDashboard : User}
-              label={user.isStaff ? t("profile.actions.dashboard") : t("profile.actions.myProfile")}
-              to={homeRoute}
+              icon={User}
+              label={t("profile.actions.myProfile")}
+              to={profileRoute}
+            />
+          )}
+          {!disableNavigation && dashboardRoute && (
+            <AppLayoutProfileNavAction
+              icon={LayoutDashboard}
+              label={t("profile.actions.dashboard", { defaultValue: "Dashboard" })}
+              to={dashboardRoute}
             />
           )}
           {!disableNavigation && (
