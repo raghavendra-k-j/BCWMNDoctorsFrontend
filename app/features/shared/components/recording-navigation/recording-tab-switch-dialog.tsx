@@ -65,6 +65,8 @@ export interface RecordingTabSwitchDialogProps {
     open: boolean;
     status: RecordButtonStatus;
     targetLabel?: string | null;
+    errorMessage?: string | null;
+    errorDescription?: string | null;
     isCompleting?: boolean;
     onOpenChange: (open: boolean) => void;
     onStayHere: () => void;
@@ -75,6 +77,8 @@ export function RecordingTabSwitchDialog({
     open,
     status,
     targetLabel: _targetLabel,
+    errorMessage = null,
+    errorDescription = null,
     isCompleting = false,
     onOpenChange,
     onStayHere,
@@ -83,6 +87,18 @@ export function RecordingTabSwitchDialog({
     const { t } = useTranslation(transcribeNamespace);
     const meta = STATUS_META[status];
     const StatusIcon = meta.icon;
+    const isErrorState = status === "error";
+    const primaryActionLabel = isErrorState
+        ? t("recordingTabSwitch.actions.retry")
+        : t("recordingTabSwitch.actions.completeRecording");
+    const statusLabel = isErrorState
+        ? errorMessage ?? t(`recordingTabSwitch.status.${status}`)
+        : t(`recordingTabSwitch.status.${status}`);
+    const description = isCompleting && status === "processing"
+        ? t("recordingTabSwitch.waiting")
+        : isErrorState
+            ? errorDescription ?? (errorMessage ? null : t(`recordingTabSwitch.description.${status}`))
+            : t(`recordingTabSwitch.description.${status}`);
 
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -125,13 +141,13 @@ export function RecordingTabSwitchDialog({
                             className="text-sm font-semibold tracking-tight"
                             style={meta.labelStyle}
                         >
-                            {t(`recordingTabSwitch.status.${status}`)}
+                            {statusLabel}
                         </p>
-                        <AlertDialogDescription className="mx-auto max-w-[28rem] text-sm leading-relaxed text-secondary">
-                            {isCompleting && status === "processing"
-                                ? t("recordingTabSwitch.waiting")
-                                : t(`recordingTabSwitch.description.${status}`)}
-                        </AlertDialogDescription>
+                        {description ? (
+                            <AlertDialogDescription className="mx-auto max-w-[28rem] text-sm leading-relaxed text-secondary">
+                                {description}
+                            </AlertDialogDescription>
+                        ) : null}
                     </div>
                 </div>
 
@@ -144,7 +160,7 @@ export function RecordingTabSwitchDialog({
                         loading={isCompleting}
                         className="w-full justify-center"
                     >
-                        {t("recordingTabSwitch.actions.completeRecording")}
+                        {primaryActionLabel}
                     </Button>
 
                     <Button

@@ -20,6 +20,14 @@
             "previousVisits": "No {{label}} has been recorded in previous visits."
         }
     },
+    "emptySelectionDialog": {
+        "title": "Leave this section without selecting any items?",
+        "description": "You selected Yes for this section but did not choose any items yet. Are you sure you want to leave this section?",
+        "actions": {
+            "leaveSection": "Leave section",
+            "stayHere": "Stay here"
+        }
+    },
     "viewDialog": {
         "columns": {
             "since": "Since",

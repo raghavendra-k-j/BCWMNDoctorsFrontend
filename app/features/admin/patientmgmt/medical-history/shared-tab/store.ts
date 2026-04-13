@@ -65,6 +65,7 @@ export class SharedMedicalHistoryStore {
             visibleEditableData: computed,
             searchableItems: computed,
             selectedCount: computed,
+            requiresSelectionBeforeLeave: computed,
             hasUnsavedChanges: computed,
             setEditableData: action,
             setNoDataAnswer: action,
@@ -139,6 +140,14 @@ export class SharedMedicalHistoryStore {
 
     get showTable() {
         return this.noDataAnswer === NoDataAnswer.YES;
+    }
+
+    get requiresSelectionBeforeLeave() {
+        return !this.readOnly
+            && this.initDataState.isLoaded
+            && this.hasUnsavedChanges
+            && this.noDataAnswer === NoDataAnswer.YES
+            && this.selectedCount === 0;
     }
 
     get hasUnsavedChanges(): boolean {

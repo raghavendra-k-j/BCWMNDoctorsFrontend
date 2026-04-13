@@ -108,6 +108,8 @@ export function RecordingPageNavigationGuard({
             <RecordingTabSwitchDialog
                 open={mode === "recording"}
                 status={recordingController.status}
+                errorMessage={recordingController.error?.message ?? null}
+                errorDescription={recordingController.error?.description ?? null}
                 isCompleting={isCompleting}
                 onOpenChange={(open) => {
                     if (!open) {

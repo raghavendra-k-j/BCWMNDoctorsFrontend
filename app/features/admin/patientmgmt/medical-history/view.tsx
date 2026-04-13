@@ -2,6 +2,7 @@ import { type RecordingNavigationController, useRecordingAwareTabSwitch, useReco
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { medHistoryNamespace } from "@/i18n/namespaces";
+import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
@@ -22,6 +23,7 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
     const internalRecordingController = useRecordingNavigationController();
     const resolvedRecordingController = recordingController ?? internalRecordingController;
     const { t } = useTranslation(medHistoryNamespace);
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
 
     useEffect(() => {
         dataStore.mount();
@@ -34,9 +36,28 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
         dataStore.setActiveTab(activeTab);
     }, [activeTab, dataStore]);
 
+    const handleTabCommit = async (nextTab: MedicalHistoryTab) => {
+        const currentSharedStore = dataStore.getSharedStoreForTab(activeTab);
+
+        if (currentSharedStore?.requiresSelectionBeforeLeave) {
+            const confirmed = await confirm({
+                title: t("emptySelectionDialog.title"),
+                description: t("emptySelectionDialog.description"),
+                confirmLabel: t("emptySelectionDialog.actions.leaveSection"),
+                cancelLabel: t("emptySelectionDialog.actions.stayHere"),
+            });
+
+            if (!confirmed) {
+                return;
+            }
+        }
+
+        setActiveTab(nextTab);
+    };
+
     const recordingTabGuard = useRecordingAwareTabSwitch({
         currentValue: activeTab,
-        onCommit: setActiveTab,
+        onCommit: handleTabCommit,
         recordingController: resolvedRecordingController,
     });
 
@@ -54,6 +75,7 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
                 t={t}
             />
             {recordingTabGuard.dialog}
+            <ConfirmDialogComponent />
         </div>
     );
 }
@@ -83,6 +105,7 @@ function MedicalHistoryTabContent({
                 recordButtonRef={recordingController.recordButtonRef}
                 onRecordingStatusChange={recordingController.handleStatusChange}
                 onRecordingCompletionChange={recordingController.handleCompletionChange}
+                onRecordingErrorChange={recordingController.handleErrorChange}
             />
         );
     };

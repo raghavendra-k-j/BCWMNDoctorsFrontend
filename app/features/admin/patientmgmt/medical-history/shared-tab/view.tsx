@@ -24,6 +24,7 @@ export function SharedMedicalHistoryView({
     recordButtonRef,
     onRecordingStatusChange,
     onRecordingCompletionChange,
+    onRecordingErrorChange,
 }: {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
@@ -31,6 +32,7 @@ export function SharedMedicalHistoryView({
     recordButtonRef?: MutableRefObject<RecordButtonRef | null>;
     onRecordingStatusChange?: (status: RecordButtonStatus) => void;
     onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void;
+    onRecordingErrorChange?: (error: AppError | null) => void;
 }) {
     
     useEffect(() => {
@@ -67,6 +69,7 @@ export function SharedMedicalHistoryView({
                                     recordButtonRef={recordButtonRef}
                                     onRecordingStatusChange={onRecordingStatusChange}
                                     onRecordingCompletionChange={onRecordingCompletionChange}
+                                    onRecordingErrorChange={onRecordingErrorChange}
                                 />
                             );
                         }
@@ -211,12 +214,14 @@ function TableContainer({
     recordButtonRef,
     onRecordingStatusChange,
     onRecordingCompletionChange,
+    onRecordingErrorChange,
 }: {
     tabConfig: NavTabItemConfig<MedicalHistoryTab>,
     showHeader: boolean,
     recordButtonRef?: MutableRefObject<RecordButtonRef | null>,
     onRecordingStatusChange?: (status: RecordButtonStatus) => void,
     onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void,
+    onRecordingErrorChange?: (error: AppError | null) => void,
 }) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -244,13 +249,14 @@ function TableContainer({
                                     <RecordButton
                                         key={store.category.value}
                                         ref={recordButtonRef}
-                                        prompt={() => store.getTranscriptionPrompt()}
-                                        onResult={(e) => store.handleTranscriptionResult(e)}
-                                        onStatusChange={onRecordingStatusChange}
-                                        onCompletionChange={onRecordingCompletionChange}
-                                    />
-                                ) : null
-                            }
+                                    prompt={() => store.getTranscriptionPrompt()}
+                                    onResult={(e) => store.handleTranscriptionResult(e)}
+                                    onStatusChange={onRecordingStatusChange}
+                                    onCompletionChange={onRecordingCompletionChange}
+                                    onTranscriptionError={({ error }) => onRecordingErrorChange?.(error)}
+                                />
+                            ) : null
+                    }
                         />
                     );
                 }}

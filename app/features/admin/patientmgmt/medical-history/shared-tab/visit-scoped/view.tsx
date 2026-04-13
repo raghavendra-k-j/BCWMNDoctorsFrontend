@@ -1,3 +1,4 @@
+import type { AppError } from "@/core/error/app-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import {
     type RecordingNavigationController,
@@ -10,6 +11,7 @@ import type { TFunction } from "i18next";
 import { observer, Observer } from "mobx-react-lite";
 import { useEffect, useMemo, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
 import type { SharedMedicalHistoryStore } from "../store";
@@ -53,6 +55,7 @@ export interface VisitScopedViewProps {
     recordButtonRef?: MutableRefObject<RecordButtonRef | null>;
     onRecordingStatusChange?: (status: RecordButtonStatus) => void;
     onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void;
+    onRecordingErrorChange?: (error: AppError | null) => void;
 }
 //#endregion
 
@@ -63,16 +66,38 @@ export const VisitScopedView = observer(({
     recordButtonRef,
     onRecordingStatusChange,
     onRecordingCompletionChange,
+    onRecordingErrorChange,
 }: VisitScopedViewProps) => {
     const visitScopedStore = useMemo(() => new VisitScopedStore(), []);
+    const { t } = useTranslation(medHistoryNamespace);
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
     const recordingController = useRecordingNavigationController({
         recordButtonRef,
         onStatusChange: onRecordingStatusChange,
         onCompletionChange: onRecordingCompletionChange,
+        onErrorChange: onRecordingErrorChange,
     });
+    const handleTabCommit = async (tab: VisitScopedTab) => {
+        const isLeavingUpsertTab = visitScopedStore.activeTab === VisitScopedTab.UPSERT && tab !== VisitScopedTab.UPSERT;
+
+        if (isLeavingUpsertTab && store.requiresSelectionBeforeLeave) {
+            const confirmed = await confirm({
+                title: t("emptySelectionDialog.title"),
+                description: t("emptySelectionDialog.description"),
+                confirmLabel: t("emptySelectionDialog.actions.leaveSection"),
+                cancelLabel: t("emptySelectionDialog.actions.stayHere"),
+            });
+
+            if (!confirmed) {
+                return;
+            }
+        }
+
+        visitScopedStore.setActiveTab(tab);
+    };
     const recordingTabGuard = useRecordingAwareTabSwitch({
         currentValue: visitScopedStore.activeTab,
-        onCommit: (tab) => visitScopedStore.setActiveTab(tab),
+        onCommit: handleTabCommit,
         recordingController,
     });
 
@@ -90,9 +115,11 @@ export const VisitScopedView = observer(({
                     sharedStore={store}
                     tabConfig={tabConfig}
                     recordingController={recordingController}
+                    t={t}
                     onTabChange={(tab, label) => recordingTabGuard.requestTabChange(tab, label)}
                 />
                 {recordingTabGuard.dialog}
+                <ConfirmDialogComponent />
             </div>
         </VisitScopedStoreContext.Provider>
     );
@@ -100,13 +127,13 @@ export const VisitScopedView = observer(({
 //#endregion
 
 //#region Inner View
-function ViewInner({ sharedStore, tabConfig, recordingController, onTabChange }: {
+function ViewInner({ sharedStore, tabConfig, recordingController, t, onTabChange }: {
     sharedStore: SharedMedicalHistoryStore,
     tabConfig: NavTabItemConfig<MedicalHistoryTab>,
     recordingController: RecordingNavigationController,
+    t: ReturnType<typeof useTranslation>["t"],
     onTabChange: (tab: VisitScopedTab, label?: string) => void,
 }) {
-    const { t } = useTranslation(medHistoryNamespace);
     const tabs = useMemo(() => buildVisitTabs(t), [t]);
     return (
         <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
@@ -162,6 +189,7 @@ function Header({
                                     onResult={(e) => store.handleTranscriptionResult(e)}
                                     onStatusChange={recordingController.handleStatusChange}
                                     onCompletionChange={recordingController.handleCompletionChange}
+                                    onTranscriptionError={({ error }) => recordingController.handleErrorChange(error)}
                                 />
                             ) : null
                         }

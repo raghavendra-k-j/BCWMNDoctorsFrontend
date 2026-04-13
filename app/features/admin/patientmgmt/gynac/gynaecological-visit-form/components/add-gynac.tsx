@@ -227,6 +227,7 @@ function PageInner({ onBack }: AncAddPageProps) {
                           onResult={handleTranscription}
                           onStatusChange={recordingController.handleStatusChange}
                           onCompletionChange={recordingController.handleCompletionChange}
+                          onTranscriptionError={({ error }) => recordingController.handleErrorChange(error)}
                         />
                       ) : null
                     }

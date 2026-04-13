@@ -5,7 +5,8 @@ import { PageCrumb, PageCrumbSeparator, PageTitle } from "@/features/common/app-
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { type RecordingNavigationController, useRecordingAwareTabSwitch } from "@/features/shared/components/recording-navigation";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { baseNamespace, gynecologyNamespace } from "@/i18n/namespaces";
+import { baseNamespace, gynecologyNamespace, medHistoryNamespace } from "@/i18n/namespaces";
+import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
@@ -285,11 +286,34 @@ export function AddEditHeader({
   error,
   recordingController,
 }: AddEditHeaderProps) {
-  const { t } = useTranslation([gynecologyNamespace, baseNamespace]);
+  const { t } = useTranslation([gynecologyNamespace, baseNamespace, medHistoryNamespace]);
+  const { confirm, ConfirmDialogComponent } = useConfirmDialog();
   const [activeTab, setActiveTab] = useState("hopi");
+  const store = usegyaneStore();
+  const handleTabCommit = async (nextTab: string) => {
+    const isLeavingMedicalHistory = activeTab === "medical-history" && nextTab !== "medical-history";
+    const activeSharedStore = isLeavingMedicalHistory
+      ? store.medicalHistoryStore.getActiveSharedStore()
+      : null;
+
+    if (activeSharedStore?.requiresSelectionBeforeLeave) {
+      const confirmed = await confirm({
+        title: t("emptySelectionDialog.title", { ns: medHistoryNamespace }),
+        description: t("emptySelectionDialog.description", { ns: medHistoryNamespace }),
+        confirmLabel: t("emptySelectionDialog.actions.leaveSection", { ns: medHistoryNamespace }),
+        cancelLabel: t("emptySelectionDialog.actions.stayHere", { ns: medHistoryNamespace }),
+      });
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    setActiveTab(nextTab);
+  };
   const recordingTabGuard = useRecordingAwareTabSwitch({
     currentValue: activeTab,
-    onCommit: setActiveTab,
+    onCommit: handleTabCommit,
     recordingController,
   });
   const getTabLabel = (tab: string) => {
@@ -350,6 +374,7 @@ export function AddEditHeader({
       />
 
       {recordingTabGuard.dialog}
+      <ConfirmDialogComponent />
     </>
   );
 }

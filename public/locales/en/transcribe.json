@@ -103,7 +103,8 @@
         },
         "actions": {
             "stayHere": "Stay here",
-            "completeRecording": "Finish recording"
+            "completeRecording": "Finish recording",
+            "retry": "Retry"
         }
     },
     "feedback": {

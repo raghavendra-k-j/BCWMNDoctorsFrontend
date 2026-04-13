@@ -136,6 +136,8 @@ export function useRecordingAwareTabSwitch<T extends string>({
                 open={isDialogOpen}
                 status={recordingController.status}
                 targetLabel={pendingTarget?.label ?? null}
+                errorMessage={recordingController.error?.message ?? null}
+                errorDescription={recordingController.error?.description ?? null}
                 isCompleting={isCompleting}
                 onOpenChange={(open) => {
                     if (!open) {
