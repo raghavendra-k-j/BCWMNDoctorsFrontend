@@ -9,8 +9,9 @@ import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
+import { MeetingRealtimeStatusResSchema, type MeetingRealtimeStatusRes } from '@/domain/appt/models/meeting-realtime-status';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, expiredApptReminderStatusEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, expiredApptReminderStatusEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getMeetingRealtimeStatusEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { z } from 'zod';
@@ -282,5 +283,17 @@ export async function getLastSuccessfulAppointment(patientId: string): Promise<R
         logger.error('Error fetching last successful appointment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
+    }
+}
+
+// Fetches realtime meeting live status for a batch of appointments
+export async function getMeetingRealtimeStatus(apptIds: string[]): Promise<ResEither<AppError, MeetingRealtimeStatusRes>> {
+    try {
+        const response = await api.client.post(getMeetingRealtimeStatusEndpoint, { apptIds });
+        const result = MeetingRealtimeStatusResSchema.parse(response.data);
+        return ResEither.data(result);
+    } catch (error) {
+        logger.error('Error fetching meeting realtime status:', error);
+        return ResEither.error(parseApiError(error));
     }
 }

@@ -50,7 +50,10 @@
         "noDataFound": "No prescriptions found"
     },
     "messages": {
-        "currentMedicationsEmptyState": "No current medications added yet."
+        "currentMedicationsEmptyState": "No current medications added yet.",
+        "currentPregnancyEmptyState": "No current medications have been recorded for this pregnancy.",
+        "currentVisitEmptyState": "No current medications have been recorded for this visit.",
+        "previousVisitsEmptyState": "No current medications have been recorded in previous visits."
     },
     "queue": {
         "title": "Queue",
@@ -70,6 +73,6 @@
     },
     "viewDialog": {
         "title": "Current Medications",
-        "emptyState": "No medications found for this visit."
+        "emptyState": "No current medications have been recorded for this visit."
     }
 }

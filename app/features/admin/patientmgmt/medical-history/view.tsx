@@ -1,5 +1,7 @@
 import { type RecordingNavigationController, useRecordingAwareTabSwitch, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { medHistoryNamespace } from "@/i18n/namespaces";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
@@ -17,6 +19,7 @@ export type MedHistoryViewProps = {
 export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
     const recordingController = useRecordingNavigationController();
+    const { t } = useTranslation(medHistoryNamespace);
 
     useEffect(() => {
         dataStore.mount();
@@ -39,12 +42,14 @@ export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar
                 activeTab={activeTab}
-                onTabChange={(tab) => recordingTabGuard.requestTabChange(tab, getTabConfig(tab)?.label)}
+                onTabChange={(tab) => recordingTabGuard.requestTabChange(tab, getTabConfig(tab, t)?.label)}
+                t={t}
             />
             <MedicalHistoryTabContent
                 activeTab={activeTab}
                 dataStore={dataStore}
                 recordingController={recordingController}
+                t={t}
             />
             {recordingTabGuard.dialog}
         </div>
@@ -55,12 +60,14 @@ function MedicalHistoryTabContent({
     activeTab,
     dataStore,
     recordingController,
+    t,
 }: {
     activeTab: MedicalHistoryTab;
     dataStore: MedicalHistoryDataStore;
     recordingController: RecordingNavigationController;
+    t: ReturnType<typeof useTranslation>["t"];
 }) {
-    const tabConfig = getTabConfig(activeTab);
+    const tabConfig = getTabConfig(activeTab, t);
     const isVisitScoped = isVisitScopedTab(activeTab, dataStore.visitCategory);
     const renderSharedHistoryView = (
         store: SharedMedicalHistoryStore,

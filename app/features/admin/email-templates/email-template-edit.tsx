@@ -9,7 +9,7 @@ import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { RichTextEditor } from "@/ui/components/html-editor/rich-text-editor";
@@ -43,14 +43,14 @@ export default function EmailTemplateEdit() {
             {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                   title="Email Templates"
                   variant="inactive"
                   to={adminNotificationsEmailTemplatesRoute}
                   icon={Mails}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb title="Edit Template" variant="active" icon={Mail} />
+                <PageCrumbSeparator />
+                <PageCrumb title="Edit Template" variant="active" icon={Mail} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -191,3 +191,4 @@ export default function EmailTemplateEdit() {
     </EmailTemplateEditContext.Provider>
   );
 }
+

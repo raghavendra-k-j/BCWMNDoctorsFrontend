@@ -4,7 +4,7 @@ import { PageForbidden } from "@/features/common/shared/components/page-forbidde
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canManageExpiredAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
@@ -76,6 +76,7 @@ export default function ApptListPage() {
                                     showRescheduleAppt={canRescheduleAppt(sessionRole)}
                                     showViewReports={canViewPatientMedicalRecords(sessionRole)}
                                     canManageExpiredAppt={canManageExpiredAppt(sessionRole)}
+                                    isApptLive={(apptId) => store.isApptLive(apptId)}
 
                                     isInit={() => store.apptsListState.isInit}
                                     isLoading={() => store.apptsListState.isLoading}
@@ -98,10 +99,10 @@ export default function ApptListPage() {
                                     onPageChange={(page: number) => store.changePageNumber(page)}
                                     onPageSizeChange={(size: number) => store.changePageSize(size)}
 
-                                    patientNameSort={store.patientNameSort}
-                                    doctorNameSort={store.doctorNameSort}
-                                    apptDateSort={store.apptDateSort}
-                                    createdDateSort={store.createdDateSort}
+                                    patientNameSort={store.displayedPatientNameSort}
+                                    doctorNameSort={store.displayedDoctorNameSort}
+                                    apptDateSort={store.displayedApptDateSort}
+                                    createdDateSort={store.displayedCreatedDateSort}
                                     onSortChange={(field, direction) => store.changeSort(field, direction)}
                                 />
                             );
@@ -160,7 +161,7 @@ function ApptPageHeader() {
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title={t(titleKey, { ns: apptMgmtNamespace })}
                     icon={Calendar}
                 />
@@ -440,3 +441,4 @@ function ApptNotificationTray({ expiredCount, onViewExpired, expiredLabel }: App
         />
     );
 }
+

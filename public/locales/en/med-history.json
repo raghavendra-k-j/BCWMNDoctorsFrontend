@@ -1,0 +1,32 @@
+{
+    "page": {
+        "title": "Medical History"
+    },
+    "tabs": {
+        "pastMedicalHistory": "Past Medical History",
+        "surgicalHistory": "Surgical History",
+        "familyHistory": "Family History",
+        "personalHistory": "Personal History",
+        "currentMedications": "Current Medications",
+        "drugAllergies": "Drug Allergies"
+    },
+    "subTabs": {
+        "currentVisit": "Current Visit",
+        "previousVisits": "Previous Visits"
+    },
+    "visitScoped": {
+        "emptyState": {
+            "currentVisit": "No {{label}} has been recorded for this visit.",
+            "previousVisits": "No {{label}} has been recorded in previous visits."
+        }
+    },
+    "viewDialog": {
+        "columns": {
+            "since": "Since",
+            "notes": "Notes",
+            "risk": "Risk",
+            "planOfManagement": "Plan of Management"
+        },
+        "riskBadge": "Risk"
+    }
+}

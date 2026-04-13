@@ -45,7 +45,6 @@ export type MedicalHistoryTranscriptionItem = z.infer<typeof MedicalHistoryTrans
 
 export const MedicalHistoryTranscriptionResponseSchema = z.object({
     clearExistingData: z.boolean().optional().default(false),
-    noVoiceDetected: z.boolean().optional().default(false),
     items: z.array(MedicalHistoryTranscriptionItemSchema),
 });
 
@@ -55,13 +54,11 @@ export type MedicalHistoryTranscriptionApplyResult =
     | {
         status: "applied";
         clearExistingData: boolean;
-        noVoiceDetected: boolean;
         itemCount: number;
     }
     | {
         status: "no_change";
         clearExistingData: boolean;
-        noVoiceDetected: boolean;
         itemCount: number;
     }
     | {
@@ -147,69 +144,65 @@ export function buildTranscriptionPrompt(editableData: MedicalHistoryEditable[],
         columnConfig.showPlanOfManagementColumn ? `"planOfManagement" (Plan of Management)` : null,
     ].filter(Boolean).join(", ");
 
-    const prompt =  `
+    const prompt = `
 Extract structured medical-history updates from doctor dictation.
 
-MASTER_DATA:
-${masterDataString}
+MASTER_DATA: ${masterDataString}
+CURRENT_STATE: ${currentStateString}
 
-CURRENT_STATE:
-${currentStateString}
-
-Notes:
-- CURRENT_STATE contains only items that already have data.
-- In CURRENT_STATE, "option" contains selected option names only for reference.
-- Only visible supporting fields may be populated: ${visibleFields || "default visible fields only"}.
+Visible supporting fields: ${visibleFields || "default visible fields only"}
+CURRENT_STATE items have data already; "option" contains selected option names for reference only.
 
 Return JSON only:
 {
-  "clearExistingData": false,
   "noVoiceDetected": false,
+  "contentMismatch": false,
+  "clearExistingData": false,
   "items": [
     {
       "id": "master data id",
-      "option": ["optionId"] or null,
+      "option": ["optionId"] | null,
       "unspecifiedOption": null | "" | "spoken subtype",
-      "textValue": "string or null",
-      "since": "string or null",
+      "textValue": "string | null",
+      "since": "string | null",
       "isRisk": true | false | null,
-      "notes": "string or null",
-      "planOfManagement": "string or null"
+      "notes": "string | null",
+      "planOfManagement": "string | null"
     }
   ]
 }
 
-Rules:
-1. Use MASTER_DATA and CURRENT_STATE together.
-2. Return only items changed by this dictation.
-3. If nothing changes, return:
-   {"clearExistingData": false, "noVoiceDetected": false, "items": []}
-4. If audio is empty, silent, or too unclear for a reliable update, return:
-   {"clearExistingData": false, "noVoiceDetected": true, "items": []}
-5. Set "clearExistingData": true only when the doctor clearly asks to clear, replace, reset, remove all, or start fresh for this section.
-6. Include only explicitly mentioned conditions or updates. Do not infer new conditions.
-7. For SINGLE_SELECT and MULTI_SELECT:
-   - use optionId values, not names
-   - single select => ["id"]
-   - multi select => ["id1", "id2"]
-8. For FREE_TEXT:
-   - use "textValue"
-   - set "option": null
-9. If an existing item keeps the same selected condition/text and only supporting fields change, "option" or "textValue" may be null.
-10. Populate "unspecifiedOption" only when "option" is null:
-   - matched valid item/subtype -> null
-   - condition mentioned but subtype not spoken -> ""
-   - spoken subtype not present in master data -> exact spoken subtype
-11. Fields not updated by the dictation must be null.
-12. Do not require spoken field labels. If the dictation clearly implies a visible supporting field, map it by meaning:
-   - example: "diabetes from 2018" => "since": "2018"
-   - example: "high risk diabetes" => "isRisk": true
-   - example: "condition + doctor advice/recommendation/follow-up/treatment plan" => map that advice to "planOfManagement"
+RULES:
+1. Return only items changed by this dictation. If nothing changes, return empty items array.
+2. Set clearExistingData: true only if the doctor explicitly says clear/reset/replace all/start fresh for this section.
+3. Include only explicitly mentioned conditions. Never infer or assume new ones.
+4. SINGLE_SELECT / MULTI_SELECT: use optionId(s) from MASTER_DATA, never option names.
+   FREE_TEXT: populate textValue only, set option: null.
+5. If an existing item's condition/text is unchanged and only supporting fields are updated, option/textValue may be null.
+6. unspecifiedOption - populate only when option is null:
+   - Condition matched a valid master item with a subtype selected => null
+   - Condition matched but no subtype was spoken => ""
+   - Subtype was spoken but does not exist in master data => the exact spoken subtype string
+7. Set any field not updated by this dictation to null.
+8. Map supporting fields by meaning without requiring explicit labels:
+   - "since 2018" / "for the past 3 years" => since
+   - "high risk" / "marked as risk" => isRisk: true
+   - "no longer a risk" => isRisk: false
+
+NOTES vs PLAN OF MANAGEMENT (when the doctor does not label them explicitly):
+- notes: observational or descriptive content - symptoms, history, findings, measurements, background context.
+- planOfManagement: action-oriented content - treatments, prescriptions, referrals, follow-ups, lifestyle or dietary advice given by the doctor.
+- A single dictated sentence may contain both; split it and place each part in the correct field.
+- If the inferred target field is not visible, place the content in whichever of the two is visible. If neither is visible, discard.
 
 Examples:
 - "diabetes type 2" => option: ["2"], unspecifiedOption: null
 - "diabetes" => option: null, unspecifiedOption: ""
 - "diabetes borderline" => option: null, unspecifiedOption: "borderline"
+- "patient has had this since 2019, review bloods in 6 weeks" =>
+    notes: "Patient has had this condition since 2019.", planOfManagement: "Review bloods in 6 weeks."
+- "on metformin, last HbA1c was elevated" =>
+    notes: "Last HbA1c was elevated.", planOfManagement: "On metformin."
 `.trim();
     logger.debug("Prompt:", prompt);
     return prompt;
@@ -354,7 +347,6 @@ export function handleTranscriptionResult(
             return {
                 status: "no_change",
                 clearExistingData: responseData.clearExistingData,
-                noVoiceDetected: responseData.noVoiceDetected,
                 itemCount: responseData.items.length,
             };
         }
@@ -367,7 +359,6 @@ export function handleTranscriptionResult(
         return {
             status: "applied",
             clearExistingData: responseData.clearExistingData,
-            noVoiceDetected: responseData.noVoiceDetected,
             itemCount: responseData.items.length,
         };
     } catch (error) {
@@ -377,3 +368,5 @@ export function handleTranscriptionResult(
     }
 }
 //#endregion
+
+

@@ -45,7 +45,9 @@ export function generateObstetricPrompt(knownComplications: string[] = []): stri
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
-- pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
+  - noVoiceDetected: boolean
+  - contentMismatch: boolean
+  - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
 - conceptionMethod: Mode of conception used (one of [${conceptionOptions}]). ONLY include if explicitly mentioned.
 - numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
@@ -66,11 +68,11 @@ DICTATION PATTERNS:
 
 Example 1 (Sequential):
 Input: "Number of fetus 1, baby 1 live birth normal delivery female 3200 grams, gestational age 38 weeks"
-Response: {"numberOfFetus": "1", "gestationalAge": "38 weeks", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Normal", "gender": "female", "weight": "3200"}]}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "numberOfFetus": "1", "gestationalAge": "38 weeks", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Normal", "gender": "female", "weight": "3200"}]}
 
 Example 2 (Twins):
 Input: "Number of fetus 2, baby 1 outcome live birth delivery mode forceps gender male weight 3200, baby 2 outcome live birth delivery mode vacuum gender female weight 2900, gestational diabetes, plan follow up in 6 weeks"
-Response: {"numberOfFetus": "2",  "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Forceps", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "deliveryMode": "Vacuum", "gender": "female", "weight": "2900"}]}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "numberOfFetus": "2",  "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Forceps", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "deliveryMode": "Vacuum", "gender": "female", "weight": "2900"}]}
 
 CRITICAL RULES:
 1. If numberOfFetus is mentioned, fetusDetails array MUST have EXACTLY that many entries
@@ -221,114 +223,96 @@ export function AddObstetricHistoryDrawer({
   };
 
   const handleTranscriptionResult = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
+    const data = result.data as Record<string, any>;
+    if (Object.keys(data).length === 0) return;
 
-    try {
-      let jsonStr = text;
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
+    logger.info("Transcription Data:", data);
 
-      const data = JSON.parse(jsonStr);
-      logger.info("Transcription Data:", data);
-
-      if (data.pregnancyYear && store.modalFields.yearField) {
-        const yearMatch = String(data.pregnancyYear).match(/\d{4}/);
-        if (yearMatch) {
-          const year = parseInt(yearMatch[0]);
-          if (!isNaN(year)) {
-            store.modalFields.yearField.set(new Date(year, 0, 1));
-          }
+    if (data.pregnancyYear && store.modalFields.yearField) {
+      const yearMatch = String(data.pregnancyYear).match(/\d{4}/);
+      if (yearMatch) {
+        const year = parseInt(yearMatch[0]);
+        if (!isNaN(year)) {
+          store.modalFields.yearField.set(new Date(year, 0, 1));
         }
       }
+    }
 
-      if (data.conceptionMethod && store.modalFields.conceptionMethodField) {
-        const methodMatch = Array.from(CONCEPTION_METHOD_OPTIONS).find(
-          (option) => option.toLowerCase() === data.conceptionMethod.toLowerCase()
+    if (data.conceptionMethod && store.modalFields.conceptionMethodField) {
+      const methodMatch = Array.from(CONCEPTION_METHOD_OPTIONS).find(
+        (option) => option.toLowerCase() === data.conceptionMethod.toLowerCase()
+      );
+      if (methodMatch) {
+        store.modalFields.conceptionMethodField.set(methodMatch);
+      }
+    }
+
+    if (data.numberOfFetus && store.modalFields.numberOfFetusField) {
+      store.modalFields.numberOfFetusField.set(data.numberOfFetus);
+    }
+
+    if (data.gestationalAge && store.modalFields.gestationalAgeField) {
+      store.modalFields.gestationalAgeField.set(data.gestationalAge);
+    }
+
+    if (data.complications && Array.isArray(data.complications)) {
+      data.complications.forEach((comp: any) => {
+        if (!comp.name) return;
+
+        // Map transcribed complication name to system conditions
+        const matchedCondition = store.conditions.find(
+          (c) => c.conditionName.toLowerCase().trim() === comp.name.toLowerCase().trim()
         );
-        if (methodMatch) {
-          store.modalFields.conceptionMethodField.set(methodMatch);
+
+        if (matchedCondition) {
+          // If matched, add specifically as a system complication
+          store.addRisk(matchedCondition.conditionName);
+          const riskField = store.getRiskField(matchedCondition.conditionName);
+          if (comp.isRisk !== undefined) {
+            riskField.marked.set(comp.isRisk ? "Yes" : "No");
+          }
+          if (comp.management) {
+            riskField.management.set(comp.management);
+          }
+        } else if (store.modalFields.riskInputField) {
+          store.modalFields.riskInputField.set(comp.name);
         }
-      }
+      });
+    }
 
-      if (data.numberOfFetus && store.modalFields.numberOfFetusField) {
-        store.modalFields.numberOfFetusField.set(data.numberOfFetus);
-      }
+    if (data.remarks && store.modalFields.remarksField) {
+      store.modalFields.remarksField.set(data.remarks);
+    }
 
-      if (data.gestationalAge && store.modalFields.gestationalAgeField) {
-        store.modalFields.gestationalAgeField.set(data.gestationalAge);
-      }
-
-      if (data.complications && Array.isArray(data.complications)) {
-        data.complications.forEach((comp: any) => {
-          if (!comp.name) return;
-
-          // Map transcribed complication name to system conditions
-          const matchedCondition = store.conditions.find(
-            (c) => c.conditionName.toLowerCase().trim() === comp.name.toLowerCase().trim()
-          );
-
-          if (matchedCondition) {
-            // If matched, add specifically as a system complication
-            store.addRisk(matchedCondition.conditionName);
-            const riskField = store.getRiskField(matchedCondition.conditionName);
-            if (comp.isRisk !== undefined) {
-              riskField.marked.set(comp.isRisk ? "Yes" : "No");
+    if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
+      setTimeout(() => {
+        data.fetusDetails.forEach((fetusData: any, index: number) => {
+          const fetus = store.fetusDetails[index];
+          if (fetus) {
+            if (fetusData.outcome) {
+              fetus.outcome.set(fetusData.outcome);
             }
-            if (comp.management) {
-              riskField.management.set(comp.management);
+            if (fetusData.deliveryMode) {
+              const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
+                (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
+              );
+              if (deliveryMatch) {
+                fetus.deliveryMode.set(deliveryMatch);
+              }
             }
-          } else {
-            // Not a direct match - populate the "other complications" input field
-            // This keeps the logic separate as requested
-            if (store.modalFields.riskInputField) {
-              store.modalFields.riskInputField.set(comp.name);
+            if (fetusData.gender) {
+              const genderMatch = Gender.values.find((g: Gender) =>
+                g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
+                g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
+              );
+              fetus.gender.set(genderMatch || null);
+            }
+            if (fetusData.weight) {
+              fetus.weight.set(fetusData.weight);
             }
           }
         });
-      }
-
-      if (data.remarks && store.modalFields.remarksField) {
-        store.modalFields.remarksField.set(data.remarks);
-      }
-
-      if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
-        setTimeout(() => {
-          data.fetusDetails.forEach((fetusData: any, index: number) => {
-            const fetus = store.fetusDetails[index];
-            if (fetus) {
-              if (fetusData.outcome) {
-                fetus.outcome.set(fetusData.outcome);
-              }
-              if (fetusData.deliveryMode) {
-                const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
-                  (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
-                );
-                if (deliveryMatch) {
-                  fetus.deliveryMode.set(deliveryMatch);
-                }
-              }
-              if (fetusData.gender) {
-                const genderMatch = Gender.values.find((g: Gender) =>
-                  g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
-                  g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
-                );
-                fetus.gender.set(genderMatch || null);
-              }
-              if (fetusData.weight) {
-                fetus.weight.set(fetusData.weight);
-              }
-            }
-          });
-        }, 100);
-      }
-    } catch (e) {
-      logger.error('Failed to parse obstetric transcription:', e);
-      if (store.modalFields.remarksField) {
-        store.modalFields.remarksField.set(text);
-      }
+      }, 100);
     }
   };
 

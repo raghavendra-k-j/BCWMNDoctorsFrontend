@@ -8,6 +8,7 @@ import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { NEW_APPOINTMENT_PATH } from "@/routes/admin-patient-routes";
 import { Link } from "react-router";
+import { TruncatedText } from "@/ui/components/truncated-text";
 
 function FooterBackground() {
   return (
@@ -38,11 +39,19 @@ function FooterAbout() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.about.title', { brandName: facilityConfig.brandName })}</h3>
+      <TruncatedText
+        lines={2}
+        className="mb-2 block text-base font-semibold text-blue-200"
+      >
+        {t('footer.about.title', { brandName: facilityConfig.brandName })}
+      </TruncatedText>
       <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-        <p className="text-sm leading-relaxed text-slate-300">
+        <TruncatedText
+          lines={4}
+          className="block text-sm leading-relaxed text-slate-300"
+        >
           {t('footer.about.description', { brandName: facilityConfig.brandName })}
-        </p>
+        </TruncatedText>
       </div>
     </div>
   );
@@ -60,25 +69,37 @@ function FooterContact() {
           className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
         >
           <Mail size={16} className="text-primary-400 shrink-0" />
-          <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
+          <TruncatedText
+            lines={2}
+            className="block hover:text-blue-200 transition-colors text-sm text-slate-300"
+          >
             {facilityConfig.defaultContactEmail}
-          </span>
+          </TruncatedText>
         </a>
         <a
           href={`tel:${contactInfo.contactPhone}`}
           className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
         >
           <Phone size={16} className="text-primary-400 shrink-0" />
-          <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
+          <TruncatedText
+            lines={2}
+            className="block hover:text-blue-200 transition-colors text-sm text-slate-300"
+          >
             {contactInfo.contactPhone.slice(1)}
-          </span>
+          </TruncatedText>
         </a>
         <div className="flex items-start gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors">
           <MapPin size={16} className="text-primary-400 shrink-0 mt-0.5" />
           <div className="text-sm text-slate-300">
-            <div>{facilityConfig.address.line1}</div>
-            <div>{facilityConfig.address.line2}</div>
-            <div>{facilityConfig.address.city}, {facilityConfig.address.state} {facilityConfig.address.pincode}</div>
+            <TruncatedText lines={2} className="block">
+              {facilityConfig.address.line1}
+            </TruncatedText>
+            <TruncatedText lines={2} className="block">
+              {facilityConfig.address.line2}
+            </TruncatedText>
+            <TruncatedText lines={2} className="block">
+              {facilityConfig.address.city}, {facilityConfig.address.state} {facilityConfig.address.pincode}
+            </TruncatedText>
           </div>
         </div>
       </div>
@@ -94,23 +115,33 @@ function FooterQuickLinks() {
       <div className="space-y-1">
         <a href={siteHomeRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('footer.links.home')}</span>
+          <TruncatedText lines={1} className="block">
+            {t('footer.links.home')}
+          </TruncatedText>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_SERVICES}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('footer.links.services')}</span>
+          <TruncatedText lines={1} className="block">
+            {t('footer.links.services')}
+          </TruncatedText>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_DOCTORS}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('footer.links.doctors')}</span>
+          <TruncatedText lines={1} className="block">
+            {t('footer.links.doctors')}
+          </TruncatedText>
         </a>
         <a href={patientLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('nav.patient.login')}</span>
+          <TruncatedText lines={1} className="block">
+            {t('nav.patientLogin')}
+          </TruncatedText>
         </a>
         <a href={adminLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('nav.admin.login')}</span>
+          <TruncatedText lines={1} className="block">
+            {t('nav.staffLogin')}
+          </TruncatedText>
         </a>
       </div>
     </div>
@@ -127,7 +158,9 @@ function FooterCTA() {
             to={NEW_APPOINTMENT_PATH}
             className="inline-flex items-center gap-2 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
           >
-            {t('footer.book.button', { phone: contactInfo.bookingDisplayPhone })}
+            <TruncatedText lines={2} className="block">
+              {t('footer.book.button', { phone: contactInfo.bookingDisplayPhone })}
+            </TruncatedText>
           </Link>
     </div>
   );
@@ -139,8 +172,22 @@ function FooterCopyright() {
     <div className="border-t border-neutral-700 pt-4">
       <div className="flex flex-col md:flex-row justify-between items-center gap-3">
         <div className="text-base text-slate-200">
-          <p>{t('footer.copyright', { year: new Date().getFullYear(), brandName: facilityConfig.brandName })}</p>
-          <p className="text-slate-400 mt-1">{t('footer.developed')} <a href={facilityConfig.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200 transition-colors">{facilityConfig.developerBrandingName}</a></p>
+          <TruncatedText lines={2} className="block">
+            {t('footer.copyright', { year: new Date().getFullYear(), brandName: facilityConfig.brandName })}
+          </TruncatedText>
+          <p className="text-slate-400 mt-1">
+            {t('footer.developed')}{" "}
+            <a
+              href={facilityConfig.developerBrandingURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block max-w-full align-bottom hover:text-blue-200 transition-colors"
+            >
+              <TruncatedText lines={1} className="block">
+                {facilityConfig.developerBrandingName}
+              </TruncatedText>
+            </a>
+          </p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-slate-400">
           <a href={facilityConfig.legalLinks.privacyPolicy} className="hover:text-primary-50 transition-colors">{t('footer.privacy')}</a>

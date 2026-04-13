@@ -58,12 +58,14 @@ export function DataTableEmpty({
     icon,
     messsage,
     description,
-    content
+    content,
+    hideIcon = false,
 }: {
     icon?: React.ReactNode;
     messsage?: string;
     description?: string;
     content?: React.ReactNode;
+    hideIcon?: boolean;
 }) {
     const IconWrapper = icon ? () => <span className="flex items-center justify-center">{icon}</span> : undefined;
 
@@ -73,6 +75,7 @@ export function DataTableEmpty({
             description={description}
             actions={content}
             icon={IconWrapper}
+            hideIcon={hideIcon}
         />
     );
 }

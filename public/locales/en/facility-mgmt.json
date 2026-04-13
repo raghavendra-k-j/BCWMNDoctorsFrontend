@@ -121,9 +121,9 @@
       "placeholder": "Enter facility name"
     },
     "brandName": {
-      "label": "Brand Name",
-      "placeholder": "Enter brand name",
-      "tooltip": "This will be displayed in the app bar. Use a user-friendly, shorter version of your facility name. E.g., if your facility is 'WMN Healthcare Private Limited', you might use 'WMN Healthcare'."
+      "label": "Brand Name/App Name",
+      "placeholder": "Enter brand or app name",
+      "tooltip": "This is the user-facing name shown in the app bar and other branded surfaces. Use a short, recognizable name for the application experience."
     },
     "type": {
       "label": "Facility Type",

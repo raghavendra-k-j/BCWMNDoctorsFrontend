@@ -19,14 +19,14 @@ export const useMedicalHistoryDataStore = () => {
 //#endregion
 
 //#region Helper Functions
-function getEmptyStateMessage(visitCategory: VisitInternalCategory): string {
+export function getCurrentMedicationsEmptyStateKey(visitCategory: VisitInternalCategory): string {
     if (visitCategory === VisitInternalCategory.OBSTETRICS) {
-        return "No current medications recorded for this pregnancy";
+        return "messages.currentPregnancyEmptyState";
     }
     if (visitCategory === VisitInternalCategory.GYNAE) {
-        return "No current medications have been added for this visit";
+        return "messages.currentVisitEmptyState";
     }
-    return "";
+    return "dataListLabels.noDataFound";
 }
 //#endregion
 
@@ -71,7 +71,6 @@ export class MedicalHistoryDataStore {
             readOnly: this.readOnly,
         });
         this.prescriptionStore = new PrescriptionDataStore({
-            emptyStateMessage: getEmptyStateMessage(visitCategory),
             readOnly: this.readOnly,
         });
         makeObservable<MedicalHistoryDataStore, "_activeTab" | "readOnly">(this, {

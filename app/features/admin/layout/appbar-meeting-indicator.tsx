@@ -17,6 +17,7 @@
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { useInAppMeetingStore } from "@/features/meeting/in-app";
 import { buildAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
+import { AppLayoutIconButton } from "@/features/common/app-layout";
 import { Button } from "@/ui/components/button";
 import { ActionPopover } from "@/ui/components/popover";
 import { infoToast } from "@/ui/components/toast";
@@ -24,8 +25,6 @@ import { cn } from "@/ui/utils/cn";
 import { AlertTriangle, Calendar, ExternalLink, Video } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useLocation, useNavigate } from "react-router";
-import { AppBarButton } from "./appbar-button";
-import "./styles.css";
 
 export function AppBarMeetingIndicator() {
     const store = useInAppMeetingStore();
@@ -60,14 +59,14 @@ export function AppBarMeetingIndicator() {
                 return (
                     <ActionPopover
                         trigger={
-                            <AppBarButton className="relative" aria-label="Meeting notifications">
+                            <AppLayoutIconButton className="relative" aria-label="Meeting notifications">
                                 <Video className="size-[var(--icon-size-sm)]" />
                                 {/* Pulsing green dot */}
                                 <span className="absolute top-1 right-1 flex size-2.5">
                                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                                     <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
                                 </span>
-                            </AppBarButton>
+                            </AppLayoutIconButton>
                         }
                         side="bottom"
                         align="end"

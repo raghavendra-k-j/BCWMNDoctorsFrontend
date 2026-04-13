@@ -10,9 +10,9 @@ import {
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/admin-containers/admin-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { Label } from "@/ui/components/label";
 import {
@@ -53,14 +53,14 @@ export default function EmailTemplateCreate() {
             {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                   title="Email Templates"
                   variant="inactive"
                   to={adminNotificationsEmailTemplatesRoute}
                   icon={Mails}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb title="New Template" variant="active" icon={Mail} />
+                <PageCrumbSeparator />
+                <PageCrumb title="New Template" variant="active" icon={Mail} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -224,3 +224,4 @@ export default function EmailTemplateCreate() {
     </EmailTemplateCreateContext.Provider>
   );
 }
+

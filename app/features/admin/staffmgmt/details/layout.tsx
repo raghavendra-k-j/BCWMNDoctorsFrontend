@@ -3,15 +3,16 @@ import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canEditStaff, canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute, adminDoctorListRoute } from "@/features/shared/routes/admin-routes";
-import { adminNamespace, baseNamespace, staffManagementNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
+import { adminNamespace, baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { UserCircle, Users, Stethoscope } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -31,7 +32,7 @@ export default function StaffDetailsLayout() {
     const storeRef = useRef<StaffDetailsStore | null>(null);
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
-    const { t } = useTranslation([staffManagementNamespace, staffMgmtNamespace, baseNamespace]);
+    const { t } = useTranslation([staffMgmtNamespace, baseNamespace]);
     const profileStoreRef = useRef<StaffProfileStore | null>(null);
     if (!storeRef.current || storeRef.current.staffId !== staffId) {
         storeRef.current = new StaffDetailsStore({
@@ -102,7 +103,9 @@ export function Header() {
 
     const isDoctor = staffDetails.role.type.isDoctor;
     const listRoute = isDoctor ? adminDoctorListRoute : adminStaffsListRoute;
-    const listTitle = isDoctor ? t('staffDetailsLayout.breadcrumbs.allDoctors') : t('staffDetailsLayout.breadcrumbs.allStaff');
+    const listTitle = isDoctor
+        ? t('staffDetailsLayout.breadcrumbs.allDoctors', { ns: staffMgmtNamespace })
+        : t('staffDetailsLayout.breadcrumbs.allStaff', { ns: staffMgmtNamespace });
     const ListIcon = isDoctor ? Stethoscope : Users;
 
     const canEdit = canEditStaff(store.sessionStore.adminUser.sessionRole) || isMyProfile;
@@ -112,26 +115,28 @@ export function Header() {
             <>
                 <AdminTitleGroup>
                     {isMyProfile ? (
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={tAdmin('navmenu.my-profile')}
                             variant="active"
                             icon={UserCircle}
                         />
                     ) : (
                         <>
-                            <AdminPageCrumb
+                            <PageCrumb
                                 title={listTitle}
                                 variant="inactive"
                                 to={listRoute}
                                 icon={ListIcon}
                             />
-                            <AdminPageCrumbSeparator />
-                            <AdminPageCrumb
+                            <PageCrumbSeparator />
+                            <PageCrumb
                                 title={
-                                    <>
-                                        {formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
-                                        <span className="text-secondary text-xs ml-2">({formatHashedId(store.staffId)})</span>
-                                    </>
+                                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                                        <TruncatedText className="min-w-0 flex-1 max-w-full" lines={1}>
+                                            {formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
+                                        </TruncatedText>
+                                        <span className="shrink-0 text-secondary text-xs">({formatHashedId(store.staffId)})</span>
+                                    </span>
                                 }
                                 variant="active"
                             />
@@ -185,3 +190,4 @@ function NavigationSection() {
         </AdminNavTabs>
     );
 }
+

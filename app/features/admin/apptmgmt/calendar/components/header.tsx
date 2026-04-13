@@ -3,7 +3,7 @@ import {
   AdminPageHeaderBar,
   AdminTitleGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { canCreateAppt } from '@/features/shared/permissions/appt-permissions';
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
@@ -23,7 +23,7 @@ export default function CalendarHeader() {
     <>
       <AdminPageHeaderBar>
         <AdminTitleGroup>
-          <AdminPageCrumb title="Appointments Calendar" icon={CalendarDays} />
+          <PageCrumb title="Appointments Calendar" icon={CalendarDays} />
         </AdminTitleGroup>
 
         <AdminActionsGroup className="flex-1 justify-end">
@@ -56,3 +56,4 @@ export default function CalendarHeader() {
     </>
   );
 }
+

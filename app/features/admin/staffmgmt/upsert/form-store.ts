@@ -91,7 +91,7 @@ export class StaffFormStore {
         });
 
         this.phone = this.form.field<string>("phone", "", {
-            validator: buildPhoneValidator({ label: this.t('fields.phone.label', { ns: staffMgmtNamespace }), required: () => false }),
+            validator: buildPhoneValidator({ label: this.t('fields.phone.label', { ns: staffMgmtNamespace }), required: () => true }),
         });
 
         this.role = this.form.field<StaffRoleBase | null>("role", null, {

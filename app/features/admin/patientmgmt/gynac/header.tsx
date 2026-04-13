@@ -1,7 +1,7 @@
 //#region Imports
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator, PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { type RecordingNavigationController, useRecordingAwareTabSwitch } from "@/features/shared/components/recording-navigation";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
@@ -123,15 +123,15 @@ function AddEditBreadcrumbs({
   return (
     <AdminTitleGroup className="flex-wrap gap-y-2">
       <div className="flex flex-wrap items-center gap-1">
-        <AdminPageCrumb
+        <PageCrumb
           title={t("header.title")}
           variant="inactive"
           to={to || buildGynecologyRecordsRoute(patientId)}
           onClick={onBackClick}
           icon={Calendar}
         />
-        <AdminPageCrumbSeparator />
-        <AdminPageCrumb
+        <PageCrumbSeparator />
+        <PageCrumb
           title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
           variant="active"
           icon={Calendar}
@@ -371,7 +371,7 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
   return (
     <AdminHeaderContainer className="flex-wrap gap-y-2 py-3">
       <div className="flex items-center gap-3">
-        <AdminPageTitle title={t("header.title")} icon={Calendar} />
+        <PageTitle title={t("header.title")} icon={Calendar} />
         <span className="text-tiny ">
           {t("v.stands.for.visit")}
         </span>
@@ -404,3 +404,4 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
   );
 })
 //#endregion
+

@@ -6,7 +6,7 @@ import {
     AdminTitleGroup,
     AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { PatientConsultationStore } from "../store";
 import { formatDate } from "@/core/utils/date-fmt";
 import { useSessionStore } from "@/features/session/context";
@@ -40,14 +40,14 @@ export function VisitHistoryDetailHeader({
                         {/* Desktop: full breadcrumb + meta (unchanged) */}
                         <div className="hidden sm:flex flex-wrap items-center">
                             <div className="flex items-center">
-                                <AdminPageCrumb
+                                <PageCrumb
                                     title={t("page.title")}
                                     variant="inactive"
                                     icon={FileText}
                                     onClick={onBack}
                                 />
                                 <span className="text-slate-400 mx-2">/</span>
-                                <AdminPageCrumb
+                                <PageCrumb
                                     title={`${t("visit")} (${store.currentVisitId})`}
                                     variant="active"
                                     icon={Eye}
@@ -137,3 +137,4 @@ export function VisitHistoryDetailHeader({
         </Observer>
     );
 }
+

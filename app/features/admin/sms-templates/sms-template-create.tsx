@@ -14,9 +14,9 @@ import {
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/admin-containers/admin-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   Select,
@@ -53,14 +53,14 @@ export default function SmsTemplateCreate() {
             {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                   title="SMS Templates"
                   variant="inactive"
                   to={adminNotificationSmsTemplatesRoute}
                   icon={MessagesSquare}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb title="New Template" variant="active" icon={MessageSquare} />
+                <PageCrumbSeparator />
+                <PageCrumb title="New Template" variant="active" icon={MessageSquare} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -207,3 +207,4 @@ export default function SmsTemplateCreate() {
     </SmsTemplateContext.Provider>
   );
 }
+

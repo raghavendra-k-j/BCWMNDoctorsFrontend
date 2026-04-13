@@ -5,7 +5,7 @@ import { getConfigDataTypeLabel } from "@/domain/configmgmt/models/config-mgmt-m
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
@@ -65,7 +65,7 @@ export default function ConfigsListPage() {
 
                     {/* Title */}
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={t('list.title', { ns: configMgmtNamespace })}
                             icon={Settings}
                         />
@@ -329,3 +329,4 @@ function DeleteConfigDialog({ t, config, onConfirm, onCancel }: DeleteConfigDial
         </AlertDialog>
     );
 }
+
