@@ -1,10 +1,7 @@
-import { type RecordingNavigationController, useRecordingAwareTabSwitch, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
+import { type RecordingNavigationController, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { medHistoryNamespace } from "@/i18n/namespaces";
-import { useConfirmDialog } from "@/ui/components/alert-dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/ui/components/alert-dialog";
-import type { MedicalHistoryEditable } from "./medical-history-editable";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
@@ -14,19 +11,49 @@ import { SharedMedicalHistoryView } from "./shared-tab/view";
 import { VisitScopedView } from "./shared-tab/visit-scoped/view";
 import type { MedicalHistoryDataStore } from "./store";
 import { isVisitScopedTab } from "./utils";
+import { useMedHistoryTabGuard } from "./guards";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Types
+// ─────────────────────────────────────────────────────────────────────────────
 
 export type MedHistoryViewProps = {
     dataStore: MedicalHistoryDataStore;
     recordingController?: RecordingNavigationController;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Main View
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Top-level orchestrator for the Medical History feature.
+ *
+ * Renders the sidebar navigation, active tab content, and all navigation guard
+ * dialogs. This component is intentionally "thin" — it delegates:
+ *
+ * - **Tab navigation guards** to `useMedHistoryTabGuard`, which handles the
+ *   priority-ordered interceptor pipeline (recording → unresolved voice →
+ *   empty selection) and returns a single `guardDialogs` ReactNode.
+ *
+ * - **Page-level navigation guards** (unsaved changes on browser back/forward)
+ *   to `RecordingPageNavigationGuard`, which is rendered at the page level by
+ *   the parent component (e.g. `PregnancyMedicalHistory`).
+ *
+ * - **Tab content rendering** to `MedicalHistoryTabContent`.
+ *
+ * ## Why no dialog state lives here
+ *
+ * Previously, this component managed `unresolvedVoiceItems` state, a
+ * `useConfirmDialog` hook, and the `recordingTabGuard.dialog` — three separate
+ * dialog mechanisms with scattered state. The `useMedHistoryTabGuard` hook now
+ * encapsulates all of this, keeping the view purely presentational.
+ */
 export function MedicalHistoryView({ dataStore, recordingController }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
     const internalRecordingController = useRecordingNavigationController();
     const resolvedRecordingController = recordingController ?? internalRecordingController;
     const { t } = useTranslation(medHistoryNamespace);
-    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
-    const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
 
     useEffect(() => {
         dataStore.mount();
@@ -39,34 +66,15 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
         dataStore.setActiveTab(activeTab);
     }, [activeTab, dataStore]);
 
-    const handleTabCommit = async (nextTab: MedicalHistoryTab) => {
-        const currentSharedStore = dataStore.getSharedStoreForTab(activeTab);
-
-        // Block tab switch if there are unresolved voice transcription items
-        if (currentSharedStore?.hasBlockingUnresolvedVoice) {
-            setUnresolvedVoiceItems(currentSharedStore.unresolvedVoiceItems);
-            return;
-        }
-
-        if (currentSharedStore?.requiresSelectionBeforeLeave) {
-            const confirmed = await confirm({
-                title: t("emptySelectionDialog.title"),
-                description: t("emptySelectionDialog.description"),
-                confirmLabel: t("emptySelectionDialog.actions.leaveSection"),
-                cancelLabel: t("emptySelectionDialog.actions.stayHere"),
-            });
-
-            if (!confirmed) {
-                return;
-            }
-        }
-
-        setActiveTab(nextTab);
-    };
-
-    const recordingTabGuard = useRecordingAwareTabSwitch({
-        currentValue: activeTab,
-        onCommit: handleTabCommit,
+    // ── Unified Tab Navigation Guard ─────────────────────────────────────
+    // Replaces the previous fragmented setup of:
+    // - useRecordingAwareTabSwitch + handleTabCommit
+    // - useConfirmDialog for empty selection
+    // - useState for unresolvedVoiceItems
+    const tabGuard = useMedHistoryTabGuard({
+        activeTab,
+        onTabChange: setActiveTab,
+        dataStore,
         recordingController: resolvedRecordingController,
     });
 
@@ -74,7 +82,7 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar
                 activeTab={activeTab}
-                onTabChange={(tab) => recordingTabGuard.requestTabChange(tab, getTabConfig(tab, t)?.label)}
+                onTabChange={(tab) => tabGuard.requestTabChange(tab)}
                 t={t}
             />
             <MedicalHistoryTabContent
@@ -83,16 +91,14 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
                 recordingController={resolvedRecordingController}
                 t={t}
             />
-            {recordingTabGuard.dialog}
-            <ConfirmDialogComponent />
-            <UnresolvedVoiceDialog
-                items={unresolvedVoiceItems}
-                onClose={() => setUnresolvedVoiceItems([])}
-                t={t}
-            />
+            {tabGuard.guardDialogs}
         </div>
     );
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab Content Renderer
+// ─────────────────────────────────────────────────────────────────────────────
 
 function MedicalHistoryTabContent({
     activeTab,
@@ -143,58 +149,4 @@ function MedicalHistoryTabContent({
         default:
             return null;
     }
-}
-
-function UnresolvedVoiceDialog({
-    items,
-    onClose,
-    t,
-}: {
-    items: MedicalHistoryEditable[];
-    onClose: () => void;
-    t: ReturnType<typeof useTranslation>["t"];
-}) {
-    return (
-        <AlertDialog open={items.length > 0} onOpenChange={(open) => !open && onClose()}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{t("unresolvedDialog.title")}</AlertDialogTitle>
-                    <AlertDialogDescription asChild>
-                        <div>
-                            <p className="mb-3">{t("unresolvedDialog.description")}</p>
-                            <ul className="list-disc pl-5 space-y-1">
-                                {items.map((item) => (
-                                    <li key={item.medicalHistoryMasterId} className="text-sm text-amber-700">
-                                        <span className="font-medium">{item.name}</span>
-                                        {item.unresolvedVoiceIssue && (
-                                            <span className="text-amber-600"> — {renderHighlightedVoiceIssue(item.unresolvedVoiceIssue)}</span>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogAction onClick={onClose}>
-                        {t("unresolvedDialog.action")}
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
-    );
-}
-
-function renderHighlightedVoiceIssue(issue: string): React.ReactNode {
-    const parts = issue.split(/("[^"]*")/);
-    return parts.map((part, i) => {
-        if (part.startsWith('"') && part.endsWith('"')) {
-            return (
-                <strong key={i} className="font-semibold">
-                    {part}
-                </strong>
-            );
-        }
-        return part;
-    });
 }

@@ -33,3 +33,11 @@ export {
   type DeleteConfirmDialogOptions,
 } from "./use-confirm-dialog";
 
+// Standardized alert dialog template (Atlassian-style)
+export {
+  StandardizedAlertDialog,
+  type StandardizedAlertDialogProps,
+  type StandardizedAlertAction,
+  type StandardizedAlertVariant,
+} from "./standardized-alert-dialog";
+
