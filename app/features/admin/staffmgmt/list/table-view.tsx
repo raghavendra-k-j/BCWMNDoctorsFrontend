@@ -1,11 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { AccountSetupStatusBadge } from "@/features/shared/components/badges/account-setup-status-badge";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
@@ -18,7 +19,41 @@ import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
-import { useStaffListStore } from "./store";
+import { type StaffSortField, useStaffListStore } from "./store";
+
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC")  return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC)  return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+function makeSortTrailing(
+    store: ReturnType<typeof useStaffListStore>,
+    field: StaffSortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -30,6 +65,7 @@ export function StaffTableView() {
             {
                 id: "name",
                 headerRenderFn: () => t('listTable.name', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "name", () => store.nameSort),
                 cellRenderFn: (user) => {
                     const fullName = formatFullName(user.firstName, user.lastName, user.salutation);
                     return (
@@ -61,6 +97,7 @@ export function StaffTableView() {
             {
                 id: "activeStatus",
                 headerRenderFn: () => t('listTable.status', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "isActive", () => store.isActiveSort),
                 cellRenderFn: (user) => (
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
@@ -69,6 +106,9 @@ export function StaffTableView() {
             {
                 id: "accountSetup",
                 headerRenderFn: () => t('listTable.accountSetup', { ns: staffMgmtNamespace }),
+                headerTrailing: routeType !== StaffListRouteType.DOCTORS
+                    ? makeSortTrailing(store, "accountSetupCompleted", () => store.accountSetupSort)
+                    : undefined,
                 cellRenderFn: (user) => (
                     <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
                 ),
@@ -80,6 +120,7 @@ export function StaffTableView() {
             {
                 id: "role",
                 headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "roleName", () => store.roleSort),
                 cellRenderFn: (user) => (
                     <div className="flex items-center gap-2">
                         {user.isSuperAdmin
@@ -102,18 +143,21 @@ export function StaffTableView() {
             {
                 id: "speciality",
                 headerRenderFn: () => t('listTable.speciality', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "speciality", () => store.specialitySort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.speciality}</span>,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "registrationNo",
                 headerRenderFn: () => t('listTable.registration', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "registrationNo", () => store.registrationNoSort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.registrationNo}</span>,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "experience",
                 headerRenderFn: () => t('listTable.experience', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "yearsOfExperience", () => store.experienceSort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.yearsOfExperience ? `${user.yearsOfExperience} years` : null}</span>,
                 width: { kind: "flex", min: 100 },
             },
@@ -123,6 +167,7 @@ export function StaffTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('listTable.created', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "createdAt", () => store.createdAtSort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(user.createdAt)}</span>,
                 width: { kind: "flex", min: 130 },
             },
