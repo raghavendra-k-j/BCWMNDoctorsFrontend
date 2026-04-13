@@ -52,11 +52,11 @@ export const AncSummaryHeader = observer(({
     }
 
 
-    if (rh?.toLowerCase().includes("-ve")) {
-        displayRisks.unshift(`Rh Status: ${rh} (High Risk)`);
-    } else if (rh) {
-        displayRisks.unshift(`Rh Status: ${rh}`);
-    }
+    // if (rh?.toLowerCase().includes("-ve")) {
+    //     displayRisks.unshift(`Rh Status: ${rh} (High Risk)`);
+    // } else if (rh) {
+    //     displayRisks.unshift(`Rh Status: ${rh}`);
+    // }
 
     const totalRisks = (() => {
         let count = displayRisks.filter(risk => risk !== 'Age: -').length;
