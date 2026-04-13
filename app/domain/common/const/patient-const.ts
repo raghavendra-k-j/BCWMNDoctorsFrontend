@@ -1,5 +1,5 @@
 // Patient Information Constants
-export const PATIENT_HOSPITAL_NO_MIN_LENGTH = 1;
+export const PATIENT_HOSPITAL_NO_MIN_LENGTH = 5;
 export const PATIENT_HOSPITAL_NO_MAX_LENGTH = 20;
 
 export const PATIENT_FULL_NAME_MIN_LENGTH = 2;
