@@ -55,7 +55,12 @@ export function setupReactions(store: CurrentPregnancyStore) {
 
             // Update validators for either-or requirement
             const isRequired = store.status === "Pregnant" && !store.lmpDate.value && !store.scanEddDate.value;
-            store.lmpDate.validator = buildLmpDateValidator(isRequired, store.regDate);
+            store.lmpDate.validator = buildLmpDateValidator(
+                isRequired, 
+                store.regDate,
+                store.pregnancyEndDate.value,
+                store.pregnancyOutcome.value
+            );
             store.scanEddDate.validator = buildScanEddDateValidator(isRequired, store.eddDate.value);
 
             if (!isRequired) {
@@ -117,7 +122,7 @@ export function setupReactions(store: CurrentPregnancyStore) {
     // Reaction for Outcome changes
     reaction(
         () => store.pregnancyOutcome.value,
-        (outcome) => {
+        (outcome, previousOutcome) => {
             const isOutcomeSelected = !!outcome;
             store.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
                 isOutcomeSelected,
@@ -129,11 +134,24 @@ export function setupReactions(store: CurrentPregnancyStore) {
             store.gestationalAge.validator = buildGestationalAgeValidator(false, outcome);
             store.gestationalAge.validate();
 
-            if (!isOutcomeSelected && !store.pregnancyData?.endDate) {
-                store.pregnancyEndDate.set(null);
+            // Clear end date on any definitive outcome swap or if cleared to placeholder
+            if (previousOutcome !== undefined && previousOutcome !== outcome) {
+                 store.pregnancyEndDate.set(null);
+            } else if (!isOutcomeSelected) {
+                 store.pregnancyEndDate.set(null);
             }
 
             store.pregnancyEndDate.clearError();
+
+            // Rebuild LMP validator since it depends on the outcome name
+            const isLmpRequired = store.status === "Pregnant" && !store.lmpDate.value && !store.scanEddDate.value;
+            store.lmpDate.validator = buildLmpDateValidator(
+                isLmpRequired, 
+                store.regDate,
+                store.pregnancyEndDate.value,
+                outcome
+            );
+            store.lmpDate.validate();
 
             // Trigger unified recalculation
             store.recalculateGestationalAge();
@@ -150,6 +168,16 @@ export function setupReactions(store: CurrentPregnancyStore) {
                 if (!endDate) {
                     store.gestationalAge.clearError();
                 }
+
+                // Rebuild LMP validator since it depends on outcome date
+                const isLmpRequired = store.status === "Pregnant" && !store.lmpDate.value && !store.scanEddDate.value;
+                store.lmpDate.validator = buildLmpDateValidator(
+                    isLmpRequired, 
+                    store.regDate,
+                    endDate,
+                    store.pregnancyOutcome.value
+                );
+                store.lmpDate.validate();
             }
         }
     );

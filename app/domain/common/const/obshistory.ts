@@ -10,13 +10,13 @@ export const MAX_LIVING_CHILDREN = 20;
 export const HIGH_METRIC_WARNING_THRESHOLD = 9; // Show a warning if metric is unusually high
 
 
-export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 20; // Lower bound for recording
+export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 1; // Lower bound for recording
 export const MIN_TERM_GESTATIONAL_AGE_WEEKS = 37;
 export const FULL_TERM_START_WEEKS = 39;
 export const FULL_TERM_END_WEEKS = 40;
 export const LATE_TERM_WEEKS = 41;
 export const POST_TERM_WEEKS = 42;
-export const MAX_GESTATIONAL_AGE_WEEKS = 45; // Medically implausible beyond this
+export const MAX_GESTATIONAL_AGE_WEEKS = 42; // Medically implausible beyond this
 
 
 export const MIN_VIABLE_BIRTH_WEIGHT_GRAMS = 300; // Below viability threshold

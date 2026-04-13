@@ -9,7 +9,6 @@ import {
     buildPregnancyNoValidator,
     buildPregnancyYearValidator,
     buildGestationalAgeTextValidator,
-    buildBabyWeightValidator,
     buildRisksValidator,
     buildRemarksValidator,
     buildNumberOfFetusValidator,
@@ -42,6 +41,7 @@ export class ObstetricHistoryFormStore {
         riskInputField: null,
         remarksField: null,
         planofmangementField: null,
+        tearDetailsField: null,
     };
 
     modalSaveState: DataState<void> = DataState.init();
@@ -160,6 +160,7 @@ export class ObstetricHistoryFormStore {
             (this.modalFields.risksField?.value ?? "") !== "" ||
             (this.modalFields.remarksField?.value ?? "") !== "" ||
             (this.modalFields.planofmangementField?.value ?? "") !== "" ||
+            (this.modalFields.tearDetailsField?.value ?? null) !== null ||
             // Check fetus details
             this.fetusDetails.some(f =>
                 f.outcome.value !== null ||
@@ -182,7 +183,8 @@ export class ObstetricHistoryFormStore {
             this.modalFields.babyWeightField?.value ||
             this.modalFields.risksField?.value ||
             this.modalFields.remarksField?.value ||
-            this.modalFields.planofmangementField?.value
+            this.modalFields.planofmangementField?.value ||
+            this.modalFields.tearDetailsField?.value
         );
     }
 
@@ -235,10 +237,11 @@ export class ObstetricHistoryFormStore {
         this.modalFields.planofmangementField = this.form.field<string>("planofmangementField", "", {
             validator: buildPlanOfManagementValidator(false),
         });
+        this.modalFields.tearDetailsField = this.form.field<string | null>("tearDetailsField", null);
 
         // Setup reaction for fetus count
         if (this.fetusCountDisposer) this.fetusCountDisposer();
-        
+
         // Add immediate validation for baby weight
         reaction(() => this.modalFields.babyWeightField?.value, () => this.modalFields.babyWeightField?.validate());
 

@@ -189,8 +189,8 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
             {() => {
                 const recordedAt = store.gaRecordedAtDate;
                 const recordedAtLabel = recordedAt
-                    ? `GA (Recorded At ${formatDateShort(recordedAt)})`
-                    : "GA (Recorded)";
+                    ? t("currentObs.gaRecordedAt", { date: formatDateShort(recordedAt) })
+                    : t("currentObs.gaRecorded");
 
                 return (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -254,7 +254,7 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                                 return (
                                     <TextFormField
                                         id={`${idPrefix}-current-ga`}
-                                        label="Current GA"
+                                        label={t("currentObs.currentGa")}
                                         field={{ value: currentGA ?? "", set: () => { } } as any}
                                         disabled={true}
                                         placeholder="-"
@@ -266,8 +266,8 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                         {/* Mode of Conception */}
                         <SelectFormField
                             id={`${idPrefix}-mode-of-conception`}
-                            label="Mode of Conception"
-                            placeholder="Select mode of conception..."
+                            label={t("currentObs.modeOfConception")}
+                            placeholder={t("currentObs.modeOfConceptionPlaceholder")}
                             field={store.modeOfConception}
                             options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
                             optionValue={(option: string) => option}
@@ -283,8 +283,8 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <SelectFormField
                                         id={`${idPrefix}-pregnant-outcome`}
-                                        label="Pregnancy Outcome"
-                                        placeholder="Select outcome..."
+                                        label={t("field.PregnancyOutcome.Label")}
+                                        placeholder={t("currentObs.pregnancyOutcomePlaceholder")}
                                         field={store.pregnancyOutcome}
                                         options={Array.from(PREGNANCY_OUTCOMES)}
                                         optionValue={(option: string) => option}
@@ -377,9 +377,9 @@ export function PostPregnancyFields({ idPrefix, disabled, status }: PostPregnanc
 
                     {/* Optional fields */}
                     <div>
-                        {/* <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
+                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
                             Optional
-                        </p> */}
+                        </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <DateFormField
                                 id={`${idPrefix}-lmp-date`}
@@ -396,17 +396,27 @@ export function PostPregnancyFields({ idPrefix, disabled, status }: PostPregnanc
                                 field={store.eddDate}
                                 disabled={true}
                             />
-                            <DateFormField
-                                id={`${idPrefix}-scan-edd-date`}
-                                label={t("field_scan_edd_date_label")}
-                                placeholder={t("field_scan_edd_date_placeholder")}
-                                field={store.scanEddDate}
-                                disabled={disabled}
-                            />
+                            <div className="flex flex-col gap-1">
+                                <DateFormField
+                                    id={`${idPrefix}-scan-edd-date`}
+                                    label={t("field_scan_edd_date_label")}
+                                    placeholder={t("field_scan_edd_date_placeholder")}
+                                    field={store.scanEddDate}
+                                    disabled={disabled}
+                                />
+                                <Observer>
+                                    {() => store.scanEddWarning ? (
+                                        <p className="text-sm text-warning-500 font-normal mt-1 flex items-center gap-1">
+                                            <AlertTriangle className="size-3" />
+                                            {store.scanEddWarning}
+                                        </p>
+                                    ) : null}
+                                </Observer>
+                            </div>
                             <SelectFormField
                                 id={`${idPrefix}-mode-of-conception`}
-                                label="Mode of Conception"
-                                placeholder="Select mode of conception..."
+                                label={t("currentObs.modeOfConception")}
+                                placeholder={t("currentObs.modeOfConceptionPlaceholder")}
                                 field={store.modeOfConception}
                                 options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
                                 optionValue={(option: string) => option}
@@ -490,8 +500,8 @@ export function PregnancyFormFields({
                         />
                         <SelectFormField
                             id={`${idPrefix}-mode-of-conception`}
-                            label="Mode of Conception"
-                            placeholder="Select mode of conception..."
+                            label={t("currentObs.modeOfConception")}
+                            placeholder={t("currentObs.modeOfConceptionPlaceholder")}
                             field={store.modeOfConception}
                             options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
                             optionValue={(option: string) => option}
@@ -501,8 +511,8 @@ export function PregnancyFormFields({
                         {store.isEditing && (
                             <SelectFormField
                                 id={`${idPrefix}-pregnancy-outcome`}
-                                label="Pregnancy Outcome"
-                                placeholder="Select outcome..."
+                                label={t("field.PregnancyOutcome.Label")}
+                                placeholder={t("currentObs.pregnancyOutcomePlaceholder")}
                                 field={store.pregnancyOutcome}
                                 options={Array.from(PREGNANCY_OUTCOMES)}
                                 optionValue={(option: string) => option}

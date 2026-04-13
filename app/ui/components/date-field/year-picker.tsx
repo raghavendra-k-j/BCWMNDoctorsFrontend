@@ -105,7 +105,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                     {allowClear && (
                                         <Button
                                             type="button"
-                                            variant="clear"
+                                            variant="outline"
                                             size="sm"
                                             onClick={handleClear}
                                             className="flex-1"

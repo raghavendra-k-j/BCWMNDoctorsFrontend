@@ -94,3 +94,32 @@ export function getEndDateLabelsForStatus(
             return { label: "End Date", placeholder: "Select end date..." };
     }
 }
+/**
+ * Normalize a variety of GA string formats into the canonical "12W 4D" format.
+ * Useful for handling AI transcription or messy manual input.
+ */
+export function normalizeGAForInput(val: string): string {
+    if (!val) return "";
+    const trimmed = val.trim();
+
+    // Already in canonical format or has units?
+    if (trimmed.includes('W') || trimmed.includes('D')) return trimmed;
+
+    // Handle "38.3" format (weeks.days)
+    const dotMatch = trimmed.match(/^(\d+)\.(\d+)$/);
+    if (dotMatch) return `${dotMatch[1]}W ${dotMatch[2]}D`;
+
+    // Handle "38 weeks 3 days" or similar word-based formats
+    const weekWordMatch = trimmed.match(/(\d+)\s*week/i);
+    const dayWordMatch = trimmed.match(/(\d+)\s*day/i);
+    if (weekWordMatch || dayWordMatch) {
+        const w = weekWordMatch ? weekWordMatch[1] : "";
+        const d = dayWordMatch ? dayWordMatch[1] : "";
+        return buildGAString(w, d);
+    }
+
+    // Handle pure numeric "38" -> assume weeks "38W"
+    if (/^\d+$/.test(trimmed)) return `${trimmed}W`;
+
+    return trimmed;
+}

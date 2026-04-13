@@ -35,9 +35,9 @@ export function calculateGestationalAge(lmpDateStr: string | null | undefined, r
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (weeks === 0 && days === 0) return "0W 0D";
+        if (weeks === 0 && days === 0) return "0 W 0 D";
 
-        return `${weeks}W ${days}D`;
+        return `${weeks} W ${days} D`;
     } catch {
         return "-";
     }
@@ -72,9 +72,9 @@ export function formatGestationalAgeLong(lmpDateStr: string | null | undefined, 
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (weeks === 0 && days === 0) return "0W 0D";
+        if (weeks === 0 && days === 0) return "0 W 0 D";
 
-        return `${weeks}W ${days}D`;
+        return `${weeks} W ${days} D`;
     } catch {
         return "";
     }

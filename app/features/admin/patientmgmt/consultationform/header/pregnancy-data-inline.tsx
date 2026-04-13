@@ -10,13 +10,14 @@ interface PregnancyDataInlineProps {
         outCome?: string | null;
         endDate?: string | null;
     } | null;
+    visitCategory?: string | null;
     className?: string;
 }
 
 /**
  * Compact tabular pregnancy data display for consultation form header
  */
-export function PregnancyDataInline({ data, className }: PregnancyDataInlineProps) {
+export function PregnancyDataInline({ data, visitCategory, className }: PregnancyDataInlineProps) {
     if (!data || (!data.lmpDate && !data.eddDate && !data.scanEDD && !data.outCome && !data.endDate)) {
         return null;
     }
@@ -53,11 +54,21 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                 </div>
             )}
 
-            {/* Pregnancy Outcome */}
-            {data.outCome && (
+            {/* Current GA for ANC */}
+            {visitCategory === 'ANC' && gestationalAge && (
                 <div className="px-3 py-1.5 border-r border-pink-100/50 last:border-0 shrink-0">
                     <div className="flex flex-col">
-                        <span className="text-gray-500 font-medium text-tiny uppercase tracking-wide">Outcome</span>
+                        <span className="text-gray-500 font-medium text-tiny uppercase tracking-wide">Current GA</span>
+                        <span className="text-gray-900 font-semibold">{gestationalAge}</span>
+                    </div>
+                </div>
+            )}
+
+            {/* Pregnancy Outcome for PNC */}
+            {visitCategory === 'PNC' && data.outCome && (
+                <div className="px-3 py-1.5 border-r border-pink-100/50 last:border-0 shrink-0">
+                    <div className="flex flex-col">
+                        <span className="text-gray-500 font-medium text-tiny uppercase tracking-wide">Status</span>
                         <span className="text-gray-900 font-semibold capitalize">
                             {data.outCome}
                         </span>

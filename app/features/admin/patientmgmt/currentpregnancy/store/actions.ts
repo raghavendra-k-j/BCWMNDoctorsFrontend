@@ -28,7 +28,9 @@ export async function loadPregnancyData(store: CurrentPregnancyStore, patientId:
                 store.eddDate.value = parseDate(data.eddDate);
                 store.scanEddDate.value = parseDate(data.scanEDD);
                 store.pregnancyEndDate.value = parseDate(data.endDate);
-                const clinicalOutcome = data.outCome || null;
+                // Sanitize clinicalOutcome to avoid matching UI status strings like "Pregnant"
+                const rawOutcome = data.outCome || null;
+                const clinicalOutcome = rawOutcome === "Pregnant" || rawOutcome?.trim() === "" ? null : rawOutcome;
                 store.pregnancyOutcome.set(clinicalOutcome);
                 // Derive UI status from clinical outcome
                 const derivedStatus = outcomeToStatus(clinicalOutcome);
@@ -116,7 +118,8 @@ export async function createNewPregnancy(store: CurrentPregnancyStore): Promise<
             store.scanEddDate.value = parseDate(savedData.scanEDD);
             store.pregnancyEndDate.value = parseDate(savedData.endDate);
             const rawOutcome = savedData.outCome || null;
-            store.pregnancyOutcome.value = rawOutcome;
+            const clinicalOutcome = rawOutcome === "Pregnant" || rawOutcome?.trim() === "" ? null : rawOutcome;
+            store.pregnancyOutcome.value = clinicalOutcome;
 
             // Reset UI status based on outcome (null -> Pregnant)
             const derivedStatus = outcomeToStatus(rawOutcome);
@@ -186,7 +189,8 @@ export async function updateExistingPregnancy(store: CurrentPregnancyStore): Pro
             store.scanEddDate.value = parseDate(savedData.scanEDD);
             store.pregnancyEndDate.value = parseDate(savedData.endDate);
             const rawOutcome = savedData.outCome || null;
-            store.pregnancyOutcome.value = rawOutcome;
+            const clinicalOutcome = rawOutcome === "Pregnant" || rawOutcome?.trim() === "" ? null : rawOutcome;
+            store.pregnancyOutcome.value = clinicalOutcome;
 
             // Reset UI status based on outcome (null -> Pregnant)
             const derivedStatus = outcomeToStatus(rawOutcome);

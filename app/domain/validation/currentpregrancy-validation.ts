@@ -41,7 +41,12 @@ function differenceInDays(date1: Date, date2: Date): number {
     return Math.floor(diffInMs / (1000 * 60 * 60 * 24));
 }
 
-export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Date | null) {
+export function buildLmpDateValidator(
+    isRequired: boolean = false,
+    regDate?: Date | null,
+    outcomeDate?: Date | null,
+    outcomeName?: string | null
+) {
     const rules: any[] = [];
 
     if (isRequired) {
@@ -71,6 +76,21 @@ export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Dat
 
             if (normalizedValue > normalizedRegDate) {
                 return `LMP cannot be after registration date (${formatDate(regDate)})`;
+            }
+            return null;
+        });
+    }
+
+    // LMP must be before outcome date (Delivery/Termination/Miscarriage)
+    if (outcomeDate) {
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+            const normalizedValue = normalizeToMidnight(value);
+            const normalizedOutcomeDate = normalizeToMidnight(outcomeDate);
+
+            if (normalizedValue >= normalizedOutcomeDate) {
+                const label = outcomeName ? outcomeName : "Pregnancy outcome";
+                return `LMP must be before ${label.toLowerCase()}`;
             }
             return null;
         });
@@ -155,7 +175,8 @@ export function checkScanEddVariance(scanEdd: Date | null, edd: Date | null): st
     const diffInDays = differenceInDays(scanEdd, edd);
 
     if (diffInDays > SCAN_EDD_VARIANCE_DAYS) {
-        return `Scan EDD differs significantly from calculated EDD.`;
+        //    return `Scan EDD differs significantly from calculated EDD.`;
+        return `Scan EDD does not match LMP-based EDD`;
     }
 
     return null;
@@ -175,6 +196,17 @@ export function buildPregnancyEndDateValidator(
     }
 
     rules.push(validDate(`${label} must be a valid date`));
+
+    rules.push((value: Date | null) => {
+        if (value === null) return null;
+        const normalizedValue = normalizeToMidnight(value);
+        const normalizedToday = normalizeToMidnight(new Date());
+
+        if (normalizedValue > normalizedToday) {
+            return `${label} cannot be in the future`;
+        }
+        return null;
+    });
 
     if (lmpDate) {
         rules.push((value: Date | null) => {
@@ -196,7 +228,7 @@ export function buildPregnancyEndDateValidator(
             const normalizedValue = normalizeToMidnight(value);
             const normalizedLmp = normalizeToMidnight(lmpDate);
             if (normalizedValue <= normalizedLmp) {
-                return `${label} must be after the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
+                return `${label} cannot be before or on the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
             }
             return null;
         });

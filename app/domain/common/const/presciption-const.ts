@@ -10,6 +10,6 @@ export const INSTRUCTIONS_MIN_LENGTH = 2;
 export const INSTRUCTIONS_MAX_LENGTH = 500;
 export const MAX_DAYS_LIMIT = 366;
 export const MAX_WEEKS_LIMIT = 52;
-export const MAX_MONTHS_LIMIT = 12;
+export const MAX_MONTHS_LIMIT = 6;
 export const MAX_YEARS_LIMIT = 1;
 export const MIN_DURATION = 0;

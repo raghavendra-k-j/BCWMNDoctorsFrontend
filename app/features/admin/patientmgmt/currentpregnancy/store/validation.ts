@@ -1,5 +1,5 @@
 import { validationErrorToast } from "@/ui/components/toast";
-import { buildPregnancyEndDateValidator } from "@/domain/validation/currentpregrancy-validation";
+import { buildPregnancyEndDateValidator, buildLmpDateValidator } from "@/domain/validation/currentpregrancy-validation";
 import { statusToOutcome } from "./utils";
 import type { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store/store";
 
@@ -10,8 +10,19 @@ export function validateForm(store: CurrentPregnancyStore): boolean {
     const isPregnant = store.status === "Pregnant";
     let errorMessages: string[] = [];
 
-    // Clear end date error if NO outcome is selected
-    if (isPregnant && !store.pregnancyOutcome.value) {
+    // Safely check if a real outcome is selected (ignore empty space or "Pregnant" placeholder)
+    const outcomeStr = store.pregnancyOutcome.value?.trim();
+    const hasValidOutcome = !!outcomeStr && outcomeStr !== "Pregnant";
+
+    // Clear end date error and ensure validators are correct if NO valid outcome is selected for pregnant
+    if (isPregnant && !hasValidOutcome) {
+        // Rebuild validator with isRequired=false to clear any stale required validator
+        store.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
+            false,
+            store.lmpDate.value,
+            store.eddDate.value,
+            null
+        );
         store.pregnancyEndDate.clearError();
     }
 
@@ -20,12 +31,20 @@ export function validateForm(store: CurrentPregnancyStore): boolean {
         // Trigger inline errors on the fields themselves
         store.lmpDate.validate();
         store.scanEddDate.validate();
-        validationErrorToast(["Either Last Menstrual Period (LMP) or Scan EDD is required for an active pregnancy."]);
+        validationErrorToast([store.t("currentObs.errorLmpOrScanEddRequired") as string]);
         return false;
     }
 
     // Validate individual fields, skipping irrelevant ones
     let hasError = false;
+
+    // Re-sync LMP Validator before testing
+    store.lmpDate.validator = buildLmpDateValidator(
+        store.status === "Pregnant" && !store.scanEddDate.value,
+        store.regDate,
+        store.pregnancyEndDate.value,
+        store.pregnancyOutcome.value
+    );
 
     // Always validate LMP and Scan EDD
     if (!store.lmpDate.validate()) {
@@ -43,11 +62,11 @@ export function validateForm(store: CurrentPregnancyStore): boolean {
         if (store.gestationalAge.errorMessage) errorMessages.push(store.gestationalAge.errorMessage);
     }
 
-    // Validate end date and outcome for non-pregnant statuses OR when an outcome is selected
-    if (!isPregnant || store.pregnancyOutcome.value) {
+    // Validate end date and outcome for non-pregnant statuses OR when a valid outcome is selected
+    if (!isPregnant || hasValidOutcome) {
         // Re-sync validators with current state before validation
         store.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
-            !!store.pregnancyOutcome.value,
+            !!hasValidOutcome,
             store.lmpDate.value,
             store.eddDate.value,
             store.pregnancyOutcome.value || statusToOutcome(store.status)

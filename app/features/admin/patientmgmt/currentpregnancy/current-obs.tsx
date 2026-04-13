@@ -1,4 +1,6 @@
 import { observer, Observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
+import { pregnancyNamespace } from "@/i18n/namespaces";
 import { Info } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio/radio-group";
 import { useCurrentPregnancyStore } from "./context";
@@ -11,8 +13,6 @@ import { STATUS_OPTIONS } from "./const";
 interface PregnancyStatusFormProps {
     idPrefix?: string;
     disabled?: boolean;
-    onVoiceInput?: (type: "main" | "outcome", prompt: string) => void;
-    isVoiceLoading?: boolean;
 }
 
 export const PregnancyStatusForm = observer(({
@@ -20,6 +20,7 @@ export const PregnancyStatusForm = observer(({
     disabled = false,
 }: PregnancyStatusFormProps) => {
     const store = useCurrentPregnancyStore();
+    const { t } = useTranslation([pregnancyNamespace]);
     return (
         <div className="space-y-6">
             {/* ── Status selector (Radio Group) ── */}
@@ -28,7 +29,7 @@ export const PregnancyStatusForm = observer(({
                     {() => (
                         <div className="flex items-center gap-6">
                             <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-sm  text-black">Woman&apos;s Status</span>
+                                <span className="text-sm  text-black">{t("currentObs.womansStatus")}</span>
                                 <span className="text-destructive font-bold">*</span>
                             </div>
                             <RadioGroup
@@ -101,7 +102,7 @@ export const PregnancyStatusForm = observer(({
                             {!status && (
                                 <div className="flex items-center gap-2 text-sm text-black py-4 px-3 rounded-lg border border-dashed border-slate-200 bg-warning-50">
                                     <Info className="size-4 flex-shrink-0 text-warning-500" />
-                                    <span>Select a status above to see the relevant fields.</span>
+                                    <span>{t("currentObs.noStatus")}</span>
                                 </div>
                             )}
                         </>

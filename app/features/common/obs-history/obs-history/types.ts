@@ -42,4 +42,5 @@ export interface ModalFieldsState {
     riskInputField: FieldState<string> | null;
     remarksField: FieldState<string> | null;
     planofmangementField: FieldState<string> | null;
+    tearDetailsField: FieldState<string | null> | null;
 }

@@ -9,10 +9,6 @@ import {
     getPregnancyByPatientIdEndpoint,
 } from "./enpoints";
 
-// ============================================================================
-// TYPES
-// ============================================================================
-
 export type PregnancyDetailsDto = {
     patientPregId?: number | null;
     patientId: string;
@@ -25,10 +21,6 @@ export type PregnancyDetailsDto = {
     gestationAge?: string | null;
     updatedAt?: string | null;
 };
-
-// ============================================================================
-// SERVICE FUNCTIONS
-// ============================================================================
 
 /**
  * GET - Fetch pregnancy details by patient ID

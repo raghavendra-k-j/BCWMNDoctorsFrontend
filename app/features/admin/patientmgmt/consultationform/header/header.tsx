@@ -95,10 +95,9 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                     </Observer>
                 </AdminTitleGroup>
 
-                {/* Pregnancy Data Display - Only show when form is open */}
                 <Observer>
                     {() => (
-                        store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
+                        store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} visitCategory={store.visitForm.visitCategory.value} /> : null
                     )}
                 </Observer>
 

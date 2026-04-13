@@ -10,9 +10,9 @@ import {
     buildScanEddDateValidator,
     buildPregnancyEndDateValidator,
     buildGestationalAgeValidator,
+    buildPregnancyOutcomeValidator,
+    checkScanEddVariance,
 } from "@/domain/validation/currentpregrancy-validation";
-import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
-import { checkScanEddVariance } from "@/domain/validation/currentpregrancy-validation";
 import { formatGestationalAgeFromEDDLong, formatGestationalAgeLong } from "@/domain/current-pregnancy";
 import { statusToOutcome, outcomeToStatus, parseDate } from "./utils";
 import { setupReactions } from "./reactions";
@@ -65,7 +65,14 @@ export class CurrentPregnancyStore {
 
     private initFields() {
         const initialRequired = this.status === "Pregnant";
-        this.lmpDate = this.form.field<Date | null>("lmpDate", null, { validator: buildLmpDateValidator(initialRequired, this.regDate) });
+        this.lmpDate = this.form.field<Date | null>("lmpDate", null, { 
+            validator: buildLmpDateValidator(
+                initialRequired, 
+                this.regDate,
+                this.pregnancyEndDate ? this.pregnancyEndDate.value : null,
+                this.pregnancyOutcome ? this.pregnancyOutcome.value : null
+            ) 
+        });
         this.eddDate = this.form.field<Date | null>("eddDate", null, { validator: buildEddDateValidator(false, null) });
         this.scanEddDate = this.form.field<Date | null>("scanEddDate", null, { validator: buildScanEddDateValidator(initialRequired, null) });
         this.pregnancyEndDate = this.form.field<Date | null>("pregnancyEndDate", null, { validator: buildPregnancyEndDateValidator(false, null, null, null) });
@@ -117,10 +124,30 @@ export class CurrentPregnancyStore {
     // Actions
     setStatus(next: string | null) {
         runInAction(() => {
+            const isIntentionalChange = this.status !== null && this.status !== next;
+            
             this.status = next;
             this.statusField.set(next);
-            if (next === "Pregnant") { this.pregnancyOutcome.set(null); this.pregnancyEndDate.set(null as any); }
-            else if (next) { const mapped = statusToOutcome(next); if (mapped) this.pregnancyOutcome.set(mapped); }
+
+            if (isIntentionalChange) {
+                this.lmpDate.set(null);
+                this.eddDate.set(null);
+                this.scanEddDate.set(null);
+                this.pregnancyEndDate.set(null as any);
+                this.pregnancyOutcome.set(null);
+                this.gestationalAge.set("");
+                this.modeOfConception.set(null);
+                [this.lmpDate, this.eddDate, this.scanEddDate, this.pregnancyEndDate, this.pregnancyOutcome, this.modeOfConception, this.gestationalAge].forEach(f => f.clearError());
+            }
+
+            if (next === "Pregnant") { 
+                this.pregnancyOutcome.set(null); 
+                this.pregnancyEndDate.set(null as any); 
+            }
+            else if (next) { 
+                const mapped = statusToOutcome(next); 
+                if (mapped) this.pregnancyOutcome.set(mapped); 
+            }
         });
     }
 
@@ -133,7 +160,24 @@ export class CurrentPregnancyStore {
         this.gestationalAge.set(formatGestationalAgeFromEDDLong(finalEDD.toISOString(), (isOutcome && this.pregnancyEndDate.value) ? this.pregnancyEndDate.value : undefined));
     }
 
-    enterEditMode() { runInAction(() => { this.mode = "edit"; this.captureInitialValues(); }); }
+    enterEditMode() {
+        runInAction(() => {
+            this.mode = "edit";
+            // Clear stale validation errors when entering edit mode
+            this.pregnancyEndDate.clearError();
+            this.pregnancyOutcome.clearError();
+            // Rebuild validators to match current state
+            const isOutcomeSelected = !!this.pregnancyOutcome.value;
+            this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
+                isOutcomeSelected,
+                this.lmpDate.value,
+                this.eddDate.value,
+                this.pregnancyOutcome.value
+            );
+            this.pregnancyOutcome.validator = buildPregnancyOutcomeValidator(false);
+            this.captureInitialValues();
+        });
+    }
     cancelEdit() {
         if (!this.pregnancyData) return;
         runInAction(() => {

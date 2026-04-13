@@ -66,6 +66,10 @@
       "label": "Baby Weight (Grams)",
       "placeholder": "Baby Weight"
     },
+    "tear_details": {
+      "label": "Tear Details",
+      "placeholder": "Select tear"
+    },
     "risks": {
       "label": "Risks",
       "placeholder": "Risks"
@@ -165,6 +169,8 @@
     "general_information": "General Information",
     "previous_pregnancy_complications": "Previous Pregnancy Complications",
     "complication": "Complication",
+    "hash": "#",
+    "termination_mode": "Termination Mode",
     "mark_as_risk": "Mark as Risk?",
     "no_entries": "No entries",
     "no_complications": "No complications",

@@ -24,7 +24,7 @@
   "field_scan_edd_date_placeholder": "Select scan EDD date",
   "field_pregnancy_end_date_label": "Pregnancy End Date",
   "field_pregnancy_end_date_placeholder": "Select pregnancy end date",
-  "field_pregnancy_outcome_label": "Pregnancy Outcome",
+  "field.PregnancyOutcome.Label": "Pregnancy Outcome",
   "field_pregnancy_outcome_placeholder": "Enter pregnancy outcome",
   "save_pregnancy_in_progress": "Saving pregnancy information...",
   "save_pregnancy_success": "Pregnancy information saved successfully",
@@ -42,5 +42,16 @@
   "dialog_unsaved_changes_title": "Unsaved Changes",
   "dialog_unsaved_changes_description": "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.",
   "dialog_unsaved_pregnancy_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost.",
-  "dialog_unsaved_modal_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost."
+  "dialog_unsaved_modal_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost.",
+  "currentObs": {
+    "womansStatus": "Woman's Status",
+    "noStatus": "Select a status above to see the relevant fields.",
+    "errorLmpOrScanEddRequired": "Either Last Menstrual Period (LMP) or Scan EDD is required for an active pregnancy.",
+    "gaRecordedAt": "GA (Recorded At {{date}})",
+    "gaRecorded": "GA (Recorded)",
+    "currentGa": "Current GA",
+    "modeOfConception": "Mode of Conception",
+    "modeOfConceptionPlaceholder": "Select mode of conception...",
+    "pregnancyOutcomePlaceholder": "Select outcome..."
+  }
 }

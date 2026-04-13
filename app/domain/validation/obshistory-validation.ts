@@ -369,10 +369,10 @@ export function buildGestationalAgeTextValidator(isRequired: boolean = false) {
     if (weekMatch) {
       const weeks = parseInt(weekMatch[1], 10);
       if (weeks < MIN_VIABLE_GESTATIONAL_AGE_WEEKS) {
-        return `Gestational age (${weeks} weeks) is below viability threshold (${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} weeks)`;
+        return `Gestational age must be at least ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} week`;
       }
       if (weeks > MAX_GESTATIONAL_AGE_WEEKS) {
-        return `Gestational age (${weeks} weeks) exceeds maximum plausible duration (${MAX_GESTATIONAL_AGE_WEEKS} weeks)`;
+        return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks`;
       }
     }
     return null;
@@ -391,10 +391,10 @@ export function buildGestationalAgeWeeksValidator(isRequired: boolean = false) {
   rules.push((value: number | null) => {
     if (value === null) return null;
     if (value < MIN_VIABLE_GESTATIONAL_AGE_WEEKS) {
-      return `Gestational age cannot be less than ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} weeks (pre-viability)`;
+      return `Gestational age cannot be less than ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} week`;
     }
     if (value > MAX_GESTATIONAL_AGE_WEEKS) {
-      return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks (medically implausible)`;
+      return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks`;
     }
     return null;
   });
