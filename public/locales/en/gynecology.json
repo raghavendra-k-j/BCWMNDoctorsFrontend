@@ -39,7 +39,7 @@
     "menstrual": {
         "details": {
             "title": "Menstrual Details",
-            "comments": "Menstrual Details Notes",
+            "comments": "Menstrual Details",
             "status": "Menstrual Status",
             "lmp": "LMP",
             "menopause": {

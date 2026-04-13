@@ -50,10 +50,11 @@ export const PREGNANCY_OUTCOME_OPTIONS = [
  * Tear Details options
  */
 export const TEAR_DETAILS_OPTIONS = [
-  "3rd degree (3A)",
-  "3rd degree (3B)",
-  "3rd degree (3C)",
-  "4th degree"
+  "3rd\u00B0 ",
+  "3A",
+  "3B",
+  "3C",
+  "4th\u00B0 "
 ] as const;
 
 /**
