@@ -5,7 +5,6 @@ import {
     showApplyTranscriptionError,
     showApplyTranscriptionSuccess,
     showNoChangeTranscriptionWarning,
-    showNoVoiceDetectedWarning,
 } from "@/features/transcribe/toast";
 import { z } from "zod";
 import { PrescriptionEditable } from "../models";
@@ -33,7 +32,6 @@ export const PrescriptionTranscriptionSchema = z.object({
     prescriptions: z.array(PrescriptionTrascriptionItemSchema).default([]),
     clearForm: z.boolean().default(false).catch(false),
     clearQueue: z.boolean().default(false).catch(false),
-    noVoiceDetected: z.boolean().default(false).catch(false),
 });
 
 export type PrescriptionTranscription = z.infer<typeof PrescriptionTranscriptionSchema>;
@@ -91,7 +89,6 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
         prescriptions: data.prescriptions ?? [],
         clearForm: data.clearForm ?? false,
         clearQueue: data.clearQueue ?? false,
-        noVoiceDetected: data.noVoiceDetected ?? false,
     };
 }
 
@@ -144,6 +141,8 @@ export function buildPrescriptionPrompt({
     return `
 Extract prescriptions into this exact JSON structure:
 {
+    "noVoiceDetected": false,
+    "contentMismatch": false,
     "prescriptions": [
         {
             "medicineName": "string | null",
@@ -152,8 +151,7 @@ Extract prescriptions into this exact JSON structure:
         }
     ],
     "clearForm": boolean,
-    "clearQueue": boolean,
-    "noVoiceDetected": boolean
+    "clearQueue": boolean
 }
 
 Current State:
@@ -166,7 +164,7 @@ Current State includes:
 Rules:
 - Use Current State as the existing prescription data already entered in this dialog
 - Return only prescriptions that should be added or updated because of this dictation
-- If the dictation does not change Current State, return an empty prescriptions array with "noVoiceDetected": false
+- If the dictation does not change Current State, return an empty prescriptions array
 - Always return an array, even for a single prescription
 - If the same medicine is already present in the current form and only dose or frequency changes, "medicineName" may be null
 - Capitalize medicine names (e.g., "paracetamol" → "Paracetamol")
@@ -174,8 +172,6 @@ Rules:
 - Leave unspecified or unclear values as null
 - clearForm: true if "clear form" / "clear current" / "reset form" / "clear everything"
 - clearQueue: true if "clear queue" / "clear all queue items" / "clear everything"
-- If no voice is detected, the recording is empty or silent, or the dictation is too unclear to extract a usable prescription update, do not assume anything and return an empty prescriptions array with "noVoiceDetected": true
-- Otherwise set "noVoiceDetected": false
 - All flags default to false
 `;
 }
@@ -205,7 +201,7 @@ export function applyPrescriptionTranscription(
 ): void {
     try {
         const data = parsePrescriptionTranscription(transcriptionResult);
-        const { prescriptions, clearForm, clearQueue, noVoiceDetected } = data;
+        const { prescriptions, clearForm, clearQueue } = data;
 
         // Handle clear actions first
         if (clearQueue) {
@@ -220,10 +216,6 @@ export function applyPrescriptionTranscription(
             // If only clear commands were given, that's fine - don't show error
             if (clearForm || clearQueue) {
                 showApplyTranscriptionSuccess();
-                return;
-            }
-            if (noVoiceDetected) {
-                showNoVoiceDetectedWarning();
                 return;
             }
             showNoChangeTranscriptionWarning();

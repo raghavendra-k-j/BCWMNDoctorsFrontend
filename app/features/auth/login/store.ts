@@ -76,6 +76,8 @@ export class LoginStore {
     isLoggingIn: boolean = false;
     isInitiatingSetup: boolean = false;
     loginFormState: LoginFormState = LoginFormState.INITIAL;
+    /** True while the silent (debounced) account check backend request is in progress */
+    isSilentCheckInProgress: boolean = false;
 
 
     constructor({ sessionStore, navigate, t, userType, prefillIdentifier }: LoginStoreProps) {
@@ -91,6 +93,7 @@ export class LoginStore {
             isLoggingIn: observable,
             isInitiatingSetup: observable,
             loginFormState: observable,
+            isSilentCheckInProgress: observable,
             isCheckingAccount: computed,
             isIdentifierEditable: computed,
             shouldShowPasswordField: computed,
@@ -243,6 +246,7 @@ export class LoginStore {
             return;
         }
 
+        runInAction(() => { this.isSilentCheckInProgress = true; });
         try {
             const req: AuthPreflightReq = {
                 facilityId: facilityConfig.facilityId,
@@ -278,6 +282,8 @@ export class LoginStore {
             });
         } catch (error) {
             // Silent fail - no error logging or toasts during typing
+        } finally {
+            runInAction(() => { this.isSilentCheckInProgress = false; });
         }
     }
     // #endregion

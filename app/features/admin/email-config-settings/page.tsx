@@ -5,7 +5,7 @@ import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
 import { Card, CardContent } from "@/ui/components/card";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { Mail } from "lucide-react";
 import { EmailConfigurationContext, useEmailConfigurationStore } from "./context";
@@ -32,7 +32,7 @@ const EmailConfigurationForm: React.FC = observer(() => {
   return (
     <div className="w-full">
       <AdminHeaderContainer>
-        <AdminPageTitle title={t("page_title")} icon={Mail} />
+        <PageTitle title={t("page_title")} icon={Mail} />
         <div className="flex items-center gap-3">
           <Observer>
             {() => (
@@ -116,3 +116,4 @@ const EmailConfigurationPage: React.FC = () => {
 };
 
 export default EmailConfigurationPage;
+

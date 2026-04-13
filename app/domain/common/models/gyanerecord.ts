@@ -72,7 +72,7 @@ export class Contraception extends GynacOption {
 export class MenstrualStatus extends GynacOption {
     static PRE_MENARCHE = new MenstrualStatus({ value: "Pre-Menarche", label: "Pre-Menarche" });
     static REPRODUCTIVE = new MenstrualStatus({ value: "Reproductive", label: "Reproductive" });
-    static POST_MENARCHE = new MenstrualStatus({ value: "Post Menarche", label: "Post Menarche" });
+    static POST_MENARCHE = new MenstrualStatus({ value: "Post Menopausal", label: "Post Menopausal" });
 
     static readonly values = [
         MenstrualStatus.PRE_MENARCHE,

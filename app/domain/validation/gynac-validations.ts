@@ -317,10 +317,16 @@ export function buildCervicalScreeningTypeValidator({ label = "Screening type", 
   ]);
 }
 
-export function buildCervicalScreeningLastDateValidator({ label = "Last Test Date", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return composeRules<Date | null>([
-    (value) => isRequired() && value === null ? `${label} is required` : null,
-    (value) => buildDateNotInFutureValidator({ label })(value)
+export function buildCervicalScreeningLastDateValidator({ label = "Last Test Year", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    (value) => {
+      if (!value) return null;
+      const year = parseInt(value);
+      if (isNaN(year) || value.length !== 4) return "Invalid year";
+      if (year > dayjs().year()) return "Year cannot be in the future";
+      return null;
+    }
   ]);
 }
 

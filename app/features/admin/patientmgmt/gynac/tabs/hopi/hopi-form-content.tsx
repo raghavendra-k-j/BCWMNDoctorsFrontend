@@ -258,13 +258,13 @@ function CervicalScreeningSection() {
                                 )}
                                 {isDone && hasType && (
                                     <>
-                                        <DateFormField
+                                        <MenopauseYearField
                                             id="input-cervical-screening-date"
                                             className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
-                                            max={formatInputDateString(new Date())}
+                                            disableFutureYears
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
@@ -277,6 +277,20 @@ function CervicalScreeningSection() {
                                             optionLabel={(value: string) => CervicalScreeningResult.getLabel(value)}
                                             placeholder="Select result..."
                                         />
+                                        {store.formStore.cervicalScreeningResult.value === "Abnormal" && (
+                                            <div className="col-span-12">
+                                                <TextareaFormField
+                                                    id="input-cervical-cancer-screening"
+                                                    label={t("cervical.screening.cancer_screening")}
+                                                    field={store.formStore.cervicalScreeningComments}
+                                                    placeholder="Enter details..."
+                                                    rows={3}
+                                                    maxLength={500}
+                                                    showCharacterCount={true}
+                                                    inputFormatters={[lengthLimitingFormatter(500)]}
+                                                />
+                                            </div>
+                                        )}
                                     </>
                                 )}
                             </div>
@@ -316,7 +330,7 @@ function MenstrualDetailsSection() {
                         {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showLmp = menstrualStatus === "Reproductive";
-                            const showMenopauseYear = menstrualStatus === "Post Menarche";
+                            const showMenopauseYear = menstrualStatus === "Post Menopausal";
                             const showParaAndContraception = showLmp || showMenopauseYear;
 
                             if (!showParaAndContraception) return null;
@@ -370,7 +384,7 @@ function MenstrualDetailsSection() {
                     <Observer>
                         {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
-                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menarche";
+                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menopausal";
 
                             if (!showMenstrualDetails) return null;
 
@@ -473,7 +487,7 @@ function BleedingSection() {
         <Observer>
             {() => {
                 const menstrualStatus = store.formStore.menstrualStatus.value;
-                const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menopausal";
 
                 if (!showBleedingSection) return null;
 

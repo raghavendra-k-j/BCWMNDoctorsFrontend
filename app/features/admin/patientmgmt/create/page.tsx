@@ -1,7 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
@@ -38,14 +38,14 @@ export default function PatientNewPage() {
         <AdminFixedMain>
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t('all_patients_page_title', { ns: patientManagementNamespace })}
                         variant="inactive"
                         to={adminPatientsListRoute}
                         icon={Users}
                     />
-                    <AdminPageCrumbSeparator />
-                    <AdminPageCrumb
+                    <PageCrumbSeparator />
+                    <PageCrumb
                         title={t('new_patient_page_title', { ns: patientManagementNamespace })}
                         variant="active"
                         icon={UserPlus}

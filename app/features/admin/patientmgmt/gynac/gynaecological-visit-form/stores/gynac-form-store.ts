@@ -41,8 +41,9 @@ export class GynacFormStore {
     contraception!: FieldState<string | null>;
     cervicalScreeningDone!: FieldState<string | null>;
     cervicalScreeningType!: FieldState<string | null>;
-    cervicalScreeningLastDate!: FieldState<Date | null>;
+    cervicalScreeningLastDate!: FieldState<string>;
     cervicalScreeningResult!: FieldState<string | null>;
+    cervicalScreeningComments!: FieldState<string>;
     previousSmear!: FieldState<string>;
     menstrualCycles!: FieldState<string>;
     //endregion
@@ -142,7 +143,7 @@ export class GynacFormStore {
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
-            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "Post Menopausal" })
         });
         this.lmp = this.form.field<string>("lmp", "", {
             validator: (value) => {
@@ -151,44 +152,51 @@ export class GynacFormStore {
             }
         });
         this.para = this.form.field<string>("para", "", {
-            validator: GynacValidators.buildParaValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildParaValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.contraception = this.form.field<string | null>("contraception", null, {
-            validator: GynacValidators.buildContraceptionValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildContraceptionValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
 
         this.cervicalScreeningDone = this.form.field<string | null>("cervicalScreeningDone", null);
         this.cervicalScreeningType = this.form.field<string | null>("cervicalScreeningType", null, {
             validator: GynacValidators.buildCervicalScreeningTypeValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
-        this.cervicalScreeningLastDate = this.form.field<Date | null>("cervicalScreeningLastDate", null, {
+        this.cervicalScreeningLastDate = this.form.field<string>("cervicalScreeningLastDate", "", {
             validator: GynacValidators.buildCervicalScreeningLastDateValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
         this.cervicalScreeningResult = this.form.field<string | null>("cervicalScreeningResult", null, {
             validator: GynacValidators.buildCervicalScreeningResultValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
+        });
+        this.cervicalScreeningComments = this.form.field<string>("cervicalScreeningComments", "", {
+            validator: (val) => {
+                if (this.cervicalScreeningResult.value === "Abnormal" && !val) return "Details are required for abnormal results";
+                if (val && val.length > 500) return "Max 500 characters allowed";
+                return null;
+            }
         });
         this.previousSmear = this.form.field<string>("previousSmear", "");
         this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
 
         // Menstrual Pattern
         this.menstrualPattern = this.form.field<string | null>("menstrualPattern", null, {
-            validator: GynacValidators.buildMenstrualPatternValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildMenstrualPatternValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.menarcheAge = this.form.field<string>("menarcheAge", "", {
-            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" }),
+            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" }),
             warningValidator: GynacValidators.getMenarcheAgeWarning
         });
         this.flow = this.form.field<string | null>("flow", null, {
-            validator: GynacValidators.buildFlowValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildFlowValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.cycleLength = this.form.field<string>("cycleLength", "", {
-            validator: GynacValidators.buildCycleLengthValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildCycleLengthValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.bleedingDuration = this.form.field<string>("bleedingDuration", "", {
-            validator: GynacValidators.buildBleedingDurationValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildBleedingDurationValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null, {
-            validator: GynacValidators.buildPainWithPeriodsValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildPainWithPeriodsValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menopausal" })
         });
         this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
         this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "");
@@ -246,16 +254,16 @@ export class GynacFormStore {
             (status) => {
                 runInAction(() => {
                     if (status !== "Reproductive") this.lmp.set("");
-                    if (status !== "Post Menarche") this.menopauseAttainedYear.set("");
+                    if (status !== "Post Menopausal") this.menopauseAttainedYear.set("");
 
                     // Re-apply loaded values if they exist and are appropriate for the new status
-                    if (status === "Post Menarche") {
+                    if (status === "Post Menopausal") {
                         if (!this.menopauseAttainedYear.value && this.parentStore.dataLoader.loadedMenopauseYear) {
                             this.menopauseAttainedYear.set(this.parentStore.dataLoader.loadedMenopauseYear);
                         }
                     }
 
-                    if (status === "Reproductive" || status === "Post Menarche") {
+                    if (status === "Reproductive" || status === "Post Menopausal") {
                         if (!this.menarcheAge.value && this.parentStore.dataLoader.loadedMenarche) {
                             this.menarcheAge.set(this.parentStore.dataLoader.loadedMenarche);
                         }
@@ -283,8 +291,9 @@ export class GynacFormStore {
                 if (done !== "Yes") {
                     runInAction(() => {
                         this.cervicalScreeningType.set(null);
-                        this.cervicalScreeningLastDate.set(null);
+                        this.cervicalScreeningLastDate.set("");
                         this.cervicalScreeningResult.set(null);
+                        this.cervicalScreeningComments.set("");
                     });
                 }
             }
@@ -366,8 +375,9 @@ export class GynacFormStore {
             this.menstrualStatus.set(gyn.menstrualStatus || "");
             this.cervicalScreeningDone.set(gyn.cervicalScreeningDone || "");
             this.cervicalScreeningType.set(gyn.cervicalScreeningType || "");
-            this.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null);
+            this.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate?.toString() || "");
             this.cervicalScreeningResult.set(gyn.cervicalScreeningResult || "");
+            this.cervicalScreeningComments.set(gyn.cervicalScreeningComments || "");
             this.lmp.set(gyn.lmp || "");
             this.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
             this.para.set(gyn.para?.toString() || "");
@@ -496,8 +506,9 @@ export class GynacFormStore {
             menstrualStatus: this.menstrualStatus.value,
             cervicalScreeningDone: this.cervicalScreeningDone.value,
             cervicalScreeningType: this.cervicalScreeningType.value,
-            cervicalScreeningDate: this.cervicalScreeningLastDate.value ? dayjs(this.cervicalScreeningLastDate.value).format('YYYY-MM-DD') : undefined,
+            cervicalScreeningDate: this.cervicalScreeningLastDate.value || undefined,
             cervicalScreeningResult: this.cervicalScreeningResult.value,
+            cervicalScreeningComments: this.cervicalScreeningComments.value,
             lmp: (() => {
                 const val = this.lmp.value;
                 if (!val) return undefined;

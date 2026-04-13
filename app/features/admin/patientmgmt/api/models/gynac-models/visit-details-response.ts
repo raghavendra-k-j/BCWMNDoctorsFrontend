@@ -86,6 +86,7 @@ export const VisitDetailsResponseSchema = z.object({
         cervicalScreeningType: z.string().nullish(),
         cervicalScreeningDate: z.string().nullish(),
         cervicalScreeningResult: z.string().nullish(),
+        cervicalScreeningComments: z.string().nullish(),
         lmp: z.string().nullish(),
         para: z.union([z.number(), z.string() ]).nullish(), // API number or string
         contraception: z.string().nullish(),

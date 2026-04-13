@@ -10,7 +10,7 @@ import {
     AdminPageHeaderBar,
     AdminTitleGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { canCreateAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions";
 import { useSessionStore } from "@/features/session/context";
@@ -41,7 +41,7 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                                 {/* ---------- VIEW MODE ---------- */}
                                 {store.isViewMode && (
                                     <div className="flex items-center gap-3">
-                                        <AdminPageCrumb
+                                        <PageCrumb
                                             title={t("visit.history")}
                                             variant="active"
                                             icon={FileText}
@@ -56,15 +56,15 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                                 {/* ---------- ADD MODE ---------- */}
                                 {store.isAddMode && (
                                     <>
-                                        <AdminPageCrumb
+                                        <PageCrumb
                                             title={t("visit.history")}
                                             variant="inactive"
                                             icon={FileText}
                                             onClick={onCancel}
                                         />
-                                        <AdminPageCrumbSeparator />
+                                        <PageCrumbSeparator />
 
-                                        <AdminPageCrumb
+                                        <PageCrumb
                                             title={t("add.visit")}
                                             variant="active"
                                             icon={FileText}
@@ -75,15 +75,15 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                                 {/* ---------- EDIT MODE ---------- */}
                                 {store.isEditMode && (
                                     <>
-                                        <AdminPageCrumb
+                                        <PageCrumb
                                             title={t("visit.history")}
                                             variant="inactive"
                                             icon={FileText}
                                             onClick={onCancel}
                                         />
-                                        <AdminPageCrumbSeparator />
+                                        <PageCrumbSeparator />
 
-                                        <AdminPageCrumb
+                                        <PageCrumb
                                             title={t("edit.visit")}
                                             variant="active"
                                             icon={FileText}
@@ -208,3 +208,4 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
         </>
     );
 }
+

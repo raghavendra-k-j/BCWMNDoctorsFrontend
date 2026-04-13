@@ -33,6 +33,10 @@ export function generateFormFillingPrompt(activeDiagnoses: string[] = [], branch
   return `You are a medical transcription assistant. Listen to the doctor's dictation and extract structured data to fill a gynecology patient form.
 ${diagnosisContext}
 Return ONLY a valid JSON object with the fields that were mentioned. 
+Always include:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
+
 CRITICAL: 
 1. Use "reviewActiveDiagnoses" ONLY for updating the existing diagnoses listed above.
 2. Use "newDiagnosesCapture" ONLY for capturing NEW diagnoses from this visit that are NOT in the list above.
@@ -82,8 +86,9 @@ Available form fields and their valid values:
 **Cervical Screening:**
 - cervicalScreeningDone: one of ["Yes", "No"]
 - cervicalScreeningType: one of [${CervicalScreeningType.getValues().map((v: string) => `"${v}"`).join(', ')}]
-- cervicalScreeningLastDate: date string in YYYY-MM-DD format
+- cervicalScreeningLastDate: string (year only, e.g., "2023")
 - cervicalScreeningResult: one of [${CervicalScreeningResult.getValues().map((v: string) => `"${v}"`).join(', ')}]
+- cervicalScreeningComments: string (details for abnormal results, max 500 chars)
 
 **Menstrual Pattern:**
 - menstrualPattern: one of [${MenstrualPattern.values.map(o => `"${o.value}"`).join(', ')}]
@@ -155,7 +160,7 @@ Available form fields and their valid values:
 - instructionsForNextVisit: string
 
 Example response:
-{ "complaints": "Heavy flow", "newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery"}], "prescriptions": [{ "medName": "Tranexamic Acid", "dose": "500mg", "frequency": "1-1-1", "duration": "5 days" }] }
+{ "noVoiceDetected": false, "contentMismatch": false, "complaints": "Heavy flow", "newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery"}], "prescriptions": [{ "medName": "Tranexamic Acid", "dose": "500mg", "frequency": "1-1-1", "duration": "5 days" }] }
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }
@@ -169,6 +174,10 @@ export function generateNewDiagnosisPrompt(systemDiagnoses: string[] = []): stri
     : "";
 
   return `You are a medical assistant extracting NEW diagnoses capture from a doctor's dictation.
+Always include:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
+
 Extract the following fields for each diagnosis mentioned:
 - diagnosis: string (Name of the diagnosis${systemDiagnosisHint})
 - icd: string (ICD-10 code if mentioned)
@@ -177,7 +186,7 @@ Extract the following fields for each diagnosis mentioned:
 - notes: string (Advice or notes)
 
 Return ONLY a valid JSON object with a "newDiagnosesCapture" array.
-Example: {"newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery", "notes": "Book for myomectomy"}]}
+Example: {"noVoiceDetected": false, "contentMismatch": false, "newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery", "notes": "Book for myomectomy"}]}
 `;
 }
 
@@ -194,6 +203,10 @@ Existing Active Diagnoses for this patient:
 ${diagnosisList}
 
 Extract updates for these EXISTING diagnoses from the doctor's speech.
+Always include:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
+
 Fields for each review:
 - diagnosis: string (MANDATORY: Name of the existing diagnosis to update)
 - action: one of ["Maintain Active", "Resolved", or "Ruled-Out"]
@@ -202,7 +215,7 @@ Fields for each review:
 - newNotes: string (Advice or advice for this diagnosis)
 
 Return ONLY a JSON object with a "reviewActiveDiagnoses" array.
-Example: {"reviewActiveDiagnoses": [{"diagnosis": "${activeDiagnoses[0] || 'Diagnosis'}", "action": "Resolved", "newNotes": "Condition cleared"}]}
+Example: {"noVoiceDetected": false, "contentMismatch": false, "reviewActiveDiagnoses": [{"diagnosis": "${activeDiagnoses[0] || 'Diagnosis'}", "action": "Resolved", "newNotes": "Condition cleared"}]}
 `;
 }
 
@@ -226,6 +239,7 @@ export interface GynacFormFieldValues {
   cervicalScreeningType?: string;
   cervicalScreeningLastDate?: string;
   cervicalScreeningResult?: string;
+  cervicalScreeningComments?: string;
   menstrualPattern?: string;
   menarcheAge?: string;
   flow?: string;
@@ -325,10 +339,12 @@ Listen to the doctor's decision and extract:
 
 Return JSON only:
 {
+  "noVoiceDetected": false,
+  "contentMismatch": false,
   "action": "...",
-    "newStatus": "...",
-      "newPlan": "...",
-        "newNotes": "..."
+  "newStatus": "...",
+  "newPlan": "...",
+  "newNotes": "..."
 }
 `;
 }
@@ -341,20 +357,23 @@ Listen to the doctor's decisions and extract reviews for each.
 
 Return ONLY a JSON object mapping diagnosis names to their review details.
 Only include the diagnoses mentioned by the doctor.
+Always include noVoiceDetected and contentMismatch booleans at the top level.
 
 Valid values for each detail:
   - action: "Maintain Active", "Resolved", or "Ruled-Out"
-    - newStatus: "CLINICAL" or "CONFIRMED"
-      - newPlan: "Medical", "Surgery", "Mirena", "Conservative", "Referral"
-        - newNotes: string(Free text)
+  - newStatus: "CLINICAL" or "CONFIRMED"
+  - newPlan: "Medical", "Surgery", "Mirena", "Conservative", "Referral"
+  - newNotes: string (Free text)
 
 Example response:
 {
+  "noVoiceDetected": false,
+  "contentMismatch": false,
   "${diagnosisNames[0] || 'Diagnosis Name'}": {
     "action": "Resolved",
-      "newStatus": "CONFIRMED",
-        "newPlan": "Medical",
-          "newNotes": "Patient responded well to treatment"
+    "newStatus": "CONFIRMED",
+    "newPlan": "Medical",
+    "newNotes": "Patient responded well to treatment"
   }
 }
 `;
@@ -373,58 +392,30 @@ export function applyActiveDiagnosisReviewData(store: any, rowId: string, data: 
 /**
  * Common handler for RecordButton results in Bulk Active Diagnosis Review.
  */
-export function handleBulkActiveDiagnosisReviewResult(result: any, store: any) {
-  const text = result.data._text?.trim();
-  if (!text) return;
+export function handleBulkActiveDiagnosisReviewResult(result: TranscribeResult, store: any) {
+  const data = result.data as Record<string, ActiveDiagnosisReviewValues>;
+  if (Object.keys(data).length === 0) return;
 
-  try {
-    let jsonStr = text;
-    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-      jsonStr = jsonMatch[1].trim();
+  // Iterate through all rows in store and apply data if diagnosis name matches
+  store.activeDiagnoses.forEach((row: any) => {
+    const review = data[row.diagnosis] || data[row.diagnosisName];
+    if (review) {
+      applyActiveDiagnosisReviewData(store, row.id, review);
     }
+  });
 
-    const data: Record<string, ActiveDiagnosisReviewValues> = JSON.parse(jsonStr);
-
-    // Iterate through all rows in store and apply data if diagnosis name matches
-    store.activeDiagnoses.forEach((row: any) => {
-      const review = data[row.diagnosis] || data[row.diagnosisName];
-      if (review) {
-        applyActiveDiagnosisReviewData(store, row.id, review);
-      }
-    });
-
-    console.log("Bulk active diagnosis review updated from voice:", data);
-  } catch (e) {
-    console.warn("Could not parse as JSON for bulk review", e);
-  }
+  console.log("Bulk active diagnosis review updated from voice:", data);
 }
 
 /**
  * Common handler for RecordButton results in Active Diagnosis Review.
  */
-export function handleActiveDiagnosisReviewResult(result: any, store: any, rowId: string) {
-  const text = result.data._text?.trim();
-  if (!text) return;
+export function handleActiveDiagnosisReviewResult(result: TranscribeResult, store: any, rowId: string) {
+  const data = result.data as ActiveDiagnosisReviewValues;
+  if (Object.keys(data).length === 0) return;
 
-  try {
-    let jsonStr = text;
-    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-      jsonStr = jsonMatch[1].trim();
-    }
-
-    const data: ActiveDiagnosisReviewValues = JSON.parse(jsonStr);
-    applyActiveDiagnosisReviewData(store, rowId, data);
-    console.log("Active diagnosis review updated from voice:", data);
-  } catch (e) {
-    console.warn("Could not parse as JSON, adding as notes:", e);
-    const row = store.activeDiagnoses.find((r: any) => r.id === rowId);
-    if (row) {
-      const current = row.newNotes || "";
-      store.updateActiveDiagnosisRow(rowId, 'newNotes', current + (current ? " " : "") + text);
-    }
-  }
+  applyActiveDiagnosisReviewData(store, rowId, data);
+  console.log("Active diagnosis review updated from voice:", data);
 }
 
 /**
@@ -497,13 +488,16 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(normalizeYesNo(data.cervicalScreeningDone));
   if (data.cervicalScreeningType) store.cervicalScreeningType.set(data.cervicalScreeningType);
   if (data.cervicalScreeningLastDate) {
-    const screeningDate = dayjs(data.cervicalScreeningLastDate);
-    if (screeningDate.isValid()) {
-      store.cervicalScreeningLastDate.set(screeningDate.toDate());
+    // If it's a full date, extract the year. If it's just a year, keep it.
+    const val = data.cervicalScreeningLastDate;
+    const yearMatch = val.match(/\d{4}/);
+    if (yearMatch) {
+      store.cervicalScreeningLastDate.set(yearMatch[0]);
     } else {
-      store.cervicalScreeningLastDate.set(new Date(data.cervicalScreeningLastDate));
+      store.cervicalScreeningLastDate.set(val);
     }
   }
+  if (data.cervicalScreeningComments) store.cervicalScreeningComments.set(data.cervicalScreeningComments);
   if (data.cervicalScreeningResult) store.cervicalScreeningResult.set(data.cervicalScreeningResult);
   if (data.menstrualPattern) store.menstrualPattern.set(data.menstrualPattern);
   if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
@@ -695,23 +689,10 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
  * Common handler for RecordButton results in Gynac forms.
  */
 export function handleGynacTranscriptionResult(result: TranscribeResult, store: any) {
-  const text = result.data._text?.trim();
-  if (!text) return;
+  const data = result.data as GynacFormFieldValues;
+  if (Object.keys(data).length === 0) return;
 
-  try {
-    let jsonStr = text;
-    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-      jsonStr = jsonMatch[1].trim();
-    }
-
-    const data: GynacFormFieldValues = JSON.parse(jsonStr);
-    applyGynacTranscribedData(store, data);
-    console.log("Form filled from voice:", data);
-  } catch (e) {
-    console.warn("Could not parse as JSON, adding as complaint:", e);
-    const current = store.complaints.value || "";
-    store.complaints.set(current + (current ? "\n\n" : "") + text);
-  }
+  applyGynacTranscribedData(store, data);
+  console.log("Form filled from voice:", data);
 }
 

@@ -139,7 +139,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
     // Determine which fields to show based on menstrual status
     const isReproductive = menstrualStatus === "Reproductive";
-    const isPostMenarche = menstrualStatus === "Post Menarche";
+    const isPostMenarche = menstrualStatus === "Post Menopausal";
     const showMenstrualDetails = isReproductive || isPostMenarche;
     const showParaContraception = isReproductive || isPostMenarche;
 
@@ -151,7 +151,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 value={menstrualStatus || "-"}
             />
 
-            {/* Show detailed patterns only for Reproductive or post Menarche */}
+            {/* Show detailed patterns only for Reproductive or Post Menopausal */}
             {showMenstrualDetails && (
                 <>
                     <div className="grid grid-cols-2 gap-3">
@@ -214,7 +214,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 />
             )}
 
-            {/* Para and Contraception for Reproductive or post Menarche */}
+            {/* Para and Contraception for Reproductive or Post Menopausal */}
             {showParaContraception && (
                 <div className="grid grid-cols-2 gap-3">
                     <VISDataItem
@@ -228,7 +228,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 </div>
             )}
 
-            {/* Menopause Year only for post Menarche */}
+            {/* Menopause Year only for Post Menopausal */}
             {isPostMenarche && (
                 <VISDataItem
                     label={t("menstrual.details.menopause.year")}

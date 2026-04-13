@@ -4,7 +4,7 @@ import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import type { BranchListItem } from '@/domain/facilitymgmt/models/branch-list-item';
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 import { CreateButton } from "@/features/shared/components/button/create-button";
@@ -43,21 +43,21 @@ function Header() {
             <AdminTitleGroup>
                 {store.isFromFacilityContext ? (
                     <>
-                        <AdminPageCrumb
+                        <PageCrumb
                             to={adminFacilityListRoute}
                             title={t("branchListPage.pageBreadcrumbs.facilities", { ns: facilityMgmtNamespace })}
                             icon={Building2}
                         />
-                        <AdminPageCrumbSeparator />
-                        <AdminPageCrumb title={formatHashedId(store.facilityId)} />
-                        <AdminPageCrumbSeparator />
-                        <AdminPageCrumb
+                        <PageCrumbSeparator />
+                        <PageCrumb title={formatHashedId(store.facilityId)} />
+                        <PageCrumbSeparator />
+                        <PageCrumb
                             title={t("branchListPage.pageTitle", { ns: facilityMgmtNamespace })}
                             icon={Building}
                         />
                     </>
                 ) : (
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t("branchListPage.pageTitle", { ns: facilityMgmtNamespace })}
                         icon={Building}
                     />
@@ -208,4 +208,5 @@ function ListTable() {
     );
 }
 //#endregion
+
 

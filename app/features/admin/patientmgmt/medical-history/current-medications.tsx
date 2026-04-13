@@ -6,7 +6,7 @@ import { PrescriptionMetaDataContext, PrescriptionMetaDataStore } from "../presc
 import { PrescriptionView } from "../prescription/view";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "./components";
 import type { MedicalHistoryTab } from "./menu";
-import type { MedicalHistoryDataStore } from "./store";
+import { getCurrentMedicationsEmptyStateKey, type MedicalHistoryDataStore } from "./store";
 
 export function CurrentMedicationsView({ dataStore, tabConfig }: {
     dataStore: MedicalHistoryDataStore;
@@ -14,6 +14,7 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
 }) {
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
     const prescriptionMetaDataStore = useMemo(() => new PrescriptionMetaDataStore(t), [t]);
+    const emptyDescription = t(getCurrentMedicationsEmptyStateKey(dataStore.visitCategory), { ns: medicalPrescriptionNamespace });
     return (
         <PrescriptionMetaDataContext.Provider value={prescriptionMetaDataStore}>
             <div className="w-full bg-surface flex flex-col h-full overflow-y-auto">
@@ -24,13 +25,14 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
                     rightContent={
                         !dataStore.prescriptionStore.readOnly && (
                             <Button size={"sm"} onClick={() => dataStore.prescriptionStore.openAddModal()}>
-                                {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
+                                {t("actions.add", { ns: baseNamespace })}
                             </Button>
                         )
                     }
                 />
                 <PrescriptionView
                     store={dataStore.prescriptionStore}
+                    emptyDescription={emptyDescription}
                 />
             </div>
         </PrescriptionMetaDataContext.Provider>

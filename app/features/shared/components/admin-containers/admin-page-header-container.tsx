@@ -59,8 +59,10 @@ export function AdminTabbedPageHeaderBar({ children, className }: { children: [R
     const [titleGroup, tabs] = children;
     return (
         <div className={cn("bg-surface border-b border-default flex flex-col", className)}>
-            <div className="flex justify-between items-center px-6 py-2 min-h-[52px]">
-                {titleGroup}
+            <div className="flex items-center gap-4 px-6 py-2 min-h-[52px]">
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
+                    {titleGroup}
+                </div>
             </div>
             <div className="px-6">
                 {tabs}
@@ -70,11 +72,11 @@ export function AdminTabbedPageHeaderBar({ children, className }: { children: [R
 }
 
 /** Wrapper for breadcrumbs or page titles, aligned to the left.
- * Use this to group `AdminPageCrumb` items together.
+ * Use this to group `PageCrumb` items together.
  * Code Review: COMPLETED
  */
 export function AdminTitleGroup({ children, className }: { children: ReactNode; className?: string }) {
-    return (<div className={cn("flex flex-row items-center", className)}>
+    return (<div className={cn("flex min-w-0 flex-1 flex-row items-center", className)}>
         {children}
     </div>);
 }
@@ -85,7 +87,8 @@ export function AdminTitleGroup({ children, className }: { children: ReactNode; 
  * Code Review: COMPLETED
  */
 export function AdminActionsGroup({ children, className }: { children: ReactNode; className?: string }) {
-    return (<div className={cn("flex flex-row items-center space-x-2 flex-1 justify-end", className)}>
+    return (<div className={cn("flex shrink-0 flex-row items-center justify-end space-x-2", className)}>
         {children}
     </div>);
 }
+

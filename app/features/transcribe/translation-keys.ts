@@ -53,3 +53,18 @@ export const RecordingStatusKeys = {
     processing: "recording.status.processing",
     error: "recording.status.error",
 } as const;
+
+export const TranscriptionFeedbackKeys = {
+    noChange: {
+        title: "feedback.noChange.title",
+        description: "feedback.noChange.description",
+    },
+    noVoice: {
+        title: "feedback.noVoice.title",
+        description: "feedback.noVoice.description",
+    },
+    contentMismatch: {
+        title: "feedback.contentMismatch.title",
+        description: "feedback.contentMismatch.description",
+    },
+} as const;

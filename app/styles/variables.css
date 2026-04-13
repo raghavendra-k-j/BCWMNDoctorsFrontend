@@ -117,6 +117,9 @@
   /* Semantic Font Size Tokens */
   --font-size-default: 14px;    /* table cells, search, inputs, labels */
   --font-size-secondary: 13px;  /* table headers, secondary/helper text */
+  --detail-panel-label-font-size: 13px;
+  --detail-panel-value-font-size: 14px;
+  --detail-panel-label-text-transform: none;
 }
 
 :root {

@@ -3,7 +3,7 @@ import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/app
 import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
+import { PageAppBarLeading, PageAppBarTitle, PageAppBar } from "@/features/common/app-layout";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
@@ -71,6 +71,8 @@ export default function PatientApptListPage() {
                                         showCancelAppt={false}
                                         showRescheduleAppt={false}
                                         showViewReports={true}
+                                        canManageExpiredAppt={false}
+                                        isApptLive={(apptId) => store.isApptLive(apptId)}
 
                                         isInit={() => store.apptsListState.isInit}
                                         isLoading={() => store.apptsListState.isLoading}
@@ -94,9 +96,9 @@ export default function PatientApptListPage() {
                                         onPageSizeChange={(size: number) => store.changePageSize(size)}
 
                                         patientNameSort={null}
-                                        doctorNameSort={store.doctorNameSort}
-                                        apptDateSort={store.apptDateSort}
-                                        createdDateSort={store.createdDateSort}
+                                        doctorNameSort={store.displayedDoctorNameSort}
+                                        apptDateSort={store.displayedApptDateSort}
+                                        createdDateSort={store.displayedCreatedDateSort}
                                         onSortChange={(field, direction) => store.changeSort(field as any, direction)}
                                     />
                                 )}
@@ -118,17 +120,17 @@ function ApptPageHeader() {
     const store = useApptListStore();
 
     return (
-        <PatientPageAppBar
+        <PageAppBar
             leading={
-                <PatientAppBarLeading>
+                <PageAppBarLeading>
                     <Calendar className="size-4" />
-                    <PatientAppBarTitle>
+                    <PageAppBarTitle>
                         {t('appointments.title', {
                             ns: apptMgmtNamespace,
                             defaultValue: 'Appointments'
                         })}
-                    </PatientAppBarTitle>
-                </PatientAppBarLeading>
+                    </PageAppBarTitle>
+                </PageAppBarLeading>
             }
             className="gap-4"
         >
@@ -222,7 +224,7 @@ function ApptPageHeader() {
                     )}
                 </Observer>
             </div>
-        </PatientPageAppBar>
+        </PageAppBar>
     );
 }
 
@@ -335,3 +337,4 @@ function ApptFiltersBar() {
         </Observer>
     );
 }
+

@@ -137,7 +137,7 @@ export function HeroView() {
   const { t } = useTranslation('site');
 
   return (
-    <section id="hero" className="relative isolate overflow-hidden bg-linear-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero.aria.label')}>
+    <section id="hero" className="relative isolate overflow-hidden bg-linear-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-22 sm:pt-24" aria-label={t('hero.aria.label')}>
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,

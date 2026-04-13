@@ -24,7 +24,7 @@ import {
   AdminTitleGroup,
   AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { SearchInput } from "@/ui/components/search-input";
 import { GenericFilterPopover } from "@/features/admin/patientmgmt/consultationform/fliter";
 import { FileText, Printer } from "lucide-react";
@@ -106,7 +106,7 @@ export default function PatientConsultationPage() {
                 <AdminPageHeaderBar className="flex-wrap gap-y-2 py-3">
                   <AdminTitleGroup>
                     <div className="flex items-center gap-3">
-                      <AdminPageCrumb
+                      <PageCrumb
                         title={t("page.title")}
                         variant="active"
                         icon={FileText}

@@ -21,6 +21,8 @@ export function generateCurrentPregnancyPrompt(): string {
     return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - lmpDate: string (Last Menstrual Period date in ISO format, e.g., "2024-01-15")
 - eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
 - scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
@@ -29,10 +31,12 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - pregnancyEndDate: string (The specific date of the termination, miscarriage, or delivery in ISO format, e.g., "2024-12-01")
 
 Example: "LMP was Jan 15 2024, conception was spontaneous. Patient had a miscarriage on March 20th."
-Response: {"lmpDate": "2024-01-15", "modeOfConception": "Spontaneous conception", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "lmpDate": "2024-01-15", "modeOfConception": "Spontaneous conception", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
 
 Example: "EDD by scan is Oct 25 2024. Delivery occurred on Oct 22. This was an IVF pregnancy with fresh embryo transfer."
-Response: {"scanEddDate": "2024-10-25", "modeOfConception": "IVF – Fresh embryo transfer", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "scanEddDate": "2024-10-25", "modeOfConception": "IVF – Fresh embryo transfer", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
+
+Always include "noVoiceDetected" and "contentMismatch" in the response object, even when both are false.
 
 IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
 }
@@ -44,14 +48,18 @@ export function generatePregnancyOutcomeDatePrompt(outcomeType: string): string 
     return `You are a medical transcription assistant. Extract the date when the pregnancy ${outcomeType.toLowerCase()} occurred.
 
 Return ONLY a valid JSON object with:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - pregnancyEndDate: string (Date in ISO format, e.g., "2024-10-22")
 
 The date should be when the ${outcomeType.toLowerCase()} happened. Include only the date, nothing else.
 
 Examples:
-- "Patient had a miscarriage on October 22nd 2024" → {"pregnancyEndDate": "2024-10-22"}
-- "Termination was done on March 15th 2024" → {"pregnancyEndDate": "2024-03-15"}
-- "Delivered on December 1st 2024" → {"pregnancyEndDate": "2024-12-01"}
+- "Patient had a miscarriage on October 22nd 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-10-22"}
+- "Termination was done on March 15th 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-03-15"}
+- "Delivered on December 1st 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-12-01"}
+
+Always include "noVoiceDetected" and "contentMismatch" in the response object, even when both are false.
 
 IMPORTANT: Return ONLY the JSON object. Date should be in YYYY-MM-DD format.`;
 }
@@ -112,8 +120,8 @@ export function usePregnancyOutcomeDateTranscriptionHandler() {
     const store = useCurrentPregnancyStore();
 
     return useCallback((result: TranscribeResult, outcomeType?: string) => {
-        const text = result.data._text?.trim();
-        if (!text) return;
+        const data = result.data as { pregnancyEndDate?: string };
+        if (Object.keys(data).length === 0) return;
 
         try {
             let jsonStr = text;
@@ -543,3 +551,4 @@ export function PregnancyFormFields({
         </Observer>
     );
 }
+

@@ -18,6 +18,7 @@ import { createApi } from "./infra/api/api";
 import { createClientApi } from "./infra/api/client-api";
 import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
+import { logger } from "./core/utils/logger";
 
 export type RootLoaderData = {
   appEnv: AppEnvProps;
@@ -34,6 +35,7 @@ export async function loader({ request }: { request: Request }) {
       throw new Response("Failed to load facility configuration", { status: response.status });
     }
     const facilityConfig = facilityConfigSchema.parse(response.data);
+    logger.debug("Facility config loaded successfully", facilityConfig);
     return {
       appEnv: appEnv.toProps,
       facilityConfig: facilityConfig

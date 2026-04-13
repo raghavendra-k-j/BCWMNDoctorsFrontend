@@ -4,7 +4,7 @@ import { type MedHistoryMasterListItem } from "@/domain/medical-history/models/m
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -47,7 +47,7 @@ export default function MedHistoryMasterListPage() {
             <AdminMain scrollable={false}>
                 <AdminPageHeaderBar>
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={t('listPage.pageTitle')}
                             icon={ClipboardList}
                         />

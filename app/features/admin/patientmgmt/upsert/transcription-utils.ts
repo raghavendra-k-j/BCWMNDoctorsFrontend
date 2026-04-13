@@ -80,9 +80,11 @@ ${config.registrationModeOptions.map(opt => `- "${opt}"`).join("\n")}`,
         `## Branch Options
 ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join("\n")}
 
-`,
+        `,
         `# Output Format
 {
+    "noVoiceDetected": false,
+    "contentMismatch": false,
     "salutation": "One of the salutation options",
     "name": "Full patient name",
     "hospitalNo": "Hospital number (if mentioned)",

@@ -102,10 +102,19 @@ export class UpsertFacilityUnavailabilityStore {
             this.fromDate.set(this.facilityUnavailability.startDate);
             this.toDate.set(this.facilityUnavailability.endDate);
             this.isFullDate = this.facilityUnavailability.isFullDate;
-            this.startTime.set(this.facilityUnavailability.startTime);
-            this.endTime.set(this.facilityUnavailability.endTime);
+            if (this.facilityUnavailability.isFullDate) {
+                this.clearTimeFields();
+            } else {
+                this.startTime.set(this.facilityUnavailability.startTime);
+                this.endTime.set(this.facilityUnavailability.endTime);
+            }
             this.description.set(this.facilityUnavailability.description || "");
         }
+    }
+
+    private clearTimeFields() {
+        this.startTime.clearField(null);
+        this.endTime.clearField(null);
     }
 
     initFormSchema() {
@@ -157,8 +166,7 @@ export class UpsertFacilityUnavailabilityStore {
                 this.form.setFieldActive("startTime", !isFullDate);
                 this.form.setFieldActive("endTime", !isFullDate);
                 if (isFullDate) {
-                    this.startTime.set(null);
-                    this.endTime.set(null);
+                    this.clearTimeFields();
                 }
             },
             { fireImmediately: true }
@@ -167,8 +175,10 @@ export class UpsertFacilityUnavailabilityStore {
             () => this.fromDate.value,
             () => {
                 if (this.toDate.error) this.toDate.validate();
-                if (this.startTime.error || this.fromDate.value) this.startTime.validate();
-                if (this.endTime.error) this.endTime.validate();
+                if (!this.isFullDate) {
+                    if (this.startTime.error || this.fromDate.value) this.startTime.validate();
+                    if (this.endTime.error) this.endTime.validate();
+                }
             }
         );
 
@@ -182,8 +192,10 @@ export class UpsertFacilityUnavailabilityStore {
                     endDateOnly.setHours(0, 0, 0, 0);
                 }
                 if (this.fromDate.error) this.fromDate.validate();
-                if (this.startTime.error || this.toDate.value) this.startTime.validate();
-                if (this.endTime.error) this.endTime.validate();
+                if (!this.isFullDate) {
+                    if (this.startTime.error || this.toDate.value) this.startTime.validate();
+                    if (this.endTime.error) this.endTime.validate();
+                }
             }
         );
 
@@ -204,10 +216,6 @@ export class UpsertFacilityUnavailabilityStore {
 
     setFullDate(isFullDate: boolean) {
         this.isFullDate = isFullDate;
-        if (this.isFullDate) {
-            this.startTime.set(null);
-            this.endTime.set(null);
-        }
     }
 
     validateForm(): boolean {

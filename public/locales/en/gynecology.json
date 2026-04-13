@@ -30,9 +30,10 @@
             "done": "Screening Done",
             "type": "Type",
             "date": {
-                "last": "Last Test Date"
+                "last": "Last Test Year"
             },
-            "result": "Result"
+            "result": "Result",
+            "cancer_screening": "Cervical cancer screening"
         }
     },
     "menstrual": {
@@ -75,8 +76,6 @@
     "other": {
         "details": {
             "title": "Other Details",
-            "micturition": "Micturition",
-            "bowels": "Bowels",
             "weight": {
                 "change": {
                     "recent": "Recent Weight Change",
@@ -165,12 +164,7 @@
         "consultation": {
             "mode": "Consultation Mode"
         },
-        "seen": {
-            "by": "Seen By"
-        },
-        "date": {
-            "range": "Date Range"
-        },
+        "range": "Date Range",
         "mode": "Mode",
         "date": "Date",
         "apply": "Apply",
