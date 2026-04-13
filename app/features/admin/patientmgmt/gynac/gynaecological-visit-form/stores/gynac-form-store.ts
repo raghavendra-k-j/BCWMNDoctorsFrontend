@@ -340,7 +340,7 @@ export class GynacFormStore {
 
         // Default Visit Category
         if (!this.parentStore.isEdit) {
-            this.visitCategory.set("Normal");
+            this.visitCategory.set("OPD Visit");
         }
 
         this.parentStore.clearAllDiagnoses();

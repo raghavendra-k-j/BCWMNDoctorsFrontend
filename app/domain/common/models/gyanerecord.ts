@@ -274,7 +274,7 @@ export class DurationUnit extends GynacOption {
 }
 
 export class VisitCategory extends GynacOption {
-    static NORMAL = new VisitCategory({ value: "Normal", label: "Normal" });
+    static NORMAL = new VisitCategory({ value: "OPD Visit", label: "OPD Visit" });
     static FOLLOW_UP = new VisitCategory({ value: "Follow-up", label: "Follow-up" });
     static TRIAGE = new VisitCategory({ value: "Triage", label: "Triage" });
 
