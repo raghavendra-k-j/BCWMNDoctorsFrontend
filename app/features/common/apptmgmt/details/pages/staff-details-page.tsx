@@ -2,14 +2,14 @@ import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
 import { useInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
-import { AdminBackButton } from "@/features/shared/components/admin-containers/admin-app-bar";
+import { PageBackButton } from "@/features/common/app-layout";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminHeaderContainer, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, apptMgmtNamespace, baseNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { CalendarCheck } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ export function StaffAppointmentDetailsPage() {
     }
 
     const inAppMeetingStore = useInAppMeetingStore();
-    const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace]);
+    const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace, meetingNamespace]);
 
     const store = useMemo(() => new ApptDetailsStore({
         apptId: apptId,
@@ -66,17 +66,17 @@ function ApptDetailsPageHeader() {
     return (
         <AdminHeaderContainer>
             <AdminTitleGroup>
-                <AdminBackButton
+                <PageBackButton
                     to={adminAppointmentsListRoute}
                 />
-                <AdminPageCrumb
+                <PageCrumb
                     title={t('pageBreadCrumbs.rootPage')}
                     variant="inactive"
                     to={adminAppointmentsListRoute}
                     icon={CalendarCheck}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
+                <PageCrumbSeparator />
+                <PageCrumb
                     title={formatHashedId(store.apptId)}
                     variant="active"
                 />
@@ -85,3 +85,4 @@ function ApptDetailsPageHeader() {
     );
 }
 //#endregion
+

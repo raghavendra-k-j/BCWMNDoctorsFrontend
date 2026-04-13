@@ -3,7 +3,7 @@ import { EmailTemplateStatus } from "@/domain/common/models/email-template-statu
 import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-case";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
@@ -54,7 +54,7 @@ function PageInner() {
         <AdminFixedMain asChild>
             <form onSubmit={handleSubmit}>
                 <AdminHeaderContainer>
-                    <AdminPageTitle 
+                    <PageTitle 
                         title={store.isEditMode ? "Edit Email Template" : "New Email Template"} 
                         icon={Mail} 
                     />
@@ -217,3 +217,4 @@ function TemplateForm() {
         </>
     );
 }
+

@@ -28,16 +28,18 @@ import { ComponentForbidden } from "../../shared/components/component-forbidden"
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
 
-Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
-- gravida: string (total number of pregnancies, e.g., "3")
+  Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+  - noVoiceDetected: boolean
+  - contentMismatch: boolean
+  - gravida: string (total number of pregnancies, e.g., "3")
 - para: string (number of deliveries after 20 weeks, e.g., "2")
 - ectopic: string (number of ectopic pregnancies, e.g., "0")
 - miscarriages: string (number of miscarriages, e.g., "1")
 - abortions: string (number of abortions, e.g., "0")
 - livingChildren: string (number of living children, e.g., "2")
 
-Example: "Patient is gravida 3 para 2, had one miscarriage, no ectopic pregnancies, no abortions, two living children"
-Response: {"gravida": "3", "para": "2", "ectopic": "0", "miscarriages": "1", "abortions": "0", "livingChildren": "2"}
+  Example: "Patient is gravida 3 para 2, had one miscarriage, no ectopic pregnancies, no abortions, two living children"
+  Response: {"noVoiceDetected": false, "contentMismatch": false, "gravida": "3", "para": "2", "ectopic": "0", "miscarriages": "1", "abortions": "0", "livingChildren": "2"}
 
 IMPORTANT: Return ONLY the JSON object.`;
 }
@@ -105,50 +107,39 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
   };
 
   const handleTranscriptionResult = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
+    const data = result.data as Record<string, any>;
+    if (Object.keys(data).length === 0) return;
 
-    try {
-      let jsonStr = text;
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
+    logger.info("Obstetric Summary Transcription Data:", data);
 
-      const data = JSON.parse(jsonStr);
-      logger.info("Obstetric Summary Transcription Data:", data);
+    // Set gravida
+    if (data.gravida && summaryStore.gravida) {
+      summaryStore.gravida.set(data.gravida);
+    }
 
-      // Set gravida
-      if (data.gravida && summaryStore.gravida) {
-        summaryStore.gravida.set(data.gravida);
-      }
+    // Set para
+    if (data.para && summaryStore.para) {
+      summaryStore.para.set(data.para);
+    }
 
-      // Set para
-      if (data.para && summaryStore.para) {
-        summaryStore.para.set(data.para);
-      }
+    // Set ectopic
+    if (data.ectopic !== undefined && summaryStore.totalEctopic) {
+      summaryStore.totalEctopic.set(data.ectopic);
+    }
 
-      // Set ectopic
-      if (data.ectopic !== undefined && summaryStore.totalEctopic) {
-        summaryStore.totalEctopic.set(data.ectopic);
-      }
+    // Set miscarriages
+    if (data.miscarriages !== undefined && summaryStore.totalMiscarriages) {
+      summaryStore.totalMiscarriages.set(data.miscarriages);
+    }
 
-      // Set miscarriages
-      if (data.miscarriages !== undefined && summaryStore.totalMiscarriages) {
-        summaryStore.totalMiscarriages.set(data.miscarriages);
-      }
+    // Set abortions
+    if (data.abortions !== undefined && summaryStore.totalAbortions) {
+      summaryStore.totalAbortions.set(data.abortions);
+    }
 
-      // Set abortions
-      if (data.abortions !== undefined && summaryStore.totalAbortions) {
-        summaryStore.totalAbortions.set(data.abortions);
-      }
-
-      // Set living children
-      if (data.livingChildren !== undefined && summaryStore.totalLivingChildren) {
-        summaryStore.totalLivingChildren.set(data.livingChildren);
-      }
-    } catch (e) {
-      logger.error('Failed to parse obstetric summary transcription:', e);
+    // Set living children
+    if (data.livingChildren !== undefined && summaryStore.totalLivingChildren) {
+      summaryStore.totalLivingChildren.set(data.livingChildren);
     }
   };
 

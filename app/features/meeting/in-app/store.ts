@@ -50,6 +50,15 @@ export type JoinMeetingParams = {
     password: string;
 };
 
+/**
+ * Runtime state of a meeting in the in-app meeting store.
+ *
+ * - "closed": Meeting is not currently open in the in-app store
+ * - "open": Meeting is open but not yet in the call room (pre-call state)
+ * - "inProgress": Meeting is active in the call room with live participants
+ */
+export type InAppMeetingRuntimeState = "closed" | "open" | "inProgress";
+
 //#endregion
 
 
@@ -213,6 +222,38 @@ export class InAppMeetingStore {
     }
 
     /**
+     * Gets the runtime state of a specific meeting.
+     *
+     * Use this to determine if a meeting is closed, open (pre-call), or in progress.
+     * This is useful for appointment cards to show the correct action button state.
+     */
+    getMeetingRuntimeState(meetingId: string | null | undefined): InAppMeetingRuntimeState {
+        if (!meetingId || this.joinParams?.meetingLink !== meetingId) {
+            return "closed";
+        }
+
+        const isLiveNow =
+            this.callPhase === CallPhase.CALL_ROOM
+            && this.callRoomStore?.meetingZone.heartbeatStore.isLiveNow === true;
+
+        return isLiveNow ? "inProgress" : "open";
+    }
+
+    /**
+     * Checks if a different meeting is currently open in the in-app store.
+     *
+     * Use this to determine if the user needs to switch meetings before joining
+     * a new one. Returns true only when a meeting is open AND it's different
+     * from the target meeting.
+     */
+    isDifferentMeetingOpen(meetingId: string | null | undefined) {
+        return this.isOpen
+            && !!this.joinParams?.meetingLink
+            && !!meetingId
+            && this.joinParams.meetingLink !== meetingId;
+    }
+
+    /**
      * Whether there are any recommendations to display in the app bar indicator.
      * Returns `false` if both are `null` (none found, or all filtered out).
      */
@@ -246,22 +287,34 @@ export class InAppMeetingStore {
     //#region Meeting Lifecycle
 
     /**
-     * Open the call room with the given parameters.
-     * Sets the display mode to maximized (full screen).
+     * Opens the call room with the given parameters.
+     *
+     * This sets the display mode to maximized (full screen) and resets any
+     * previous call room state. Use this when switching to a new meeting.
      */
     joinMeeting({ meetingLink, participantId, password }: JoinMeetingParams) {
         logger.debug("Joining InApp Meeting");
         runInAction(() => {
             this.joinParams = { meetingLink, participantId, password };
+            this.callPhase = null;
+            this.callRoomStore = null;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
 
-    /** Close the call room and reset display mode */
+    /**
+     * Closes the call room and resets all meeting state.
+     *
+     * This clears the join parameters, call phase, and call room store,
+     * effectively resetting the in-app meeting to its initial state.
+     * Use this when leaving a meeting or before switching to a new one.
+     */
     close() {
         logger.debug("Closing InApp Meeting");
         runInAction(() => {
             this.joinParams = null;
+            this.callPhase = null;
+            this.callRoomStore = null;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }

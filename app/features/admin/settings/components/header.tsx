@@ -1,5 +1,5 @@
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { Settings } from "lucide-react";
 import { adminSettingsGeneralRoute, adminSettingsConsultationHoursRoute, adminSettingsNotificationTemplatesRoute } from "@/features/shared/routes/admin-routes";
@@ -8,7 +8,7 @@ export function Header() {
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title="Settings"
                     icon={Settings}
                 />

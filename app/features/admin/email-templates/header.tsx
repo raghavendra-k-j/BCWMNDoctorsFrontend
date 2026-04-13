@@ -1,5 +1,5 @@
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { SearchInput } from "@/ui/components/search-input";
@@ -14,7 +14,7 @@ export function Header() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="Email Templates" icon={Mail} />
+      <PageTitle title="Email Templates" icon={Mail} />
       <div className="flex items-center gap-3">
         <SearchInput onTextChanged={(text) => store.changeSearchQuery(text)} />
         <FilterByUseCasePopover />

@@ -11,11 +11,11 @@ export const StaffUpsertReqSchema = z.object({
     roleId: z.string(),
 
     // Personal Info
-    username: z.string().transform(val => val.trim()),
-    firstName: z.string().transform(val => val.trim()),
+    username: z.string().trim().regex(/^[a-z0-9_]+$/),
+    firstName: z.string().trim(),
     lastName: optionalString,
-    email: z.string().transform(val => val.trim()),
-    phone: optionalString,
+    email: z.string().trim(),
+    phone: z.string().trim(),
     gender: z.string(),
 
     // Profile

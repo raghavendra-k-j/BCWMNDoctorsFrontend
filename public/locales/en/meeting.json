@@ -288,14 +288,17 @@
             "okBtn": "Got it"
         },
         "noParticipants": {
-            "toastMessage": "No other participants in the meeting",
+            "toastTitle": "No one else has joined yet",
+            "toastDescription": "You can keep waiting here or leave the meeting.",
             "leaveBtn": "Leave Meeting",
             "keepWaitingBtn": "Keep Waiting"
         }
     },
     "toast": {
         "speakingWhileMuted": {
-            "message": "You are speaking while muted",
+            "title": "You're muted",
+            "description": "Others can't hear you while your mic is off.",
+            "dismiss": "Dismiss",
             "unmute": "Unmute"
         },
         "participantJoined": {
@@ -346,11 +349,25 @@
         "continueBtn": "Yes, Join Now",
         "cancelBtn": "Wait"
     },
+    "switchMeetingWarning": {
+        "preCall": {
+            "title": "Another meeting is open",
+            "description": "You'll leave that meeting and join this one instead.",
+            "confirmLabel": "Switch Meeting",
+            "cancelLabel": "Stay Here"
+        },
+        "activeCall": {
+            "title": "Leave this meeting?",
+            "description": "You'll leave your current meeting before joining the other one.",
+            "confirmLabel": "Leave and Join",
+            "cancelLabel": "Stay Here"
+        }
+    },
     "networkWarning": {
-        "title": "Low Internet Speed Detected",
-        "description": "Your connection is below the recommended speed. You may experience poor video quality. Do you still want to join?",
+        "title": "Slow connection detected",
+        "description": "Your internet may affect the call quality. You can still try joining.",
         "continueBtn": "Join Anyway",
-        "cancelBtn": "Cancel"
+        "cancelBtn": "Not Now"
     },
     "postCall": {
         "completed": {
@@ -414,15 +431,15 @@
     "reloadWarning": {
         "reloadingMessage": "Reloading page...",
         "doctor": {
-            "title": "Refresh During a Call?",
-            "description": "Refreshing will disconnect you and end the session for all participants.",
-            "confirmLabel": "Refresh & End",
-            "cancelLabel": "Stay"
+            "title": "Refresh and end the meeting?",
+            "description": "This will disconnect you and end the meeting for everyone.",
+            "confirmLabel": "Refresh and End",
+            "cancelLabel": "Stay Here"
         },
         "patient": {
-            "title": "Refresh During a Call?",
-            "description": "Refreshing will disconnect you from the ongoing consultation.",
-            "confirmLabel": "Refresh & Leave",
-            "cancelLabel": "Stay"
+            "title": "Refresh and leave the meeting?",
+            "description": "You'll be disconnected from this meeting.",
+            "confirmLabel": "Refresh and Leave",
+            "cancelLabel": "Stay Here"
         }
     }}

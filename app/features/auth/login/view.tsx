@@ -238,10 +238,10 @@ function LoginContent() {
                                                 type="submit"
                                                 size="lg"
                                                 className="w-full mt-4"
-                                                loading={store.isCheckingAccount}
+                                                loading={store.isCheckingAccount || store.isSilentCheckInProgress}
                                             >
                                                 {store.isCheckingAccount ? t("actions.checkingAuthPreflight", { ns: authNamespace }) : t("actions.continue", { ns: authNamespace })}
-                                                {!store.isCheckingAccount && <ArrowRight className="size-4 ml-1" />}
+                                                {!store.isCheckingAccount && !store.isSilentCheckInProgress && <ArrowRight className="size-4 ml-1" />}
                                             </Button>
                                         );
                                     }

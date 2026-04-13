@@ -1,6 +1,6 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { adminSettingsGeneralRoute, adminSettingsNotificationSettingsGeneralRoute, adminSettingsNotificationSettingsEmailRoute, adminSettingsNotificationSettingsSMSRoute, adminSettingsNotificationSettingsWhatsappRoute } from "@/features/shared/routes/admin-routes";
 import { Settings, UserRoundCog } from "lucide-react";
@@ -20,14 +20,14 @@ export default function AdminNotificationSettingsShell() {
                 <div>
                     <AdminTabbedPageHeaderBar>
                         <AdminTitleGroup>
-                            <AdminPageCrumb
+                            <PageCrumb
                                 title="Settings"
                                 variant="inactive"
                                 to={adminSettingsGeneralRoute}
                                 icon={Settings}
                             />
-                            <AdminPageCrumbSeparator />
-                            <AdminPageCrumb
+                            <PageCrumbSeparator />
+                            <PageCrumb
                                 title="Notification Settings"
                                 variant="active"
                                 icon={UserRoundCog}

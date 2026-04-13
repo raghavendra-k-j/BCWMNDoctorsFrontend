@@ -4,7 +4,7 @@ import type { BranchDetails } from "@/domain/facilitymgmt/models/branch-details"
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -164,21 +164,21 @@ function Header({
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     to={backRoute}
                     title={backLabel}
                     icon={Building}
                 />
-                <AdminPageCrumbSeparator />
+                <PageCrumbSeparator />
                 {isUpdate ? (
                     <>
-                        <AdminPageCrumb title={formatHashedId(branchId!)} />
-                        <AdminPageCrumbSeparator />
-                        <AdminPageCrumb title={editLabel} />
+                        <PageCrumb title={formatHashedId(branchId!)} />
+                        <PageCrumbSeparator />
+                        <PageCrumb title={editLabel} />
                     </>
                 ) : (
                     <>
-                        <AdminPageCrumb title={createTitle} />
+                        <PageCrumb title={createTitle} />
                     </>
                 )}
             </AdminTitleGroup>
@@ -211,3 +211,4 @@ function Header({
     );
 }
 //#endregion
+

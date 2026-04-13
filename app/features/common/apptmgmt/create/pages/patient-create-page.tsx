@@ -3,11 +3,11 @@ import { PageError } from "@/features/common/shared/components/page-error";
 import { PageLoader } from "@/features/common/shared/components/page-loader";
 import { useSessionStore } from "@/features/session/context";
 import {
-    PatientAppBarButton,
-    PatientAppBarLeading,
-    PatientAppBarTitle,
-    PatientPageAppBar
-} from "@/features/shared/components/patient-containers/page-appbar";
+    PageAppBarButton,
+    PageAppBarLeading,
+    PageAppBarTitle,
+    PageAppBar
+} from "@/features/common/app-layout";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
@@ -99,15 +99,15 @@ function PatientCreatePageHeader() {
     const store = useCreateApptStore();
 
     return (
-        <PatientPageAppBar
+        <PageAppBar
             leading={
-                <PatientAppBarLeading>
-                    <PatientAppBarButton
+                <PageAppBarLeading>
+                    <PageAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
                     />
-                    <PatientAppBarTitle>{t('labels.newAppt', { ns: apptBaseNamespace })}</PatientAppBarTitle>
-                </PatientAppBarLeading>
+                    <PageAppBarTitle>{t('labels.newAppt', { ns: apptBaseNamespace })}</PageAppBarTitle>
+                </PageAppBarLeading>
             }
             trailing={
                 <Observer>
@@ -149,3 +149,4 @@ function PatientViewContainer({ children }: { children: React.ReactNode }) {
         </div>
     );
 }
+

@@ -32,7 +32,7 @@ export const MEETING_CONST = {
 
     // Polling interval for checking active meeting and ongoing appointment
     RECOMMENDATION_POLL_INTERVAL: 10 * 1000, // 10 seconds
-
+    
     // Toast durations (ms) for participant join/leave notifications when minimized
     PARTICIPANT_JOINED_TOAST_DURATION: 2000,
     PARTICIPANT_LEFT_TOAST_DURATION: 2000,

@@ -27,8 +27,9 @@ export function parseTranscriptionPolicy(data: unknown): TranscriptionPolicy {
 const JsonObjectSchema = z.record(z.string(), z.any()); 
 
 export const TranscriptionResponseSchema = z.object({
-    transcription: z.string(),
     data: JsonObjectSchema.optional().default({}),
+    noVoiceDetected: z.boolean().default(false),
+    contentMismatch: z.boolean().default(false),
 });
 
 export type TranscriptionResponse = z.infer<typeof TranscriptionResponseSchema> & { data: JsonObject };

@@ -7,9 +7,9 @@ import {
   AdminTitleGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator
-} from "@/features/shared/components/admin-containers/admin-page-title";
+  PageCrumb,
+  PageCrumbSeparator
+} from "@/features/common/app-layout";
 
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
@@ -119,14 +119,14 @@ function PageInner({ onBack, editData }: AncAddPageProps) {
       {/* Page header with breadcrumb navigation and action buttons */}
       <AdminPageHeaderBar>
         <AdminTitleGroup>
-          <AdminPageCrumb
+          <PageCrumb
             title="ANC Visits"
             variant="inactive"
             onClick={handleBackClick}
             icon={Calendar}
           />
-          <AdminPageCrumbSeparator />
-          <AdminPageCrumb
+          <PageCrumbSeparator />
+          <PageCrumb
             title={editData ? "Edit ANC Visit" : "Add ANC Visit"}
             variant="active"
             icon={Calendar}
@@ -453,3 +453,4 @@ export function FollowUpView() {
     </DetailPanelCard>
   );
 }
+

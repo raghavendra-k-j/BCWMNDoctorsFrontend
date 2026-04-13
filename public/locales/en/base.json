@@ -1,6 +1,7 @@
 {
     "actions": {
         "create": "Create",
+        "add": "Add",
         "save": "Save",
         "cancel": "Cancel",
         "back": "Back",
@@ -143,8 +144,23 @@
             "description": "Please check your internet connection and try again. If the issue persists, our server may be temporarily down."
         },
         "sessionExpired": {
-            "title": "Session Expired",
-            "description": "Your session has expired. Please log in again."
+            "generic": {
+                "title": "You've Been Logged Out",
+                "description": "This happens automatically from time to time. Log in again to continue."
+            },
+            "timeout": {
+                "title": "You've Been Logged Out",
+                "description": "For security, you are automatically logged out after {{timeout}}. Log in again to continue.",
+                "descriptionWithoutTimeout": "For security, you are automatically logged out after a period of inactivity. Log in again to continue."
+            },
+            "loggedInElsewhere": {
+                "title": "You've Been Logged Out",
+                "description": "Your account was opened in another browser or device, so you've been logged out here. Log in again to continue."
+            },
+            "sessionEnded": {
+                "title": "Your Session Has Ended",
+                "description": "Your session was ended by the system or an administrator. Log in again to continue."
+            }
         }
     },
     "addressFields": {

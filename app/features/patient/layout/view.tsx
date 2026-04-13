@@ -5,7 +5,6 @@ import { PatientAppBar } from "./appbar";
 import { PatientLayoutContext } from "./context";
 import { PatientSidebar } from "./sidebar";
 import { PatientLayoutStore } from "./store";
-import "./styles.module.css";
 
 /**
  * Patient Layout - Main layout with AppBar, Sidebar, Content Area

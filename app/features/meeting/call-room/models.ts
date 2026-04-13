@@ -53,6 +53,8 @@ export enum CallExitSource {
     IN_APP_WINDOW_CONTROL = "in_app_window_control",
     /** Exit requested by the in-app meeting store itself. */
     IN_APP_STORE_EXIT = "in_app_store_exit",
+    /** Exit requested to switch from the current appointment meeting to another one. */
+    APPOINTMENT_DETAILS_SWITCH = "appointment_details_switch",
     /** Exit requested from the call-room overtime warning toast. */
     CALL_ROOM_OVERTIME_TOAST = "call_room_overtime_toast",
     /** Exit triggered after the meeting stayed empty too long. */

@@ -1,8 +1,11 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, apptDerivedUserStatuses, apptPaymentDerivedStatuses, ApptPaymentDerivedUserStatus, ApptDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
 import { apptPaymentStatusUIConfigs, apptStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
+import { apptBaseNamespace } from "@/i18n/namespaces";
 
 interface AppointmentStatusBadgeProps {
     status: ApptStatus;
@@ -155,4 +158,38 @@ export function ApptPaymentDerivedStatusBadge({
             {apptPaymentDerivedStatuses[status]}
         </Badge>
     );
+}
+
+interface LiveAnimatedStatusBadgeProps {
+    status: ApptDerivedStatus;
+    isLive: boolean;
+    className?: string;
+}
+
+/**
+ * Status badge that shows "In Progress" with pulse animation when isLive is true,
+ * otherwise shows the normal status badge.
+ */
+export function LiveAnimatedStatusBadge({ status, isLive, className }: LiveAnimatedStatusBadgeProps) {
+    const { t } = useTranslation(apptBaseNamespace);
+
+    if (isLive) {
+        return (
+            <Badge
+                variant="outline"
+                className={cn(
+                    "border-none bg-emerald-50 text-emerald-700 inline-flex items-center gap-1.5",
+                    className
+                )}
+            >
+                <span className="relative flex size-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+                </span>
+                {t("labels.inProgress")}
+            </Badge>
+        );
+    }
+
+    return <ApptDerivedStatusBadge status={status} className={className} />;
 }

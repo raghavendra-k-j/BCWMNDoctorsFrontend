@@ -10,6 +10,7 @@ import { DEFAULT_MAX_DURATION_SECONDS, DEFAULT_MIN_DURATION_SECONDS } from "./co
 import { ProcessingState } from "./processing-state";
 import type { RecordButtonCallbacks, RecordButtonConfig, RecordButtonStatus } from "./record-button.types";
 import { isRecordingActive, isRecordingIdle, isRecordingPaused, isRecordingRecording, RecordingState } from "./recording-state";
+import { showContentMismatchWarning, showNoVoiceDetectedWarning } from "./toast";
 import type { PromptProvider, Transcriber } from "./transcriber";
 import { resolvePrompt } from "./transcriber";
 import { RecordingErrorKeys } from "./translation-keys";
@@ -369,7 +370,21 @@ export class RecordButtonStore {
             }
 
             const transcribeResult = result.getData();
-            
+
+            if (transcribeResult.noVoiceDetected) {
+                showNoVoiceDetectedWarning();
+                this.callbacks.onCompletionChange?.("success");
+                this.reset();
+                return;
+            }
+
+            if (transcribeResult.contentMismatch) {
+                showContentMismatchWarning();
+                this.callbacks.onCompletionChange?.("success");
+                this.reset();
+                return;
+            }
+
             runInAction(() => {
                 this.processingState = ProcessingState.success(transcribeResult);
             });

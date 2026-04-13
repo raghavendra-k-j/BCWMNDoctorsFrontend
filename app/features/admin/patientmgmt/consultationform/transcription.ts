@@ -8,6 +8,10 @@ export function generateConsultationFormPrompt(): string {
 
 Return ONLY a valid JSON object with the fields that were mentioned. Do not include fields that were not mentioned.
 
+Always include:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
+
 CRITICAL INSTRUCTIONS:
 1. **Formatting Multi-item Lists**: If the doctor mentions multiple symptoms, complaints, diagnoses, risks, or plans, format them as a clear list separating each item with a newline.
    Example: "Patient has fever, cough and cold" -> {"symptoms": "Fever\\nCough\\nCold"}
@@ -47,7 +51,7 @@ Available form fields and their valid values:
 - followUpInstructions: string
 
 Example response:
-{"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}], "followUpValue": "5", "followUpType": "days"}
+{"noVoiceDetected": false, "contentMismatch": false, "chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}], "followUpValue": "5", "followUpType": "days"}
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }
@@ -156,24 +160,11 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
 
 // Common handler for RecordButton results in Consultation forms.
 export function handleConsultationTranscriptionResult(result: TranscribeResult, store: ConsultationFormStore) {
-    const text = result.data._text?.trim();
-    if (!text) return;
+    const data = result.data as ConsultationFormFieldValues;
+    if (Object.keys(data).length === 0) return;
 
-    try {
-        let jsonStr = text;
-        const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-        if (jsonMatch) {
-            jsonStr = jsonMatch[1].trim();
-        }
-
-        const data: ConsultationFormFieldValues = JSON.parse(jsonStr);
-        applyConsultationTranscribedData(store, data);
-        console.log("Consultation form filled from voice:", data);
-    } catch (e) {
-        console.warn("Could not parse as JSON, adding as notes:", e);
-        const current = store.visitForm.doctorNotes.value || "";
-        store.visitForm.doctorNotes.set(current + (current ? "\n\n" : "") + text);
-    }
+    applyConsultationTranscribedData(store, data);
+    console.log("Consultation form filled from voice:", data);
 }
 
 // Voice-to-Form: Generate prompt for bulk prescription entry in Prescription Tab
@@ -181,6 +172,10 @@ export function generatePrescriptionTabPrompt(): string {
     return `You are a medical assistant. Listen to the doctor dictate one or more prescriptions and extract the details.
 
 Return ONLY a valid JSON object with an array of prescriptions.
+
+Always include:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 
 Available fields for each prescription:
 - medicineName: string
@@ -191,7 +186,7 @@ Available fields for each prescription:
 - instructions: string (special instructions)
 
 Example:
-{"prescriptions": [{"medicineName": "Paracetamol", "dose": "650mg", "frequency": "SOS", "duration": "3 days", "medIntakeTiming": "after_meal"}]}
+{"noVoiceDetected": false, "contentMismatch": false, "prescriptions": [{"medicineName": "Paracetamol", "dose": "650mg", "frequency": "SOS", "duration": "3 days", "medIntakeTiming": "after_meal"}]}
 
 IMPORTANT: Return ONLY the JSON object.`;
 }
@@ -217,19 +212,8 @@ export function applyPrescriptionTabTranscribedData(store: ConsultationFormStore
 }
 
 export function handlePrescriptionTabTranscriptionResult(result: TranscribeResult, store: ConsultationFormStore) {
-    const text = result.data._text?.trim();
-    if (!text) return;
-
-    try {
-        let jsonStr = text;
-        const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-        if (jsonMatch) {
-            jsonStr = jsonMatch[1].trim();
-        }
-        const data: PrescriptionTabValues = JSON.parse(jsonStr);
-        applyPrescriptionTabTranscribedData(store, data);
-    } catch (e) {
-        console.warn("Could not parse prescription JSON:", e);
-    }
+    const data = result.data as PrescriptionTabValues;
+    if (Object.keys(data).length === 0) return;
+    applyPrescriptionTabTranscribedData(store, data);
 }
 

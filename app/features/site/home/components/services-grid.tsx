@@ -23,7 +23,10 @@ export function ServicesGrid() {
   const { services } = useSiteHomeStore();
   const { t } = useTranslation('site');
   return (
-    <section id={SECTION_ID_SERVICES} className="py-12 lg:py-16 bg-linear-to-b from-white via-slate-50 to-white">
+    <section
+      id={SECTION_ID_SERVICES}
+      className="scroll-mt-36 lg:scroll-mt-24 py-12 lg:py-16 bg-linear-to-b from-white via-slate-50 to-white"
+    >
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Stethoscope}
