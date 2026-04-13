@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useDateField, useDatePicker } from "@react-aria/datepicker"
 import { useDateFieldState, useDatePickerState } from "@react-stately/datepicker"
-import { createCalendar, CalendarDate } from "@internationalized/date"
+import { createCalendar, CalendarDate, parseDate } from "@internationalized/date"
 import type { DateValue } from "@react-aria/datepicker"
 import type { AriaDatePickerProps } from "@react-aria/datepicker"
 import { useLocale } from "@react-aria/i18n"
@@ -22,6 +22,10 @@ export interface AriaDatePickerComponentProps {
   toYear?: number
   /** Override locale to control date format. e.g. "en-US" = MM/DD/YYYY, "en-GB" = DD/MM/YYYY */
   locale?: string
+  /** Minimum selectable date as YYYY-MM-DD string */
+  min?: string
+  /** Maximum selectable date as YYYY-MM-DD string */
+  max?: string
 }
 
 function toCalDate(d: Date): CalendarDate {
@@ -39,6 +43,8 @@ export function AriaDatePicker({
   fromYear = 1900,
   toYear = new Date().getFullYear() + 10,
   locale: localeProp,
+  min,
+  max,
 }: AriaDatePickerComponentProps) {
   const [open, setOpen] = React.useState(false)
   const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => value ?? new Date())
@@ -47,11 +53,16 @@ export function AriaDatePicker({
 
   const calValue = React.useMemo(() => value ? toCalDate(value) : null, [value])
 
+  const minCalDate = React.useMemo(() => min ? parseDate(min) : undefined, [min])
+  const maxCalDate = React.useMemo(() => max ? parseDate(max) : undefined, [max])
+
   const ariaProps: AriaDatePickerProps<DateValue> = {
     value: calValue,
     onChange: (v) => onChange?.(v ? fromCalDate(v) : null),
     isDisabled: disabled,
     granularity: "day",
+    minValue: minCalDate,
+    maxValue: maxCalDate,
   }
 
   const state = useDatePickerState(ariaProps)
@@ -138,8 +149,12 @@ export function AriaDatePicker({
               month={calendarMonth}
               onMonthChange={setCalendarMonth}
               captionLayout="dropdown"
-              startMonth={new Date(fromYear, 0)}
-              endMonth={new Date(toYear, 11)}
+              startMonth={min ? new Date(minCalDate!.year, minCalDate!.month - 1) : new Date(fromYear, 0)}
+              endMonth={max ? new Date(maxCalDate!.year, maxCalDate!.month - 1) : new Date(toYear, 11)}
+              disabled={[
+                ...(min ? [{ before: new Date(minCalDate!.year, minCalDate!.month - 1, minCalDate!.day) }] : []),
+                ...(max ? [{ after: new Date(maxCalDate!.year, maxCalDate!.month - 1, maxCalDate!.day) }] : []),
+              ]}
               autoFocus
             />
           </PopoverContent>
