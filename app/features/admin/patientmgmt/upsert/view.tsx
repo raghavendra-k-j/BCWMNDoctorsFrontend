@@ -175,6 +175,7 @@ function BasicInformation() {
                                 label="Registration Date"
                                 field={store.formStore.registrationDate}
                                 required
+                                disabled={store.isSelfRegistration || (store.isUpdate && store.sessionStore.isPatientLoggedIn)}
                                 clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
                                 toYear={new Date().getFullYear()}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
@@ -186,6 +187,7 @@ function BasicInformation() {
                                 label="Registration Time"
                                 field={store.formStore.registrationTime}
                                 required
+                                disabled={store.isSelfRegistration || (store.isUpdate && store.sessionStore.isPatientLoggedIn)}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 

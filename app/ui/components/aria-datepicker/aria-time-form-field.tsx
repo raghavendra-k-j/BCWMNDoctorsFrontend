@@ -16,6 +16,7 @@ export interface AriaTimeFormFieldProps {
   description?: React.ReactNode
   className?: string
   use12Hour?: boolean
+  disabled?: boolean
 }
 
 export function AriaTimeFormField({
@@ -26,6 +27,7 @@ export function AriaTimeFormField({
   description,
   className,
   use12Hour = true,
+  disabled,
 }: AriaTimeFormFieldProps) {
   return (
     <Field className={cn("gap-1", className)}>
@@ -39,7 +41,7 @@ export function AriaTimeFormField({
           <AriaTimePicker
             value={field.value}
             onChange={(v) => { field.set(v); field.touch() }}
-            disabled={field.isDisabled}
+            disabled={disabled || field.isDisabled}
             use12Hour={use12Hour}
             className="w-full"
           />
