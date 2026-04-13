@@ -7,9 +7,9 @@ export function getPregnancyRisks(patientDetails: PatientDetails): string[] {
     if (patientDetails.age < 18 || patientDetails.age > 35) {
         risks.push("Age < 18 or Age > 35");
     }
-    if (patientDetails.bloodRhFactor?.value === RhFactor.NEGATIVE.value) {
-        risks.push("Blood Group Rh -ve");
-    }
+    // if (patientDetails.bloodRhFactor?.value === RhFactor.NEGATIVE.value) {
+    //     risks.push("Blood Group Rh -ve");
+    // }
     return risks;
 }
 
