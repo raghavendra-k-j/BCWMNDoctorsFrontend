@@ -1,5 +1,5 @@
 import { logger } from "@/core/utils/logger";
-import { me } from "@/domain/auth/services/auth-service";
+import { clearSavedAuthDetails, me } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { ApiError } from "@/infra/api/api-error";
 import { AUTH_REVALIDATE_INTERVAL_MS } from "@/features/shared/const/auth-const";
@@ -34,6 +34,9 @@ export function useAuthMonitor(store: SessionStore): UseAuthMonitorReturn {
     const [userTypeToRedirect, setUserTypeToRedirect] = useState<UserType | null>(null);
 
     const showSessionExpired = useCallback((userType: UserType | null, error: ApiError | null) => {
+        // Clear persisted auth immediately so refresh/reopen skips the stale-session dialog.
+        clearSavedAuthDetails();
+
         setUserTypeToRedirect(userType);
         setDialogData(getSessionExpiryDialogData(error));
 
