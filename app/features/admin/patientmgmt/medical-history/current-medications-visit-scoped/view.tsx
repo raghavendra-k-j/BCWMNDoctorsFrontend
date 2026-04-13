@@ -1,6 +1,7 @@
-import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
+import { baseNamespace, medHistoryNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { FilePen, ListChecks, Plus } from "lucide-react";
+import type { TFunction } from "i18next";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,30 +9,32 @@ import { PrescriptionMetaDataContext, PrescriptionMetaDataStore } from "../../pr
 import { PrescriptionView } from "../../prescription/view";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryTab } from "../models";
-import type { MedicalHistoryDataStore } from "../store";
+import { getCurrentMedicationsEmptyStateKey, type MedicalHistoryDataStore } from "../store";
 import { VisitScopedCurrentMedicationsListView } from "./list/view";
 import { CurrentMedicationsTab, CurrentMedicationsTabContext, CurrentMedicationsTabStore, useCurrentMedicationsTab } from "./store";
 
-const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
-    {
-        id: CurrentMedicationsTab.UPSERT,
-        label: "Current Visit",
-        icon: FilePen,
-        iconFg: "text-teal-600",
-        badgeBg: "bg-teal-100",
-        badgeFg: "text-teal-700",
-        hideIcon: true,
-    },
-    {
-        id: CurrentMedicationsTab.LIST,
-        label: "Previous Visits",
-        icon: ListChecks,
-        iconFg: "text-indigo-600",
-        badgeBg: "bg-indigo-100",
-        badgeFg: "text-indigo-700",
-        hideIcon: true,
-    },
-];
+function buildMedicationTabs(t: TFunction): NavTabItemConfig<CurrentMedicationsTab>[] {
+    return [
+        {
+            id: CurrentMedicationsTab.UPSERT,
+            label: t("subTabs.currentVisit", { ns: medHistoryNamespace }),
+            icon: FilePen,
+            iconFg: "text-teal-600",
+            badgeBg: "bg-teal-100",
+            badgeFg: "text-teal-700",
+            hideIcon: true,
+        },
+        {
+            id: CurrentMedicationsTab.LIST,
+            label: t("subTabs.previousVisits", { ns: medHistoryNamespace }),
+            icon: ListChecks,
+            iconFg: "text-indigo-600",
+            badgeBg: "bg-indigo-100",
+            badgeFg: "text-indigo-700",
+            hideIcon: true,
+        },
+    ];
+}
 
 export function VisitScopedCurrentMedicationsView({
     dataStore,
@@ -40,7 +43,7 @@ export function VisitScopedCurrentMedicationsView({
     dataStore: MedicalHistoryDataStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
-    const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
+    const { t } = useTranslation([medicalPrescriptionNamespace, medHistoryNamespace, baseNamespace]);
     const scopedStore = useMemo(() => new CurrentMedicationsTabStore(), []);
     const metaDataStore = useMemo(() => new PrescriptionMetaDataStore(t), [t]);
 
@@ -63,13 +66,15 @@ function ViewInner({
     dataStore: MedicalHistoryDataStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
+    const { t } = useTranslation(medHistoryNamespace);
+    const tabs = useMemo(() => buildMedicationTabs(t), [t]);
     return (
         <div className="bg-surface w-full flex flex-col h-full overflow-hidden divide-y divide-default">
             <Header
                 dataStore={dataStore}
                 tabConfig={tabConfig}
             />
-            <TabList />
+            <TabList tabs={tabs} />
             <MainContent
                 dataStore={dataStore}
             />
@@ -85,7 +90,7 @@ function Header({
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
     const scopedStore = useCurrentMedicationsTab();
-    const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
+    const { t } = useTranslation([medicalPrescriptionNamespace, medHistoryNamespace, baseNamespace]);
 
     return (
         <Observer>
@@ -113,7 +118,7 @@ function Header({
                                     onClick={() => dataStore.prescriptionStore.openAddModal()}
                                 >
                                     <Plus className="w-4 h-4 mr-1" />
-                                    {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
+                                    {t("actions.add", { ns: baseNamespace })}
                                 </Button>
                             ) : null
                         }
@@ -124,14 +129,14 @@ function Header({
     );
 }
 
-function TabList() {
+function TabList({ tabs }: { tabs: NavTabItemConfig<CurrentMedicationsTab>[] }) {
     const store = useCurrentMedicationsTab();
     return (
         <div className="flex flex-row bg-surface">
             <Observer>
                 {() => (
                     <>
-                        {MEDICATIONS_TABS.map((tab) => (
+                        {tabs.map((tab) => (
                             <NavTabItem
                                 key={tab.id}
                                 tab={tab}
@@ -150,6 +155,8 @@ function TabList() {
 
 function MainContent({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
     const store = useCurrentMedicationsTab();
+    const { t } = useTranslation(medicalPrescriptionNamespace);
+    const emptyDescription = t(getCurrentMedicationsEmptyStateKey(dataStore.visitCategory), { ns: medicalPrescriptionNamespace });
     return (
         <div className="flex-1 overflow-auto">
             <div className="w-full h-full">
@@ -159,6 +166,7 @@ function MainContent({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
                             return (
                                 <PrescriptionView
                                     store={dataStore.prescriptionStore}
+                                    emptyDescription={emptyDescription}
                                 />
                             );
                         }

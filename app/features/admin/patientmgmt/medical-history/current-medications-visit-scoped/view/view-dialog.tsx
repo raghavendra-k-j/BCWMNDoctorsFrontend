@@ -177,23 +177,25 @@ function MedicationsTable() {
                     getError={() => store.dataState.error}
                     getData={() => store.listData || []}
                     emptyRenderFn={() => (
-                        <DataTableEmpty
-                            description={t("viewDialog.emptyState", { ns: medicalPrescriptionNamespace })}
-                        />
+                        <div className="flex min-h-[16rem] w-full items-center justify-center">
+                            <DataTableEmpty messsage={t("viewDialog.emptyState", { ns: medicalPrescriptionNamespace })} hideIcon />
+                        </div>
                     )}
                     loadingRenderFn={() => <DataTableLoader />}
                     errorRenderFn={(error) => {
                         const appError = toAppError(error);
                         return (
-                            <DataTableError
-                                message={appError.message}
-                                description={appError.description}
-                                appError={appError}
-                                retryOptions={{
-                                    label: t("actions.retry", { ns: baseNamespace }),
-                                    onRetry: () => store.loadData(),
-                                }}
-                            />
+                            <div className="flex min-h-[16rem] w-full items-center justify-center">
+                                <DataTableError
+                                    message={appError.message}
+                                    description={appError.description}
+                                    appError={appError}
+                                    retryOptions={{
+                                        label: t("actions.retry", { ns: baseNamespace }),
+                                        onRetry: () => store.loadData(),
+                                    }}
+                                />
+                            </div>
                         );
                     }}
                 />

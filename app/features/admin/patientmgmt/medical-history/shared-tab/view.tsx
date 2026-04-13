@@ -87,10 +87,16 @@ function LoaderView() {
 
 function ErrorView({ appError }: { appError: AppError }) {
     const store = useSharedMedicalHistoryStore();
-    return (<PageError
-        error={appError}
-        onRetry={() => store.loadInitData()}
-    />);
+    return (
+        <div className="w-full h-full flex">
+            <Center className="w-full h-full p-8">
+                <PageError
+                    error={appError}
+                    onRetry={() => store.loadInitData()}
+                />
+            </Center>
+        </div>
+    );
 }
 
 

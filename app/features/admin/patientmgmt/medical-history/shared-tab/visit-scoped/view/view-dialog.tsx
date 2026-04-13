@@ -5,7 +5,7 @@ import { DataTableEmpty, DataTableError, DataTableLoader } from "@/features/shar
 import { DataTable } from "@/features/shared/components/datatable/data-table";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
-import { baseNamespace, medicalHistoryNamespace } from "@/i18n/namespaces";
+import { baseNamespace, medHistoryNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import {
     ActionDialog,
@@ -86,7 +86,7 @@ function DialogInner({
     columnConfig: ColumnConfig;
     title: string;
 }) {
-    const { t } = useTranslation([medicalHistoryNamespace, baseNamespace]);
+    const { t } = useTranslation([medHistoryNamespace, baseNamespace]);
 
     return (
         <ActionDialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -104,7 +104,7 @@ function DialogInner({
                     <ActionDialogCloseButton onClose={onClose} />
                 </ActionDialogHeader>
                 <ActionDialogBody className="overflow-hidden flex-1 flex flex-col">
-                    <MedHistoryTable columnConfig={columnConfig} />
+                    <MedHistoryTable columnConfig={columnConfig} title={title} />
                 </ActionDialogBody>
             </ActionDialogContent>
         </ActionDialog>
@@ -113,9 +113,13 @@ function DialogInner({
 //#endregion
 
 //#region Medical History Table
-function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
+function MedHistoryTable({ columnConfig, title }: { columnConfig: ColumnConfig; title: string }) {
     const store = useVisitMedHistoryViewDialogStore();
-    const { t } = useTranslation([medicalHistoryNamespace, baseNamespace]);
+    const { t } = useTranslation([medHistoryNamespace, baseNamespace]);
+    const emptyStateMessage = t("visitScoped.emptyState.currentVisit", {
+        ns: medHistoryNamespace,
+        label: title.toLowerCase(),
+    });
 
     const columns = useMemo((): ColumnDef<ListTableData>[] => {
         const cols: ColumnDef<ListTableData>[] = [
@@ -148,7 +152,7 @@ function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
         }
 
         if (columnConfig.showSinceColumn) {
-            const sinceLabel = columnConfig.sinceLabel ?? t("viewDialog.columns.since", { ns: medicalHistoryNamespace });
+            const sinceLabel = columnConfig.sinceLabel ?? t("viewDialog.columns.since", { ns: medHistoryNamespace });
             cols.push({
                 id: "since",
                 headerRenderFn: () => sinceLabel,
@@ -165,11 +169,11 @@ function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
         if (columnConfig.showNotesColumn) {
             cols.push({
                 id: "notes",
-                headerRenderFn: () => t("viewDialog.columns.notes", { ns: medicalHistoryNamespace }),
+                headerRenderFn: () => t("viewDialog.columns.notes", { ns: medHistoryNamespace }),
                 cellRenderFn: (row) => (
                     <OverflowCell
                         text={row.notes || "—"}
-                        label={t("viewDialog.columns.notes", { ns: medicalHistoryNamespace })}
+                        label={t("viewDialog.columns.notes", { ns: medHistoryNamespace })}
                     />
                 ),
                 width: { kind: "auto", whitespace: "nowrap", max: 200 },
@@ -179,12 +183,12 @@ function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
         if (columnConfig.showRiskColumn) {
             cols.push({
                 id: "isRisk",
-                headerRenderFn: () => t("viewDialog.columns.risk", { ns: medicalHistoryNamespace }),
+                headerRenderFn: () => t("viewDialog.columns.risk", { ns: medHistoryNamespace }),
                 cellRenderFn: (row) => {
                     if (row.isRisk) {
                         return (
                             <Badge variant="destructive">
-                                {t("viewDialog.riskBadge", { ns: medicalHistoryNamespace })}
+                                {t("viewDialog.riskBadge", { ns: medHistoryNamespace })}
                             </Badge>
                         );
                     }
@@ -197,11 +201,11 @@ function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
         if (columnConfig.showPlanOfManagementColumn) {
             cols.push({
                 id: "planOfManagement",
-                headerRenderFn: () => t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace }),
+                headerRenderFn: () => t("viewDialog.columns.planOfManagement", { ns: medHistoryNamespace }),
                 cellRenderFn: (row) => (
                     <OverflowCell
                         text={row.planOfManagement || "—"}
-                        label={t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace })}
+                        label={t("viewDialog.columns.planOfManagement", { ns: medHistoryNamespace })}
                     />
                 ),
                 width: { kind: "auto", whitespace: "nowrap", max: 200 },
@@ -223,23 +227,25 @@ function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
                     getError={() => store.dataState.error}
                     getData={() => store.listData}
                     emptyRenderFn={() => (
-                        <DataTableEmpty
-                            description={t("viewDialog.emptyState", { ns: medicalHistoryNamespace })}
-                        />
+                        <div className="flex min-h-[16rem] w-full items-center justify-center">
+                            <DataTableEmpty messsage={emptyStateMessage} hideIcon />
+                        </div>
                     )}
                     loadingRenderFn={() => <DataTableLoader />}
                     errorRenderFn={(error) => {
                         const appError = toAppError(error);
                         return (
-                            <DataTableError
-                                message={appError.message}
-                                description={appError.description}
-                                appError={appError}
-                                retryOptions={{
-                                    label: t("actions.retry", { ns: baseNamespace }),
-                                    onRetry: () => store.loadData(),
-                                }}
-                            />
+                            <div className="flex min-h-[16rem] w-full items-center justify-center">
+                                <DataTableError
+                                    message={appError.message}
+                                    description={appError.description}
+                                    appError={appError}
+                                    retryOptions={{
+                                        label: t("actions.retry", { ns: baseNamespace }),
+                                        onRetry: () => store.loadData(),
+                                    }}
+                                />
+                            </div>
                         );
                     }}
                 />

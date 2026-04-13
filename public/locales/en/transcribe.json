@@ -20,12 +20,12 @@
         },
         "notifications": {
             "maxDurationReached": {
-                "message": "Recording limit reached",
-                "description": "You've reached the maximum recording length. Tap Done to fill the form."
+                "message": "Recording Limit Reached",
+                "description": "You've reached the maximum recording length and no more can be added. Tap Done to apply your recording to the form."
             },
             "resumeBlocked": {
-                "message": "Can't continue recording",
-                "description": "You've reached the recording limit. Tap Done to fill the form."
+                "message": "Recording Already at Limit",
+                "description": "You've already reached the recording limit and can't record more. Tap Done to apply your recording to the form."
             }
         },
         "status": {
@@ -37,28 +37,28 @@
         },
         "errors": {
             "microphoneBlocked": {
-                "message": "Microphone access blocked",
-                "description": "It looks like microphone access is blocked. Please enable it in your browser settings and try again."
+                "message": "Microphone Access Blocked",
+                "description": "Microphone access is blocked in your browser and recording can't start. Enable it in your browser settings and try again."
             },
             "microphoneFailed": {
-                "message": "Couldn't access microphone",
-                "description": "We weren't able to reach your microphone. Please check your browser permissions and try again."
+                "message": "Microphone Unavailable",
+                "description": "Your microphone couldn't be accessed because it may be in use or not permitted. Check your browser permissions and try again."
             },
             "startFailed": {
-                "message": "Couldn't start recording",
-                "description": "Something went wrong while starting the recorder. Please try again."
+                "message": "Recorder Failed to Start",
+                "description": "The recorder failed to start due to an unexpected error. Please try again."
             },
             "recordingError": {
-                "message": "Recording interrupted",
-                "description": "Something went wrong during your recording. Please try again."
+                "message": "Recording Interrupted",
+                "description": "Your recording was cut off before it could finish. Please try again."
             },
             "noAudio": {
-                "message": "No audio captured",
-                "description": "Your recording appears to be empty. Please try speaking and record again."
+                "message": "No Audio Captured",
+                "description": "No audio was captured, and the recording appears to be empty. Please speak clearly into your microphone and try again."
             },
             "tooShort": {
-                "message": "Recording too short",
-                "description": "Please record for at least {{minSeconds}} seconds and try again."
+                "message": "Recording Too Short",
+                "description": "Your recording is too short to process. Please record for at least {{minSeconds}} seconds and try again."
             }
         }
     },
@@ -78,8 +78,8 @@
         },
         "errors": {
             "noForms": {
-                "message": "No forms found",
-                "description": "There are no forms on this page that support voice input."
+                "message": "No Compatible Forms Found",
+                "description": "No forms on this page support voice input. Please navigate to a page with a compatible form."
             }
         }
     },
@@ -109,16 +109,16 @@
     },
     "feedback": {
         "noChange": {
-            "title": "No Changes Applied",
-            "description": "No changes were made. The system can only update the specific fields visible on this screen. Please record again and mention the exact details for these fields."
+            "title": "No Fields Updated",
+            "description": "Nothing was updated because voice input can only fill the fields visible on this screen. Please record again and mention the specific details for those fields."
         },
         "noVoice": {
             "title": "No Voice Detected",
-            "description": "It looks like the recording was silent, or your microphone isn't working. Please check your microphone and record again."
+            "description": "The recording was silent and no voice was picked up. Check that your microphone is working and try again."
         },
         "contentMismatch": {
-            "title": "Couldn't match your recording",
-            "description": "What you said doesn't seem to match this form. Please try again with details relevant to the current form."
+            "title": "Recording Doesn't Match Form",
+            "description": "What you said doesn't match the fields on this form. Please try again with details relevant to the fields currently on screen."
         }
     }
 }
