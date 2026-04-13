@@ -52,7 +52,7 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
 - conceptionMethod: Mode of conception used (one of [${conceptionOptions}]). ONLY include if explicitly mentioned.
 - numberOfFetus: string (number, e.g., "1", "2", "3")
-- gestationalAge: string (e.g., "38W 3D", "40W", "3D")
+- gestationalAge: string (e.g., "38 W 3 D", "40 W", "3 D")
 - complications: array of objects with:
   - name: string (e.g., "Gestational Diabetes"${complicationsHint})
   - isRisk: boolean (true if mentioned as a risk)
@@ -71,7 +71,7 @@ DICTATION PATTERNS:
 
 Example 1 (Sequential):
 Input: "Number of fetus 1, baby 1 live birth normal delivery female 3200 grams, gestational age 38 weeks"
-Response: {"numberOfFetus": "1", "gestationalAge": "38W", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Normal", "gender": "female", "weight": "3200"}]}
+Response: {"numberOfFetus": "1", "gestationalAge": "38 W", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Normal", "gender": "female", "weight": "3200"}]}
 
 Example 2 (Twins):
 Input: "Number of fetus 2, baby 1 outcome live birth delivery mode forceps gender male weight 3200, baby 2 outcome live birth delivery mode vacuum gender female weight 2900, gestational diabetes, plan follow up in 6 weeks"

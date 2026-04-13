@@ -241,7 +241,6 @@ export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
                             label={recordedAtLabel}
                             field={store.gestationalAge as any}
                             disabled={true}
-
                             placeholder="-"
                         />
 
