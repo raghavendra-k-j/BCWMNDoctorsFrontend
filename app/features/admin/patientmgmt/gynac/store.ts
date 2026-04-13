@@ -9,6 +9,7 @@ import { generateVisitPrintHTML } from "./print/multipleprint";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import { toast } from "sonner";
 import i18n from "@/i18n/i18n";
 import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
 import { isMobileDevice } from "@/features/meeting/core/device-specs";
@@ -365,7 +366,9 @@ export class VisitListStore {
     );
 
     // Print using iframe
-    printWithIframe(htmlContent);
+    printWithIframe(htmlContent, () => {
+        toast.success("Saved successfully! Check your downloads.");
+    });
   }
 
   //  Load from API

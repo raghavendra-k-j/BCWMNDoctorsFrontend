@@ -205,13 +205,12 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
 
                 {/* Compact inline rows */}
                 <div className="space-y-1.5">
-                    {/* Seen By + Category badge on same line */}
-                    <div className="flex items-center justify-between gap-4 min-w-0">
-                        <div className="flex items-center gap-1 min-w-0 flex-1">
-                            <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("table.seen.label")}</span>
-                            <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
-                        </div>
-                        {record.visit_category && <CategoryBadge category={record.visit_category} />}
+                    {/* Category badge on its own line */}
+                    {record.visit_category && <div className="mb-2"><CategoryBadge category={record.visit_category} /></div>}
+                    {/* Seen By */}
+                    <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("table.seen.label")}</span>
+                        <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
                     </div>
                     {/* Mode + Next Visit on same line */}
                     <div className="flex items-center justify-between min-w-0">
