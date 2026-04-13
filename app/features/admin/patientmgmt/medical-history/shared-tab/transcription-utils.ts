@@ -45,7 +45,6 @@ export type MedicalHistoryTranscriptionItem = z.infer<typeof MedicalHistoryTrans
 
 export const MedicalHistoryTranscriptionResponseSchema = z.object({
     clearExistingData: z.boolean().optional().default(false),
-    noVoiceDetected: z.boolean().optional().default(false),
     items: z.array(MedicalHistoryTranscriptionItemSchema),
 });
 
@@ -55,13 +54,11 @@ export type MedicalHistoryTranscriptionApplyResult =
     | {
         status: "applied";
         clearExistingData: boolean;
-        noVoiceDetected: boolean;
         itemCount: number;
     }
     | {
         status: "no_change";
         clearExistingData: boolean;
-        noVoiceDetected: boolean;
         itemCount: number;
     }
     | {
@@ -158,8 +155,9 @@ CURRENT_STATE items have data already; "option" contains selected option names f
 
 Return JSON only:
 {
-  "clearExistingData": false,
   "noVoiceDetected": false,
+  "contentMismatch": false,
+  "clearExistingData": false,
   "items": [
     {
       "id": "master data id",
@@ -176,33 +174,26 @@ Return JSON only:
 
 RULES:
 1. Return only items changed by this dictation. If nothing changes, return empty items array.
-2. If audio is empty, silent, or too unclear to act on, set noVoiceDetected: true with empty items.
-3. Set clearExistingData: true only if the doctor explicitly says clear/reset/replace all/start fresh for this section.
-4. Include only explicitly mentioned conditions. Never infer or assume new ones.
-5. SINGLE_SELECT / MULTI_SELECT: use optionId(s) from MASTER_DATA, never option names.
+2. Set clearExistingData: true only if the doctor explicitly says clear/reset/replace all/start fresh for this section.
+3. Include only explicitly mentioned conditions. Never infer or assume new ones.
+4. SINGLE_SELECT / MULTI_SELECT: use optionId(s) from MASTER_DATA, never option names.
    FREE_TEXT: populate textValue only, set option: null.
-6. If an existing item's condition/text is unchanged and only supporting fields are updated, option/textValue may be null.
-7. unspecifiedOption — populate only when option is null:
+5. If an existing item's condition/text is unchanged and only supporting fields are updated, option/textValue may be null.
+6. unspecifiedOption - populate only when option is null:
    - Condition matched a valid master item with a subtype selected => null
    - Condition matched but no subtype was spoken => ""
    - Subtype was spoken but does not exist in master data => the exact spoken subtype string
-8. Set any field not updated by this dictation to null.
-9. Map supporting fields by meaning without requiring explicit labels:
+7. Set any field not updated by this dictation to null.
+8. Map supporting fields by meaning without requiring explicit labels:
    - "since 2018" / "for the past 3 years" => since
    - "high risk" / "marked as risk" => isRisk: true
    - "no longer a risk" => isRisk: false
 
 NOTES vs PLAN OF MANAGEMENT (when the doctor does not label them explicitly):
-- notes: observational or descriptive content — symptoms, history, findings, measurements, background context.
-- planOfManagement: action-oriented content — treatments, prescriptions, referrals, follow-ups, lifestyle or dietary advice given by the doctor.
+- notes: observational or descriptive content - symptoms, history, findings, measurements, background context.
+- planOfManagement: action-oriented content - treatments, prescriptions, referrals, follow-ups, lifestyle or dietary advice given by the doctor.
 - A single dictated sentence may contain both; split it and place each part in the correct field.
 - If the inferred target field is not visible, place the content in whichever of the two is visible. If neither is visible, discard.
-
-TEXT CORRECTION (apply passively to all string output values):
-- Correct obvious spelling errors (e.g. "diabetis" => "diabetes", "hypertenshun" => "hypertension").
-- Apply standard medical capitalisation (e.g. "hiv" => "HIV", "ecg" => "ECG").
-- Fix minor grammar where the meaning is unambiguous.
-- Preserve the doctor's original phrasing and intent — do not rephrase, summarise, or add information.
 
 Examples:
 - "diabetes type 2" => option: ["2"], unspecifiedOption: null
@@ -356,7 +347,6 @@ export function handleTranscriptionResult(
             return {
                 status: "no_change",
                 clearExistingData: responseData.clearExistingData,
-                noVoiceDetected: responseData.noVoiceDetected,
                 itemCount: responseData.items.length,
             };
         }
@@ -369,7 +359,6 @@ export function handleTranscriptionResult(
         return {
             status: "applied",
             clearExistingData: responseData.clearExistingData,
-            noVoiceDetected: responseData.noVoiceDetected,
             itemCount: responseData.items.length,
         };
     } catch (error) {
@@ -379,3 +368,5 @@ export function handleTranscriptionResult(
     }
 }
 //#endregion
+
+

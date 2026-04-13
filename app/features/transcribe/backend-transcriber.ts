@@ -39,16 +39,11 @@ export class BackendTranscriber implements Transcriber {
         }
 
         const responseData = response.getData();
-        
-        // We merge the transcription text into the data object so it's accessible if needed,
-        // while prioritizing the structured 'data' field from the API.
-        const resultData = {
-            _text: responseData.transcription,
-            ...responseData.data
-        };
 
         return ResEither.data({
-            data: resultData
+            data: responseData.data,
+            noVoiceDetected: responseData.noVoiceDetected,
+            contentMismatch: responseData.contentMismatch,
         });
     }
 }

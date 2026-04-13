@@ -116,6 +116,10 @@
         "noVoice": {
             "title": "No Voice Detected",
             "description": "It looks like the recording was silent, or your microphone isn't working. Please check your microphone and record again."
+        },
+        "contentMismatch": {
+            "title": "Couldn't match your recording",
+            "description": "What you said doesn't seem to match this form. Please try again with details relevant to the current form."
         }
     }
 }
