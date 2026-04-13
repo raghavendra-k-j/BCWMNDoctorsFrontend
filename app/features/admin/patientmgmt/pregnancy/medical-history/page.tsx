@@ -16,6 +16,7 @@ import { useParams } from "react-router";
 import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/store";
 import { MedicalHistoryView } from "../../medical-history/view";
 import { PregnancyMedicalHistoryContext, PregnancyMedicalHistoryStore, usePregnancyMedicalHistoryStore } from "./store";
+import { useOptPatientDetailsStore } from "@/features/common/profile-view/context";
 
 export default function PregnancyMedicalHistory() {
     const params = useParams<{ patientId: string }>();
@@ -59,6 +60,14 @@ function PageInner() {
     const store = usePregnancyMedicalHistoryStore();
     const recordingController = useRecordingNavigationController();
     const { t } = useTranslation([medHistoryNamespace, baseNamespace]);
+    const patientDetailsStore = useOptPatientDetailsStore();
+
+    const handleSave = async () => {
+        const success = await store.saveAll();
+        if (success) {
+            await patientDetailsStore?.refreshDrugAllergiesSummary();
+        }
+    };
 
     return (
         <AdminContainer scrollable={false}>
@@ -77,7 +86,7 @@ function PageInner() {
                     {/* Save Button: Shown When the user has edit permission */}
                     {!store.medicalHistoryDataStore.readOnly && <Observer>
                         {() => (<Button
-                            onClick={() => store.saveAll()}
+                            onClick={handleSave}
                             disabled={store.saveState.isLoading}
                             loading={store.saveState.isLoading}
                         >

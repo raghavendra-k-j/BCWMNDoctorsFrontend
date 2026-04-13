@@ -45,6 +45,7 @@ export class PregnancyMedicalHistoryStore {
             patientId: patientId,
             visitCategory: this.visitCategory,
             visitHeaderId: null,
+            previousVisitHeaderId: null,
             visitId: null,
             pregnancyEpisodeId: "1", //TODO:(RKJ) Fix the pregnancy episode id after fixing the patient details store
         }));
@@ -53,7 +54,7 @@ export class PregnancyMedicalHistoryStore {
         });
     }
 
-    async saveAll() {
+    async saveAll(): Promise<boolean> {
         try {
             logger.debug("PregnancyMedicalHistoryStore.saveAll() called");
             runInAction(() => {
@@ -86,6 +87,7 @@ export class PregnancyMedicalHistoryStore {
             });
             successToast("Medical history saved successfully");
             await this.medicalHistoryDataStore.reloadAll();
+            return true;
         }
         catch (e) {
             logger.error("Save All", e);
@@ -94,6 +96,7 @@ export class PregnancyMedicalHistoryStore {
                 this.saveState = DataState.error(appError);
             });
             errorToast(appError.message, { description: appError.description });
+            return false;
         }
     }
 }

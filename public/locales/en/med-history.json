@@ -28,6 +28,19 @@
             "stayHere": "Stay here"
         }
     },
+    "voiceWarning": {
+        "noOption": "Voice recognised \"{{name}}\" but did not specify which option. Please select one manually.",
+        "unrecognizedOption": "Voice mentioned \"{{option}}\" for \"{{name}}\" but it doesn't match any available option. Please select the correct option."
+    },
+    "voiceIssue": {
+        "noOption": "No option specified",
+        "unrecognizedOption": "Unrecognised option \"{{option}}\""
+    },
+    "unresolvedDialog": {
+        "title": "Unresolved Voice Items",
+        "description": "The following items were recognised by voice but could not be matched to an option. Please resolve them before switching tabs.",
+        "action": "OK, I'll fix them"
+    },
     "viewDialog": {
         "columns": {
             "since": "Since",

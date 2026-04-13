@@ -184,7 +184,7 @@ export class GynacAddStore {
     });
   }
 
-  async submit(onSuccess: () => void) {
+  async submit(onSuccess: () => void | Promise<void>) {
     logger.debug("Submitting gynac visit");
     this.clearSubmitError();
     const isFormValid = this.form.validateForm();
@@ -249,7 +249,7 @@ export class GynacAddStore {
       });
       successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
-      onSuccess();
+      await onSuccess();
     } catch (error) {
       logger.error("Error submitting gynac visit:", error);
       const appError = toAppError(error);
@@ -289,10 +289,12 @@ export class GynacAddStore {
 
   setupMedicalHistoryDataProvider() {
     const visitHeaderId = this.isEdit ? this.visitHeaderId!.toString() : null;
+    const previousVisitHeaderId = this.previousVisitData?.visitHeaderEntity?.visitHeaderId?.toString() ?? null;
     const dataProviders = buildDataProviders({
       patientId: this.currentPatientId,
       visitCategory: VisitInternalCategory.GYNAE,
       visitHeaderId: visitHeaderId,
+      previousVisitHeaderId: previousVisitHeaderId,
       visitId: this.currentVisitId?.toString() ?? null,
       pregnancyEpisodeId: null,
     });

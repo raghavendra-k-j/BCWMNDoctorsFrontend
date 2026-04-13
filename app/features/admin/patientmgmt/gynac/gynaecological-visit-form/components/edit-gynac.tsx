@@ -19,6 +19,7 @@ import { GynacAddStore } from '../stores/gynac-add-store'
 
 // Restructured Imports
 import { PageForbidden } from '@/features/common/shared/components/page-forbidden'
+import { useOptPatientDetailsStore } from '@/features/common/profile-view/context'
 import { useVisitApptStore } from '../../../components/visit-appt/store'
 import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
@@ -98,6 +99,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
   const sessionStore = useSessionStore()
+  const patientDetailsStore = useOptPatientDetailsStore()
 
   // Permission check: User must have edit permission to access this page
   if (!canEditGynaeVisit(sessionStore.adminUser?.sessionRole)) {
@@ -137,7 +139,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     //  Pass navigation callback to submit
-    await store.submit(() => {
+    await store.submit(async () => {
+      // Refresh drug allergies summary in sidebar after saving medical history
+      await patientDetailsStore?.refreshDrugAllergiesSummary()
       // Navigate back using the same logic as the back button
       if (onBack) {
         onBack()

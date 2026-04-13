@@ -405,6 +405,8 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                             clearOptionLabel={item.noOptionLabel ?? "Select Option"}
                             clearOptionPosition={item.noOptionPosition ?? "TOP"}
                             disabled={store.readOnly}
+                            warningMessage={item.unresolvedVoiceMessage}
+                            onDismissWarning={() => item.dismissUnresolvedVoiceOption()}
                         />
                     );
                 }}

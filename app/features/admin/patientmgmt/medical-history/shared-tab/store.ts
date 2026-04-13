@@ -67,6 +67,8 @@ export class SharedMedicalHistoryStore {
             selectedCount: computed,
             requiresSelectionBeforeLeave: computed,
             hasUnsavedChanges: computed,
+            unresolvedVoiceItems: computed,
+            hasBlockingUnresolvedVoice: computed,
             setEditableData: action,
             setNoDataAnswer: action,
             setShowOnlySelected: action,
@@ -104,14 +106,30 @@ export class SharedMedicalHistoryStore {
     }
 
     /**
-     * Items visible in the table:
-     * 1. Default items (displayDefault=true) — always shown, sorted by displayOrder
-     * 2. Non-default items that have patient data (patientMedicalHistoryId != null) — shown sorted by createdAt
-     * 3. Non-default items manually added via the search bar during this session
-     * 4. When showOnlySelected is true, only selected items are shown
+     * Items visible in the table.
+     *
+     * An item is shown if ANY of the following is true:
+     * 1. displayDefault          — always-shown default rows, sorted by displayOrder
+     * 2. isSelected              — has a value selected (any input type), so it belongs in the view
+     * 3. patientMedicalHistoryId — previously saved patient data exists for this item
+     * 4. isManuallyAdded         — user explicitly added it via the footer search bar this session
+     * 5. isVoiceFlaggedVisible   — voice transcription recognized this item but could NOT match the
+     *                               spoken subtype to any known dropdown option. Without this flag,
+     *                               such items would be invisible (unselected, no patient data, not
+     *                               default, not manually added) and the doctor would never see the
+     *                               unresolved warning. The flag is cleared once the doctor resolves
+     *                               the conflict (picks an option, dismisses, or clears the item).
+     *
+     * When showOnlySelected is true, the result is further filtered to only selected items.
      */
     get visibleEditableData() {
-        let items = this._editableData.filter(item => item.displayDefault || item.isSelected || item.patientMedicalHistoryId != null || item.isManuallyAdded);
+        let items = this._editableData.filter(item =>
+            item.displayDefault
+            || item.isSelected
+            || item.patientMedicalHistoryId != null
+            || item.isManuallyAdded
+            || item.isVoiceFlaggedVisible
+        );
 
         // Filter to show only selected items when toggle is on
         if (this.showOnlySelected) {
@@ -123,11 +141,23 @@ export class SharedMedicalHistoryStore {
 
     /**
      * Items that can be searched and added via the footer search bar.
-     * These are non-default items that are NOT already visible
-     * (i.e., they have no patient data and haven't been manually added yet).
+     *
+     * An item is searchable only if ALL of the following are true:
+     * - NOT displayDefault          — default items are always shown, not searched
+     * - NO patient data             — items with existing data are already visible in the table
+     * - NOT manually added          — already visible via the table, no need to re-add
+     * - NOT voice-flagged visible   — already shown in the table because voice transcription
+     *                                  flagged it. Including it here would create a duplicate:
+     *                                  the same item would appear both in the table (with an
+     *                                  unresolved warning) and as a searchable option.
      */
     get searchableItems() {
-        return this._editableData.filter(item => !item.displayDefault && item.patientMedicalHistoryId == null && !item.isManuallyAdded);
+        return this._editableData.filter(item =>
+            !item.displayDefault
+            && item.patientMedicalHistoryId == null
+            && !item.isManuallyAdded
+            && !item.isVoiceFlaggedVisible
+        );
     }
 
     /**
@@ -156,6 +186,16 @@ export class SharedMedicalHistoryStore {
         }
 
         return this.getCurrentSnapshot() !== this.baselineSnapshot;
+    }
+
+    // Returns items that have an unresolved transcription option needing user action
+    get unresolvedVoiceItems() {
+        return this._editableData.filter(item => item.hasUnresolvedVoiceOption);
+    }
+
+    // Blocks save/submit while any transcription conflicts remain unresolved
+    get hasBlockingUnresolvedVoice() {
+        return this.unresolvedVoiceItems.length > 0;
     }
 
     setNoDataAnswer(value: NoDataAnswer) {

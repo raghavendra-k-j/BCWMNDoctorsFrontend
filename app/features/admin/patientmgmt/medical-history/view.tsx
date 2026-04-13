@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { medHistoryNamespace } from "@/i18n/namespaces";
 import { useConfirmDialog } from "@/ui/components/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/ui/components/alert-dialog";
+import type { MedicalHistoryEditable } from "./medical-history-editable";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
@@ -24,6 +26,7 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
     const resolvedRecordingController = recordingController ?? internalRecordingController;
     const { t } = useTranslation(medHistoryNamespace);
     const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+    const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
 
     useEffect(() => {
         dataStore.mount();
@@ -38,6 +41,12 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
 
     const handleTabCommit = async (nextTab: MedicalHistoryTab) => {
         const currentSharedStore = dataStore.getSharedStoreForTab(activeTab);
+
+        // Block tab switch if there are unresolved voice transcription items
+        if (currentSharedStore?.hasBlockingUnresolvedVoice) {
+            setUnresolvedVoiceItems(currentSharedStore.unresolvedVoiceItems);
+            return;
+        }
 
         if (currentSharedStore?.requiresSelectionBeforeLeave) {
             const confirmed = await confirm({
@@ -76,6 +85,11 @@ export function MedicalHistoryView({ dataStore, recordingController }: MedHistor
             />
             {recordingTabGuard.dialog}
             <ConfirmDialogComponent />
+            <UnresolvedVoiceDialog
+                items={unresolvedVoiceItems}
+                onClose={() => setUnresolvedVoiceItems([])}
+                t={t}
+            />
         </div>
     );
 }
@@ -129,4 +143,58 @@ function MedicalHistoryTabContent({
         default:
             return null;
     }
+}
+
+function UnresolvedVoiceDialog({
+    items,
+    onClose,
+    t,
+}: {
+    items: MedicalHistoryEditable[];
+    onClose: () => void;
+    t: ReturnType<typeof useTranslation>["t"];
+}) {
+    return (
+        <AlertDialog open={items.length > 0} onOpenChange={(open) => !open && onClose()}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{t("unresolvedDialog.title")}</AlertDialogTitle>
+                    <AlertDialogDescription asChild>
+                        <div>
+                            <p className="mb-3">{t("unresolvedDialog.description")}</p>
+                            <ul className="list-disc pl-5 space-y-1">
+                                {items.map((item) => (
+                                    <li key={item.medicalHistoryMasterId} className="text-sm text-amber-700">
+                                        <span className="font-medium">{item.name}</span>
+                                        {item.unresolvedVoiceIssue && (
+                                            <span className="text-amber-600"> — {renderHighlightedVoiceIssue(item.unresolvedVoiceIssue)}</span>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogAction onClick={onClose}>
+                        {t("unresolvedDialog.action")}
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
+
+function renderHighlightedVoiceIssue(issue: string): React.ReactNode {
+    const parts = issue.split(/("[^"]*")/);
+    return parts.map((part, i) => {
+        if (part.startsWith('"') && part.endsWith('"')) {
+            return (
+                <strong key={i} className="font-semibold">
+                    {part}
+                </strong>
+            );
+        }
+        return part;
+    });
 }

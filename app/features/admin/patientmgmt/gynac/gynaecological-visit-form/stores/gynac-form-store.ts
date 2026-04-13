@@ -570,14 +570,14 @@ export class GynacFormStore {
             items: store.getUpsertItems(),
         });
 
-        // PERSONAL_HISTORY is visit-specific (requires visitId)
-        // Other categories are patient-level (visitId should be null)
+        const visitScopedVisitId = this.parentStore.currentVisitId?.toString() || null;
+
         return [
-            buildReq(this.parentStore.medicalHistoryStore.pastMedicalHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.surgicalHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.familyHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.personalHistoryStore, this.parentStore.currentVisitId?.toString() || null),
-            buildReq(this.parentStore.medicalHistoryStore.drugAllergiesStore, null),
+            buildReq(this.parentStore.medicalHistoryStore.pastMedicalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.surgicalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.familyHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.personalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.drugAllergiesStore, visitScopedVisitId),
         ];
     }
     //endregion

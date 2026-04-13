@@ -11,4 +11,5 @@ export const getMaxDisplayOrderEndpoint = (category: string) => `dev/api/med-his
 export const batchUpsertPatientMedHistoryEndpoint = () => `dev/api/patient-med-history/batch-upsert`;
 export const queryPatientMedHistoryEndpoint = () => `dev/api/patient-med-history/query`;
 export const patientVisitCategorySummaryEndpoint = (patientId: string, visitCategory: string, medHistoryCategory: string, excludeVisitId?: string) => `dev/api/patient-med-history/visit-category-summary/${patientId}/${visitCategory}/${medHistoryCategory}${excludeVisitId ? `?excludeVisitId=${excludeVisitId}` : ''}`;
+export const patientDrugAllergiesEndpoint = (patientId: string) => `dev/api/patient-med-history/drug-allergies/${patientId}`;
 //#endregion

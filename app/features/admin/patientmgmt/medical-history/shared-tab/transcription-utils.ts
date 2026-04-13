@@ -227,6 +227,8 @@ function getEditableDataSnapshot(editableData: MedicalHistoryEditable[]): string
             isRisk: item.isRisk.value,
             notes: item.notes,
             planOfManagement: item.planOfManagement,
+            unresolvedVoiceOption: item.unresolvedVoiceOption,
+            isVoiceFlaggedVisible: item.isVoiceFlaggedVisible,
         }))
     );
 }
@@ -304,6 +306,7 @@ export function handleTranscriptionResult(
                 }
 
                 let hasValue = false;
+                let hasUnresolvedOption = false;
 
                 if (editableItem.inputType === MedicalHistoryInputType.FREE_TEXT) {
                     if (item.textValue != null) {
@@ -325,9 +328,16 @@ export function handleTranscriptionResult(
                     }
 
                     hasValue = editableItem.selectedOptionIds.length > 0;
+                    hasUnresolvedOption = item.unspecifiedOption !== undefined && item.unspecifiedOption !== null;
+                    if (!hasValue && hasUnresolvedOption) {
+                        editableItem.markAsVoiceFlaggedVisible();
+                        editableItem.setUnresolvedVoiceOption(item.unspecifiedOption ?? null);
+                    } else {
+                        editableItem.setUnresolvedVoiceOption(null);
+                    }
                 }
 
-                if (!hasValue) {
+                if (!hasValue && !hasUnresolvedOption) {
                     continue;
                 }
 
