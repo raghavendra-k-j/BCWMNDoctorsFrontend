@@ -548,7 +548,6 @@ function BleedingSection() {
                                         )}
                                     </Observer>
                                 </div>
-
                             </div>
                         </FormSectionContent>
                     </FormCardSection>
@@ -634,6 +633,18 @@ function OtherDetailsSection() {
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
+                    />
+
+                    <TextareaFormField
+                        id="input-coital-history"
+                        className="col-span-12"
+                        label={t("menstrual.details.coital.history")}
+                        field={store.formStore.coitalHistory}
+                        placeholder="Enter coital history..."
+                        rows={3}
+                        maxLength={500}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(500)]}
                     />
                 </div>
             </FormSectionContent>

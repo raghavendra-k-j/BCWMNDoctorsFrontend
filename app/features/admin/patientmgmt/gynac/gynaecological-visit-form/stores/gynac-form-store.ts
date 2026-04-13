@@ -59,6 +59,7 @@ export class GynacFormStore {
     interMenstrualBleeding!: FieldState<string | null>;
     postCoitalBleeding!: FieldState<string | null>;
     menstrualComments!: FieldState<string>;
+    coitalHistory!: FieldState<string>;
     //endregion
 
     //region Presenting Complaints Additional Fields
@@ -203,6 +204,7 @@ export class GynacFormStore {
         this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "");
         this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
         this.menstrualComments = this.form.field<string>("menstrualComments", "");
+        this.coitalHistory = this.form.field<string>("coitalHistory", "");
 
         // Presenting Complaints Additional
         this.micturition = this.form.field<string[]>("micturition", []);
@@ -394,6 +396,7 @@ export class GynacFormStore {
             this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
             this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
             this.menstrualComments.set(gyn.menstrualComments || "");
+            this.coitalHistory.set(gyn.coitalHistory || "");
             this.micturition.set(gyn.micturition || []);
             this.micturitionComments.set(gyn.micturitionComments || "");
             this.bowels.set(gyn.bowels || null);
@@ -535,6 +538,7 @@ export class GynacFormStore {
             interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
             postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
             menstrualComments: this.menstrualComments.value,
+            coitalHistory: this.coitalHistory.value,
             micturition: this.micturition.value || undefined,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,

@@ -101,6 +101,7 @@ Available form fields and their valid values:
 - durationOfPain: array of strings from [${PainDuration.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - interMenstrualBleeding: one of ["yes", "no"]
 - postCoitalBleeding: one of ["yes", "no"]
+- coitalHistory: string (sexual/coital history details)
 
 **Other Details:**
 - micturition: one of [${MicturitionStatus.values.map(o => `"${o.value}"`).join(', ')}]
@@ -251,10 +252,11 @@ export interface GynacFormFieldValues {
   durationOfPain?: string[];
   interMenstrualBleeding?: string;
   postCoitalBleeding?: string;
+  coitalHistory?: string;
   micturition?: string;
   micturitionComments?: string;
   bowels?: string;
-  bowelsComments?: string;
+  bowelComments?: string;
   recentWeightChange?: string;
   recentWeightChangeComments?: string;
   height?: string;
@@ -511,10 +513,11 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
   if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding.toLowerCase());
   if (data.postCoitalBleeding) store.postCoitalBleeding.set(data.postCoitalBleeding.toLowerCase());
+  if (data.coitalHistory) store.coitalHistory.set(data.coitalHistory);
   if (data.micturition) store.micturition.set(data.micturition);
   if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
   if (data.bowels) store.bowels.set(data.bowels);
-  if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
+  if (data.bowelComments) store.bowelsComments.set(data.bowelComments);
   if (data.recentWeightChange) store.recentWeightChange.set(data.recentWeightChange);
   if (data.recentWeightChangeComments) store.recentWeightChangeComments.set(data.recentWeightChangeComments);
 

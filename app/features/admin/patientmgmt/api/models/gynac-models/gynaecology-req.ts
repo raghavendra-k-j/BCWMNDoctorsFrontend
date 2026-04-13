@@ -26,6 +26,7 @@ export const GynaecologyReqSchema = z.object({
     interMenstrualSpotting: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
     postcoitalBleeding: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
     menstrualComments: z.string().nullish(),
+    coitalHistory: z.string().nullish(),
     micturition: z.preprocess(toStringArray, z.array(z.string()).nullish()).nullish(),
     bowels: z.string().nullish(),
     weightChanges: z.string().nullish(),

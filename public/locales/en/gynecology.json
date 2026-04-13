@@ -71,6 +71,9 @@
                 "coital": {
                     "bleeding": "Post Coital Bleeding (PCB)"
                 }
+            },
+            "coital": {
+                "history": "Coital History"
             }
         }
     },
@@ -90,7 +93,8 @@
             "bowels": {
                 "comments": "Bowels Comments",
                 "label": "Bowels"
-            }
+            },
+            "comments": "Other Details Notes"
         }
     },
     "physical": {
