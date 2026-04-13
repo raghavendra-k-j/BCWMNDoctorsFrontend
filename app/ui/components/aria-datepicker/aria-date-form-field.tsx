@@ -18,6 +18,7 @@ export interface AriaDateFormFieldProps {
   clearText?: string
   fromYear?: number
   toYear?: number
+  disabled?: boolean
 }
 
 export function AriaDateFormField({
@@ -31,6 +32,7 @@ export function AriaDateFormField({
   clearText = "Clear",
   fromYear,
   toYear,
+  disabled,
 }: AriaDateFormFieldProps) {
   return (
     <Field className={cn("gap-1", className)}>
@@ -41,7 +43,7 @@ export function AriaDateFormField({
         </FieldLabel>
         {clearable && (
           <Observer>
-            {() => field.value ? (
+            {() => field.value && !(disabled || field.isDisabled) ? (
               <button
                 type="button"
                 onClick={() => field.set(null)}
@@ -59,7 +61,7 @@ export function AriaDateFormField({
           <AriaDatePicker
             value={field.value}
             onChange={(v) => { field.set(v); field.touch() }}
-            disabled={field.isDisabled}
+            disabled={disabled || field.isDisabled}
             className="w-full"
             fromYear={fromYear}
             toYear={toYear}
