@@ -18,9 +18,8 @@ export const StaffUpsertReqSchema = z.object({
     phone: optionalString,
     gender: z.string(),
 
-    // Profile & Auth
+    // Profile
     showProfilePicture: z.boolean().nullable(),
-    password: optionalString,
 
     //  Doctor Details
     doctorDetails: z.object({

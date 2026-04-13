@@ -24,6 +24,9 @@ import { patientNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
 import { canCreateMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
 import { MAX_FACILITY_NAME_LENGTH, MAX_FILE_NAME_LENGTH } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { DateInput } from "@/ui/components/date-input/date-input";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
+import { cn } from "@/ui/utils/cn";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -131,13 +134,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                     <Label>
                                         {store.t("performed_date_label", { ns: patientNamespace })}<span className="text-destructive">*</span>
                                     </Label>
-                                    <Input
-                                        type="date"
-                                        value={store.modalDateOfTest}
-                                        onChange={(e) => store.setModalDateOfTest(e.target.value)}
-                                        onBlur={() => store.markTouched("dateOfTest")}
-                                        max={new Date().toISOString().split("T")[0]}
-                                        className={showError("dateOfTest") ? "border-destructive" : ""}
+                                    <DateInput
+                                        value={store.modalDateOfTest ? new Date(store.modalDateOfTest) : null}
+                                        onDateChange={(v) => store.setModalDateOfTest(v ? formatLocalDateIso(v) : "")}
+                                        className={cn("w-full", showError("dateOfTest") ? "border-destructive" : "")}
                                     />
                                     {showError("dateOfTest") && (
                                         <div className="flex items-center gap-1 text-destructive text-sm">

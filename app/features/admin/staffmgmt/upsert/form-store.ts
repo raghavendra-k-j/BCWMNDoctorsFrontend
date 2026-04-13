@@ -4,7 +4,7 @@ import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import type { StaffUpsertReq } from "@/domain/usermgmt/models/staff-upsert-models";
 import { StaffUpsertReqSchema } from "@/domain/usermgmt/models/staff-upsert-models";
 import { differenceInYears } from "date-fns";
-import { buildEmailValidator, buildNamePartValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
+import { buildEmailValidator, buildNamePartValidator, buildNotNullValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildSpecialityValidator, buildUsernameValidator } from "@/domain/validation/staff-validations";
 import { baseNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
 import type { FieldState } from "@/ui/forms/field-state";
@@ -33,7 +33,6 @@ export class StaffFormStore {
     phone!: FieldState<string>;
     email!: FieldState<string>;
     role!: FieldState<StaffRoleBase | null>;
-    password!: FieldState<string>;
     showProfilePicture!: FieldState<boolean>;
 
     // Doctor Specific Fields
@@ -99,13 +98,6 @@ export class StaffFormStore {
             validator: buildNotNullValidator(this.t('validation.role.required', { ns: staffMgmtNamespace })),
         });
         this.role.setDisabled(this.parentStore.isUpdate);
-
-        this.password = this.form.field<string>("password", "", {
-            validator: buildPasswordValidator({
-                label: this.t('fields.password.label', { ns: staffMgmtNamespace }),
-                required: () => !this.parentStore.isUpdate
-            }),
-        });
 
         this.showProfilePicture = this.form.field<boolean>("showProfilePicture", true, {});
 
@@ -201,7 +193,6 @@ export class StaffFormStore {
             phone: this.phone.value,
             gender: this.gender.value!.value,
             roleId: this.role.value!.roleId,
-            password: this.password.value,
             showProfilePicture: this.showProfilePicture.value,
         };
 

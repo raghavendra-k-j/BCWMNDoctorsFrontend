@@ -27,7 +27,9 @@ import { useMeetingStore } from "../context";
 import { useOptionalInAppMeetingStore } from "../in-app";
 import { isMobileDevice, MobileCameraFacingMode } from "../core/device-specs";
 import { MediaDeviceState, MeetingViewMode } from "../models";
-import { OpenedCallPanel } from "./models";
+import { createUserExitRequest } from "./call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy, OpenedCallPanel } from "./models";
+import { requestConfirmedInAppExit } from "./request-confirmed-in-app-exit";
 import { useCallRoomStore } from "./store";
 
 const BUTTON_SIZE_CLASS = "size-10 @sm:size-11 @md:size-12";
@@ -52,24 +54,37 @@ export function CallRoomFooter({ className }: { className?: string }) {
     const isDoctor = callRoomStore.localParticipant.role === AttendeeRole.DOCTOR;
 
     const handleEndCall = async () => {
+        if (isInAppMode && isDoctor && inAppStore) {
+            requestConfirmedInAppExit({
+                t,
+                inAppStore,
+                callRoomStore,
+                source: CallExitSource.CALL_ROOM_FOOTER,
+            });
+            return;
+        }
+
         if (!isDoctor) {
             // Patient - show confirmation toast
-            showEndCallConfirmationToast(t, async () => {
-                await callRoomStore.leave({ shouldEndMeeting: false });
+            showEndCallConfirmationToast(t, () => {
+                void callRoomStore.requestCallExit(
+                    createUserExitRequest({
+                        source: CallExitSource.CALL_ROOM_FOOTER,
+                        shouldEndMeeting: false,
+                        closePolicy: InAppClosePolicy.NEVER,
+                    })
+                );
             });
-        } else {
-            // Doctor - check if minimized
-            const isMinimizedDoctor = inAppStore && inAppStore.isMinimized;
-            if (isMinimizedDoctor) {
-                // Set explicit close flag for PostCallView to handle
-                inAppStore.setExplicitDoctorClose(true);
-            }
-            await callRoomStore.leave({ shouldEndMeeting: true });
-            // Close in-app view immediately for minimized doctor (prevents post-call from showing)
-            if (isMinimizedDoctor) {
-                inAppStore.close();
-            }
+            return;
         }
+
+        await callRoomStore.requestCallExit(
+            createUserExitRequest({
+                source: CallExitSource.CALL_ROOM_FOOTER,
+                shouldEndMeeting: true,
+                closePolicy: InAppClosePolicy.NEVER,
+            })
+        );
     };
 
     return (

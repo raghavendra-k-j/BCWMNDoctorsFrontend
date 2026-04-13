@@ -13,6 +13,7 @@ export const adminCreateStaffRoute = "/admin/staffs/new";
 export const adminCreateDoctorRoute = "/admin/doctors/new";
 export const adminRolesListRoute = "/admin/roles";
 export const adminMyProfileRoute = "/admin/my-profile";
+export const adminMyProfileProfileRoute = "/admin/my-profile/profile";
 //#endregion
 
 //#region Appointment Routes

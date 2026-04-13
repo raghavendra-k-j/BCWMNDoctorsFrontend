@@ -159,7 +159,7 @@ export function useObstetricHistoryColumns({
       ...(canView || canEdit ? [{
         id: "actions",
         sticky: "right" as const,
-        headerRenderFn: () => t("table.columns.actions"),
+        headerRenderFn: () => "",
         cellRenderFn: (row: ObstetricHistoryRow) => (
           <ActionCell
             actions={[

@@ -187,7 +187,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "Action",
                     sticky: "right",
                     width: { kind: "flex", min: 0 },
-                    headerRenderFn: () => t("table.actions"),
+                    headerRenderFn: () => "",
                     cellRenderFn: (anc) => (
                         <Observer>
                             {() => (

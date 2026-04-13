@@ -3,6 +3,8 @@ import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { makeObservable, observable, runInAction } from "mobx";
 import { showMeetingOvertimeToast } from "../components/toast";
 import { formatApptTime } from "../ui-utils";
+import { createUserExitRequest } from "./call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy } from "./models";
 import { formatDurationHuman, formatDurationMs } from "./meeting-timer-utils";
 import type { CallRoomStore } from "./store";
 
@@ -145,7 +147,13 @@ export class MeetingTimerStore {
         showMeetingOvertimeToast(
             this.callRoomStore.t,
             this.formattedScheduledDuration,
-            () => this.callRoomStore.leave()
+            () => this.callRoomStore.requestCallExit(
+                createUserExitRequest({
+                    source: CallExitSource.CALL_ROOM_OVERTIME_TOAST,
+                    shouldEndMeeting: true,
+                    closePolicy: InAppClosePolicy.NEVER,
+                })
+            )
         );
 
         logger.debug("Overtime toast shown to doctor");

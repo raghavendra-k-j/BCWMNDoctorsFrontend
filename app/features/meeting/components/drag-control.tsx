@@ -9,8 +9,11 @@ import { observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useOptionalInAppMeetingStore } from "../in-app";
+import { createUserExitRequest } from "../call-room/call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy } from "../call-room/models";
+import { requestConfirmedInAppExit } from "../call-room/request-confirmed-in-app-exit";
 import { useOptionalCallRoomStore } from "../call-room/store";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { showEndCallConfirmationToast } from "./toast";
 
 interface WindowControlButtonProps {
@@ -76,6 +79,18 @@ export const DragHandle = observer(function DragHandle() {
         }
     };
 
+    const requestWindowExit = async () => {
+        if (!callRoomStore || !inAppStore) return;
+
+        await callRoomStore.requestCallExit(
+            createUserExitRequest({
+                source: CallExitSource.IN_APP_WINDOW_CONTROL,
+                shouldEndMeeting: callRoomStore.participantStore.isCurrentParticipantDoctor,
+                closePolicy: inAppStore.isMinimized ? InAppClosePolicy.IF_MINIMIZED : InAppClosePolicy.NEVER,
+            })
+        );
+    };
+
     // Auto-navigate doctor to patient profile on first minimize
     // Skip if minimize was triggered by user's explicit navigation click (hasNavigationIntent)
     useEffect(() => {
@@ -132,20 +147,30 @@ export const DragHandle = observer(function DragHandle() {
                     {/* End call/close button - shown in both minimized and maximized */}
                     <WindowControlButton
                         onClick={() => {
+                            if (!inAppStore) {
+                                return;
+                            }
+
                             if (isInCall) {
-                                // In active call
-                                if (!inAppStore.isMaximized) {
+                                if (callRoomStore?.participantStore.isCurrentParticipantDoctor) {
+                                    requestConfirmedInAppExit({
+                                        t,
+                                        inAppStore,
+                                        callRoomStore,
+                                        source: CallExitSource.IN_APP_WINDOW_CONTROL,
+                                        closeWindowAfterConfirm: true,
+                                    });
+                                } else if (!inAppStore.isMaximized) {
+                                    // In active call
                                     // Minimized - show confirmation toast
                                     inAppStore.setEndCallToastActive(true);
                                     showEndCallConfirmationToast(t, async () => {
-                                        if (callRoomStore) {
-                                            await callRoomStore.leave();
-                                        }
+                                        await requestWindowExit();
                                         inAppStore.close();
                                     });
                                 } else {
                                     // Already maximized - end directly (no toast needed)
-                                    callRoomStore?.leave();
+                                    void requestWindowExit();
                                     inAppStore.close();
                                 }
                             } else {

@@ -221,8 +221,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <div className="flex gap-2">
                                             <DateInput
                                                 className="flex-1"
-                                                value={store.startDateValue}
-                                                onDateChange={(date) => {
+                                                value={store.startDateValue}                                                onDateChange={(date) => {
                                                     runInAction(() => {
                                                         store.startDateValue = date;
                                                     });
@@ -267,11 +266,11 @@ export function ApptAdvancedFilterDrawer() {
                                                     }
 
                                                     runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
                                                         store.syncDateFilterTabs();
                                                     });
                                                 }}
-                                                placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -281,6 +280,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.start && <div className="mt-1"><FieldError>{store.apptDateError.start}</FieldError></div>}
                                     </div>
 
                                     {store.useApptTime && <div className="my-0.5" />}
@@ -293,8 +293,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <div className="flex gap-2">
                                             <DateInput
                                                 className="flex-1"
-                                                value={store.endDateValue}
-                                                onDateChange={(date) => {
+                                                value={store.endDateValue}                                                onDateChange={(date) => {
                                                     runInAction(() => {
                                                         store.endDateValue = date;
                                                     });
@@ -339,11 +338,11 @@ export function ApptAdvancedFilterDrawer() {
                                                     }
 
                                                     runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
                                                         store.syncDateFilterTabs();
                                                     });
                                                 }}
-                                                placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -353,24 +352,21 @@ export function ApptAdvancedFilterDrawer() {
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.end && <div className="mt-1"><FieldError>{store.apptDateError.end}</FieldError></div>}
                                     </div>
                                 </div>
-
-                                {store.apptDateError && (
-                                    <FieldError>{store.apptDateError}</FieldError>
-                                )}
-
+                                {/* 
                                 {store.startDateValue && !store.endDateValue && (
                                     <FieldWarning>
                                         {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
                                     </FieldWarning>
-                                )}
+                                )} */}
 
-                                {!store.startDateValue && store.endDateValue && (
+                                {/* {!store.startDateValue && store.endDateValue && (
                                     <FieldWarning>
                                         {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
                                     </FieldWarning>
-                                )}
+                                )} */}
                             </div>
                         </FilterSection>
 
@@ -455,7 +451,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
                                                 });
                                             }}
-                                            placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
@@ -465,6 +461,7 @@ export function ApptAdvancedFilterDrawer() {
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.start && <div className="mt-1"><FieldError>{store.createdDateError.start}</FieldError></div>}
                                 </div>
 
                                 {store.useCreatedTime && <div className="my-0.5" />}
@@ -526,7 +523,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
                                                 });
                                             }}
-                                            placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
@@ -536,24 +533,21 @@ export function ApptAdvancedFilterDrawer() {
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.end && <div className="mt-1"><FieldError>{store.createdDateError.end}</FieldError></div>}
                                 </div>
                             </div>
 
-                            {store.createdDateError && (
-                                <FieldError>{store.createdDateError}</FieldError>
-                            )}
-
-                            {store.createdStartDateValue && !store.createdEndDateValue && (
+                            {/* {store.createdStartDateValue && !store.createdEndDateValue && (
                                 <FieldWarning>
                                     {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
                                 </FieldWarning>
-                            )}
-
+                            )} */}
+                            {/* 
                             {!store.createdStartDateValue && store.createdEndDateValue && (
                                 <FieldWarning>
                                     {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
                                 </FieldWarning>
-                            )}
+                            )} */}
                         </FilterSection>
 
                         {/* ─── Patient Filter ─── */}

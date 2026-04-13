@@ -145,7 +145,7 @@ function PageInner({
 
     const actionsColumn: ColumnDef<NotificationUseCaseItem> = {
       id: "actions",
-      headerRenderFn: () => "Actions",
+      headerRenderFn: () => "",
       width: { kind: "fixed", value: 200, min: 120 },
       cellRenderFn: (item) => {
         return (
