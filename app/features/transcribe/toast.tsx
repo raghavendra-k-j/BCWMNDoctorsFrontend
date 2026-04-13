@@ -1,7 +1,6 @@
 import i18n from "@/i18n/i18n";
 import { transcribeNamespace } from "@/i18n/namespaces";
 import { errorToast, infoToast, warningToast } from "@/ui/components/toast";
-import { openSpeakingGuide } from "./guide/guide-opener";
 import { TranscriptionFeedbackKeys } from "./translation-keys";
 
 export function showApplyTranscriptionError(e: unknown, { message = "Failed to apply transcription" }: { message?: string } = {}) {
@@ -18,10 +17,6 @@ export function showNoChangeTranscriptionWarning() {
         {
             description: i18n.t(TranscriptionFeedbackKeys.noChange.description, { ns: transcribeNamespace }),
             duration: 5000,
-            action: {
-                label: i18n.t(TranscriptionFeedbackKeys.noChange.actionLabel, { ns: transcribeNamespace }),
-                onClick: openSpeakingGuide,
-            },
         }
     );
 }

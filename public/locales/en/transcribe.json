@@ -110,8 +110,7 @@
     "feedback": {
         "noChange": {
             "title": "No Changes Applied",
-            "description": "No changes were made. The system can only update the specific fields visible on this screen. Please record again and mention the exact details for these fields.",
-            "actionLabel": "View speaking guide"
+            "description": "No changes were made. The system can only update the specific fields visible on this screen. Please record again and mention the exact details for these fields."
         },
         "noVoice": {
             "title": "No Voice Detected",

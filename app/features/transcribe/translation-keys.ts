@@ -58,7 +58,6 @@ export const TranscriptionFeedbackKeys = {
     noChange: {
         title: "feedback.noChange.title",
         description: "feedback.noChange.description",
-        actionLabel: "feedback.noChange.actionLabel",
     },
     noVoice: {
         title: "feedback.noVoice.title",
