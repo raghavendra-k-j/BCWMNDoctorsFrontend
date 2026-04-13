@@ -34,10 +34,10 @@ export function PrescriptionCard({
 
     const attributeData = [
         { label: 'Dose', icon: '💊', value: entry.dose },
+        { label: 'Route', icon: '📍', value: entry.routeOfAdministration },
         { label: 'Timing', icon: getTimingIcon(entry.medIntakeTiming), value: entry.medIntakeTiming },
         { label: 'Freq', icon: '🔄', value: entry.frequency },
         { label: 'Dur', icon: '📅', value: entry.duration },
-        { label: 'Route', icon: '📍', value: entry.routeOfAdministration },
     ].filter(attr => attr.value?.trim())
 
     return (

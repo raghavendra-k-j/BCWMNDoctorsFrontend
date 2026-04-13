@@ -39,6 +39,12 @@ export function usePrescriptionColumns({
                     row.dose.value ? <OverflowText text={row.dose.value} maxWidth="100px" /> : "-"
             },
             {
+                id: "routeOfAdministration",
+                headerRenderFn: () => "Route",
+                cellRenderFn: (row: PrescriptionRow) =>
+                    row.routeOfAdministration.value ? <OverflowText text={row.routeOfAdministration.value} maxWidth="100px" /> : "-"
+            },
+            {
                 id: "medIntakeTiming",
                 headerRenderFn: () => t("columns.timing"),
                 cellRenderFn: (row: PrescriptionRow) => {
@@ -52,12 +58,6 @@ export function usePrescriptionColumns({
                 headerRenderFn: () => t("columns.frequency"),
                 cellRenderFn: (row: PrescriptionRow) =>
                     row.frequency.value ? <OverflowText text={row.frequency.value} maxWidth="100px" /> : "-"
-            },
-            {
-                id: "routeOfAdministration",
-                headerRenderFn: () => "Route",
-                cellRenderFn: (row: PrescriptionRow) =>
-                    row.routeOfAdministration.value ? <OverflowText text={row.routeOfAdministration.value} maxWidth="100px" /> : "-"
             },
             {
                 id: "duration",

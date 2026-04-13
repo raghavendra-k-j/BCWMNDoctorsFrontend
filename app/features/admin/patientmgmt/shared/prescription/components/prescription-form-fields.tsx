@@ -43,20 +43,6 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                     />
                 </div>
             )}
-            {f.medIntakeTiming && (
-                <div className="col-span-6">
-                    <SelectFormField
-                        id="input-medicine-timing"
-                        label={t('modal.fields.timing')}
-                        placeholder={t('modal.placeholders.timing')}
-                        field={f.medIntakeTiming as any}
-                        options={['Before Meal', 'After Meal', 'With Meal', 'Empty Stomach', 'Anytime']}
-                        optionValue={(v: string) => v}
-                        optionLabel={(v: string) => v}
-                        disabled={isLoading}
-                    />
-                </div>
-            )}
             {f.routeOfAdministration && (
                 <div className="col-span-6">
                     <SelectFormField
@@ -65,6 +51,20 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         placeholder="Select..."
                         field={f.routeOfAdministration as any}
                         options={['Oral', 'Sublingual', 'Intramuscular', 'Intravenous', 'Subcutaneous', 'Vaginal', 'Intravaginal (gel/cream)', 'Intracervical', 'Intrauterine', 'Rectal', 'Topical', 'Intranasal', 'Inhalation']}
+                        optionValue={(v: string) => v}
+                        optionLabel={(v: string) => v}
+                        disabled={isLoading}
+                    />
+                </div>
+            )}
+            {f.medIntakeTiming && (
+                <div className="col-span-6">
+                    <SelectFormField
+                        id="input-medicine-timing"
+                        label={t('modal.fields.timing')}
+                        placeholder={t('modal.placeholders.timing')}
+                        field={f.medIntakeTiming as any}
+                        options={['Before Meal', 'After Meal', 'With Meal', 'Empty Stomach', 'Anytime']}
                         optionValue={(v: string) => v}
                         optionLabel={(v: string) => v}
                         disabled={isLoading}

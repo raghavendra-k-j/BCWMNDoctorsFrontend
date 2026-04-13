@@ -46,10 +46,10 @@ Return ONLY a valid JSON object with EXACTLY these fields:
 - contentMismatch: boolean
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
+- routeOfAdministration: one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"] or ""
 - medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
 - frequency: one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"] or ""
 - duration: string e.g. "5 Day/s" or ""
-- routeOfAdministration: one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"] or ""
 - instructions: string or ""
 
 Example: {"noVoiceDetected": false, "contentMismatch": false, "medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
@@ -59,7 +59,7 @@ IMPORTANT: Return ONLY the JSON object.`
 export function generateMultiPrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "noVoiceDetected": false, "contentMismatch": false, "prescriptions": [...] }.
 
-Each object must have: medName, dose, medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, routeOfAdministration (one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"]), instructions.
+Each object must have: medName, dose, routeOfAdministration (one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"]), medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
 
 Return ONLY raw JSON. No markdown, no explanation.`
 }
