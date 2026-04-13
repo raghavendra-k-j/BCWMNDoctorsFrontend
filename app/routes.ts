@@ -14,7 +14,7 @@ import { adminStaffAndRoleRoutes } from "./routes/admin-staff-and-role-routes";
 import { adminCommonRoutes } from "./routes/admin-common-routes";
 import { adminAppointmentRoutes } from "./routes/admin-appt-routes";
 import { adminPatientRoutes } from "./routes/admin-patient-routes";
-import { adminMasterDataRoutes, siteNotFoundRoute, independentRoutes } from "./routes/misc-routes";
+import { adminMasterDataRoutes, siteNotFoundRoute, independentRoutes, devRoutes } from "./routes/misc-routes";
 
 // Combined admin routes
 const adminRoutes = [
@@ -45,5 +45,8 @@ export default [
 
     // Independent Web App Routes
     ...independentRoutes,
+
+    // Dev / Sandbox Routes
+    ...devRoutes,
   ]),
 ] satisfies RouteConfig;

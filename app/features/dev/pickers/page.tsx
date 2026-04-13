@@ -1,4 +1,5 @@
 import * as React from "react"
+import { DatePicker } from "@/ui/components/date-picker"
 import { AriaDatePicker } from "@/ui/components/aria-datepicker/aria-date-picker"
 import { AriaTimePicker } from "@/ui/components/aria-datepicker/aria-time-picker"
 import { AriaDateTimePicker } from "@/ui/components/aria-datepicker/aria-date-time-picker"
@@ -32,6 +33,7 @@ function IsoDisplay({ label, value }: { label: string; value: string }) {
 }
 
 export default function PickersDemoPage() {
+  const [basicDate, setBasicDate] = React.useState<Date | undefined>(undefined)
   const [date, setDate] = React.useState<Date | null>(null)
   const [time, setTime] = React.useState<{ hours: number; minutes: number } | null>(null)
   const [dateTime, setDateTime] = React.useState<Date | null>(null)
@@ -49,6 +51,20 @@ export default function PickersDemoPage() {
         </div>
 
         <div className="space-y-5">
+
+          {/* 0 — Basic DatePicker (min / max) */}
+          <Section
+            title="0. DatePicker — min / max"
+            description="Only dates within ±7 days from today are selectable. Dates outside the range are greyed out and unclickable."
+          >
+            <DatePicker
+              date={basicDate}
+              onDateChange={setBasicDate}
+              min={new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)}
+              max={new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)}
+            />
+            <IsoDisplay label="selected" value={basicDate ? basicDate.toISOString().split("T")[0] : ""} />
+          </Section>
 
           {/* 1 — Date Picker */}
           <Section

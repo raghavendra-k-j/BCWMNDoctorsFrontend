@@ -14,6 +14,11 @@ export const siteNotFoundRoute = route("*", "./features/site/not-found/page.tsx"
   id: "site-not-found",
 });
 
+// Dev / Sandbox Routes
+export const devRoutes = [
+  route("dev/pickers", "./features/dev/pickers/page.tsx", { id: "dev-pickers" }),
+];
+
 // Independent Web App Routes
 export const independentRoutes = [
 route("meeting/:meetingLink", "./features/meeting/page.tsx", {
