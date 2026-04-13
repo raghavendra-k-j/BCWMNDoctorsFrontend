@@ -84,33 +84,32 @@
         }
     },
     "recordingTabSwitch": {
-        "title": "You have an active recording",
+        "title": "Recording in progress",
         "target": "Recording for: {{target}}",
-        "waiting": "Please wait — we're filling the form with your recording. This will only take a moment.",
+        "waiting": "Almost done - filling this section from your recording now.",
         "status": {
             "idle": "No active recording",
-            "recording": "Recording in progress",
+            "recording": "Microphone is active",
             "paused": "Recording is paused",
-            "processing": "Filling the form...",
-            "error": "Recording couldn't be completed"
+            "processing": "Filling form...",
+            "error": "Couldn't fill this section"
         },
         "description": {
             "idle": "No active recording to resolve.",
-            "recording": "You're still recording for this section. Finish it here before moving on, or stop it to discard.",
-            "paused": "Your recording is paused here. Finish it or stop it before switching sections.",
-            "processing": "We're filling in this section from your recording. Wait a moment, or stop it to move on now.",
-            "error": "We couldn't fill this section from your recording. Try again here, or stop it and move on."
+            "recording": "Complete this recording before switching sections to avoid losing your input.",
+            "paused": "Finish this recording before switching sections to keep your input.",
+            "processing": "This section is being filled from your recording - it'll be ready shortly.",
+            "error": "Something went wrong. Stay here to try the recording again."
         },
         "actions": {
-            "stopAndContinue": "Stop and move on",
             "stayHere": "Stay here",
             "completeRecording": "Finish recording"
         }
     },
     "feedback": {
         "noChange": {
-            "title": "No Fields Updated",
-            "description": "Nothing was updated because voice input can only fill the fields visible on this screen. Please record again and mention the specific details for those fields."
+            "title": "No Changes Made",
+            "description": "Your recording was understood but didn't update any fields. This may happen when the fields already contain the values you mentioned. Try again with new or updated details."
         },
         "noVoice": {
             "title": "No Voice Detected",

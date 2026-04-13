@@ -67,7 +67,6 @@ export interface RecordingTabSwitchDialogProps {
     targetLabel?: string | null;
     isCompleting?: boolean;
     onOpenChange: (open: boolean) => void;
-    onStopAndContinue: () => void;
     onStayHere: () => void;
     onCompleteRecording: () => void;
 }
@@ -78,7 +77,6 @@ export function RecordingTabSwitchDialog({
     targetLabel: _targetLabel,
     isCompleting = false,
     onOpenChange,
-    onStopAndContinue,
     onStayHere,
     onCompleteRecording,
 }: RecordingTabSwitchDialogProps) {
@@ -149,23 +147,13 @@ export function RecordingTabSwitchDialog({
                         {t("recordingTabSwitch.actions.completeRecording")}
                     </Button>
 
-                    {/* Secondary row */}
-                    <div className="grid w-full grid-cols-2 gap-2">
-                        <Button
-                            variant="outline"
-                            onClick={onStayHere}
-                            className="h-auto w-full justify-center whitespace-normal py-2 text-center"
-                        >
-                            {t("recordingTabSwitch.actions.stayHere")}
-                        </Button>
-                        <Button
-                            variant="destructive-outline"
-                            onClick={onStopAndContinue}
-                            className="h-auto w-full justify-center whitespace-normal py-2 text-center"
-                        >
-                            {t("recordingTabSwitch.actions.stopAndContinue")}
-                        </Button>
-                    </div>
+                    <Button
+                        variant="outline"
+                        onClick={onStayHere}
+                        className="h-auto w-full justify-center whitespace-normal py-2 text-center"
+                    >
+                        {t("recordingTabSwitch.actions.stayHere")}
+                    </Button>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

@@ -52,17 +52,6 @@ export function useRecordingAwareTabSwitch<T extends string>({
         setIsCompleting(false);
     };
 
-    const stopAndContinue = () => {
-        if (!pendingTarget) {
-            closeDialog();
-            return;
-        }
-
-        recordingController.abandon();
-        onCommit(pendingTarget.value);
-        closeDialog();
-    };
-
     const completeRecording = () => {
         if (!pendingTarget) {
             return;
@@ -156,7 +145,6 @@ export function useRecordingAwareTabSwitch<T extends string>({
 
                     setIsDialogOpen(true);
                 }}
-                onStopAndContinue={stopAndContinue}
                 onStayHere={stayHere}
                 onCompleteRecording={completeRecording}
             />

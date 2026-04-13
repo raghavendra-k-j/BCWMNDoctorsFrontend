@@ -5,7 +5,7 @@ import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
+import { RecordingPageNavigationGuard, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { ApiError } from "@/infra/api/api-error";
@@ -16,7 +16,6 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import { AddEditHeader } from "../../header";
 import { GynacAddContext, usegyaneStore } from "../context";
 import { GynacAddStore } from "../stores/gynac-add-store";
-import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
@@ -154,13 +153,16 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   return (
     <AdminContainer scrollable={false}>
-      {/* Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
       <Observer>
         {() => (
-          <GlobalNavigationBlocker
-            when={!store.initDataLoadState?.isLoading && !store.initDataLoadState?.isError && store.hasUnsavedChanges}
-            onProceed={() => store.markAsSaved()}
-            onCancel={() => { }}
+          <RecordingPageNavigationGuard
+            recordingController={recordingController}
+            hasUnsavedChanges={() =>
+              !store.initDataLoadState?.isLoading &&
+              !store.initDataLoadState?.isError &&
+              store.hasUnsavedChanges
+            }
+            onDiscardUnsavedChanges={() => store.markAsSaved()}
           />
         )}
       </Observer>

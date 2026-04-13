@@ -14,11 +14,13 @@ import { isVisitScopedTab } from "./utils";
 
 export type MedHistoryViewProps = {
     dataStore: MedicalHistoryDataStore;
+    recordingController?: RecordingNavigationController;
 }
 
-export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
+export function MedicalHistoryView({ dataStore, recordingController }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
-    const recordingController = useRecordingNavigationController();
+    const internalRecordingController = useRecordingNavigationController();
+    const resolvedRecordingController = recordingController ?? internalRecordingController;
     const { t } = useTranslation(medHistoryNamespace);
 
     useEffect(() => {
@@ -35,7 +37,7 @@ export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
     const recordingTabGuard = useRecordingAwareTabSwitch({
         currentValue: activeTab,
         onCommit: setActiveTab,
-        recordingController,
+        recordingController: resolvedRecordingController,
     });
 
     return (
@@ -48,7 +50,7 @@ export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
             <MedicalHistoryTabContent
                 activeTab={activeTab}
                 dataStore={dataStore}
-                recordingController={recordingController}
+                recordingController={resolvedRecordingController}
                 t={t}
             />
             {recordingTabGuard.dialog}

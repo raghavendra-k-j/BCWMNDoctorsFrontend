@@ -8,7 +8,6 @@ export interface RecordingNavigationController {
     completionOutcome: RecordButtonCompletion | null;
     handleStatusChange: (status: RecordButtonStatus) => void;
     handleCompletionChange: (completion: RecordButtonCompletion) => void;
-    abandon: () => void;
     complete: () => void;
 }
 
@@ -45,10 +44,6 @@ export function useRecordingNavigationController({
         onCompletionChange?.(nextOutcome);
     };
 
-    const abandon = () => {
-        resolvedRecordButtonRef.current?.cancel();
-    };
-
     const complete = () => {
         switch (status) {
             case "recording":
@@ -70,7 +65,6 @@ export function useRecordingNavigationController({
         completionOutcome: completionState.outcome,
         handleStatusChange,
         handleCompletionChange,
-        abandon,
         complete,
     };
 }

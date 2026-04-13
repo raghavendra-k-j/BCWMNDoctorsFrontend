@@ -32,6 +32,7 @@ export type CurrentStatePromptJson = {
 
 export const MedicalHistoryTranscriptionItemSchema = z.object({
     id: z.string(),
+    remove: z.boolean().optional().default(false).catch(false),
     option: z.union([z.string(), z.array(z.string())]).nullable().catch(null),
     unspecifiedOption: z.union([z.string(), z.null()]).catch(null).optional(),
     textValue: z.coerce.string().nullable().optional(),
@@ -161,6 +162,7 @@ Return JSON only:
   "items": [
     {
       "id": "master data id",
+      "remove": false,
       "option": ["optionId"] | null,
       "unspecifiedOption": null | "" | "spoken subtype",
       "textValue": "string | null",
@@ -179,12 +181,15 @@ RULES:
 4. SINGLE_SELECT / MULTI_SELECT: use optionId(s) from MASTER_DATA, never option names.
    FREE_TEXT: populate textValue only, set option: null.
 5. If an existing item's condition/text is unchanged and only supporting fields are updated, option/textValue may be null.
-6. unspecifiedOption - populate only when option is null:
+6. Set remove: true only when the doctor explicitly says to remove/delete/clear that specific existing item.
+   - When remove is true, leave option, textValue, since, isRisk, notes, and planOfManagement as null.
+   - Do not use remove for section-wide reset commands; use clearExistingData instead.
+7. unspecifiedOption - populate only when option is null:
    - Condition matched a valid master item with a subtype selected => null
    - Condition matched but no subtype was spoken => ""
    - Subtype was spoken but does not exist in master data => the exact spoken subtype string
-7. Set any field not updated by this dictation to null.
-8. Map supporting fields by meaning without requiring explicit labels:
+8. Set any field not updated by this dictation to null.
+9. Map supporting fields by meaning without requiring explicit labels:
    - "since 2018" / "for the past 3 years" => since
    - "high risk" / "marked as risk" => isRisk: true
    - "no longer a risk" => isRisk: false
@@ -203,6 +208,8 @@ Examples:
     notes: "Patient has had this condition since 2019.", planOfManagement: "Review bloods in 6 weeks."
 - "on metformin, last HbA1c was elevated" =>
     notes: "Last HbA1c was elevated.", planOfManagement: "On metformin."
+- "remove diabetes from past history" =>
+    remove: true
 `.trim();
     logger.debug("Prompt:", prompt);
     return prompt;
@@ -288,6 +295,11 @@ export function handleTranscriptionResult(
                     logger.warn(
                         `Medical History Transcription: Could not find editable item for ID: ${item.id}`
                     );
+                    continue;
+                }
+
+                if (item.remove) {
+                    editableItem.clearData();
                     continue;
                 }
 

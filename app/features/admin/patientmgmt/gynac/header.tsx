@@ -153,7 +153,8 @@ function AddEditTabs({
   hopiContent,
   examinationContent,
   managementContent,
-  error
+  error,
+  recordingController,
 }: {
   activeTab: string;
   setActiveTab: (val: string) => void;
@@ -163,6 +164,7 @@ function AddEditTabs({
   examinationContent?: ReactNode;
   managementContent?: ReactNode;
   error?: ReactNode;
+  recordingController: RecordingNavigationController;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   const store = usegyaneStore();
@@ -212,6 +214,7 @@ function AddEditTabs({
           <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
             <MedicalHistoryView
               dataStore={store.medicalHistoryStore}
+              recordingController={recordingController}
             />
           </form>
         </SquareTabContent>
@@ -263,7 +266,6 @@ interface AddEditHeaderProps {
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
-  /** Called when the user confirms "Stop & Switch" — parent should stop the recording */
 }
 
 // Main header component for add/edit visit pages
@@ -309,9 +311,6 @@ export function AddEditHeader({
     recordingTabGuard.requestTabChange(newTab, getTabLabel(newTab));
   };
 
-  // "Stop & Switch" — stop recording, then switch tab
-
-  // "Keep Recording" — dismiss dialog, stay on current tab
 
   return (
     <>
@@ -347,6 +346,7 @@ export function AddEditHeader({
         examinationContent={examinationContent}
         managementContent={managementContent}
         error={error}
+        recordingController={recordingController}
       />
 
       {recordingTabGuard.dialog}
@@ -389,7 +389,7 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
         {isAdminMode && <CreateVisitButton />}
       </div>
 
-      {/* Mobile Layout — w-full wraps to new line */}
+      {/* Mobile Layout â€” w-full wraps to new line */}
       <div className="flex sm:hidden items-center gap-2 w-full">
         <SearchInput
           className="flex-1"
