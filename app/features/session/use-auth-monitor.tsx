@@ -7,153 +7,110 @@ import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { getGlobalInAppMeetingStore } from "@/features/meeting/in-app";
 import { SessionExpiredDialog } from "./session-expired-dialog";
+import { getSessionExpiryDialogData, type SessionExpiryDialogData } from "./session-expiry";
 import type { SessionStore } from "./store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 interface UseAuthMonitorReturn {
     SessionExpiredDialogComponent: () => React.ReactElement;
+    showSessionExpired: (userType: UserType | null, error: ApiError | null) => void;
 }
 
 /**
  * Periodically revalidates the session by calling the `me` API.
  *
- * Behavior:
- * - Only runs when a user is logged in
- * - On 401 (session expired): Shows a dialog and waits for user confirmation
- * - User clicks "Log In Again" → end meeting → logout → redirect to appropriate login page
- * - On non-401 errors: Logs a warning but keeps session active (could be network blip)
- * - Timer auto-stops on logout or component unmount
+ * - Only runs when a user is logged in.
+ * - On 401: shows the session-expired dialog and halts further checks.
+ * - On non-401 errors: logs a warning but keeps the session active (transient network blip).
+ * - Timer stops automatically on logout or unmount.
  *
- * @param store - The SessionStore instance
- * @returns Object containing SessionExpiredDialogComponent to render
+ * @param store - The SessionStore instance.
  */
 export function useAuthMonitor(store: SessionStore): UseAuthMonitorReturn {
     const navigate = useNavigate();
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [dialogData, setDialogData] = useState<SessionExpiryDialogData | null>(null);
     const [userTypeToRedirect, setUserTypeToRedirect] = useState<UserType | null>(null);
 
-    /**
-     * Handle session expiration - capture user type and show dialog
-     */
-    const handleSessionExpired = useCallback((userType: UserType | null) => {
+    const showSessionExpired = useCallback((userType: UserType | null, error: ApiError | null) => {
         setUserTypeToRedirect(userType);
-        setIsDialogOpen(true);
+        setDialogData(getSessionExpiryDialogData(error));
 
-        // Stop the timer - no need to keep checking
+        // Stop periodic checks — no longer needed
         if (timerRef.current) {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
     }, []);
 
-    /**
-     * Handle dialog confirm - end meeting, logout and redirect to appropriate login page
-     */
     const handleDialogConfirm = useCallback(async () => {
         const inAppStore = getGlobalInAppMeetingStore();
 
-        // End any active meeting before logging out
-        if (inAppStore && inAppStore.isOpen) {
-            // Close the in-app meeting window first (prevents post-call from showing)
-            inAppStore.close();
-
+        if (inAppStore?.isOpen) {
+            inAppStore.close(); // Close window first (prevents post-call screen)
             try {
-                // Leave the active call if one exists (ends meeting for doctor, leaves for patient)
                 await inAppStore.leaveActiveCall();
             } catch (error) {
                 logger.warn("Failed to leave active call during session expiry:", error);
             }
         }
 
-        // Logout (clears store + cookies)
         store.logout();
 
-        // Redirect to the correct login page based on user type
         const redirectRoute = userTypeToRedirect
             ? getLoginPageRoute(userTypeToRedirect)
             : siteHomeRoute;
         navigate(redirectRoute, { replace: true });
 
-        // Close dialog and reset state
-        setIsDialogOpen(false);
+        setDialogData(null);
         setUserTypeToRedirect(null);
     }, [store, userTypeToRedirect, navigate]);
 
-    /**
-     * Close dialog on component unmount (cleanup)
-     */
+    // Periodic session revalidation — runs only while logged in
     useEffect(() => {
-        return () => {
-            if (isDialogOpen) {
-                setIsDialogOpen(false);
-                setUserTypeToRedirect(null);
-            }
-        };
-    }, [isDialogOpen]);
-
-    /**
-     * Set up periodic session revalidation
-     */
-    useEffect(() => {
-        // Only run timer if user is logged in
-        if (!store.isLoggedIn) {
-            return;
-        }
+        if (!store.isLoggedIn) return;
 
         timerRef.current = setInterval(async () => {
             try {
                 const result = await me({});
+                if (!result.isError()) return; // Still valid — nothing to do
 
-                if (result.isError()) {
-                    const error = result.getError();
+                const error = result.getError();
 
-                    // Session expired - show dialog
-                    if (error instanceof ApiError && error.statusCode === 401) {
-                        // Determine user type using public API
-                        let userType: UserType | null = null;
-                        if (store.isAdminLoggedIn) {
-                            userType = UserType.STAFF;
-                        } else if (store.isPatientLoggedIn) {
-                            userType = UserType.PATIENT;
-                        }
-
-                        handleSessionExpired(userType);
-                    } else {
-                        // Non-401 error - log warning but don't disrupt session
-                        logger.warn("Auth revalidation failed (non-401):", error);
-                    }
+                if (error instanceof ApiError && error.statusCode === 401) {
+                    showSessionExpired(resolveUserType(store), error);
+                } else {
+                    logger.warn("Auth revalidation failed (non-401):", error);
                 }
-                // Success — session is still valid, do nothing
             } catch (error) {
-                // Unexpected error - log warning but don't disrupt session
                 logger.warn("Auth revalidation unexpected error:", error);
             }
         }, AUTH_REVALIDATE_INTERVAL_MS);
 
-        // Cleanup: stop timer on unmount or when user logs out
         return () => {
             if (timerRef.current) {
                 clearInterval(timerRef.current);
                 timerRef.current = null;
             }
         };
-    }, [store.isLoggedIn, store.isAdminLoggedIn, store.isPatientLoggedIn, store, handleSessionExpired]);
+    }, [store.isLoggedIn, store.isAdminLoggedIn, store.isPatientLoggedIn, store, showSessionExpired]);
 
-    /**
-     * Memoized dialog component
-     */
-    const SessionExpiredDialogComponent = useCallback(() => {
-        return (
-            <SessionExpiredDialog
-                open={isDialogOpen}
-                onConfirm={handleDialogConfirm}
-            />
-        );
-    }, [isDialogOpen, handleDialogConfirm]);
+    const SessionExpiredDialogComponent = useCallback(() => (
+        <SessionExpiredDialog
+            open={dialogData !== null}
+            reason={dialogData?.reason ?? "generic"}
+            timeoutMinutes={dialogData?.timeoutMinutes ?? null}
+            onConfirm={handleDialogConfirm}
+        />
+    ), [dialogData, handleDialogConfirm]);
 
-    return {
-        SessionExpiredDialogComponent,
-    };
+    return { SessionExpiredDialogComponent, showSessionExpired };
+}
+
+/** Resolves the logged-in user's type from the store for redirect targeting. */
+function resolveUserType(store: SessionStore): UserType | null {
+    if (store.isAdminLoggedIn)   return UserType.STAFF;
+    if (store.isPatientLoggedIn) return UserType.PATIENT;
+    return null;
 }
