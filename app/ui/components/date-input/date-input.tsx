@@ -10,10 +10,14 @@ export interface DateInputProps {
     toYear?: number;
     clearable?: boolean;
     clearText?: string;
+    /** Minimum selectable date as YYYY-MM-DD string */
+    min?: string;
+    /** Maximum selectable date as YYYY-MM-DD string */
+    max?: string;
 }
 
 export const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
-    ({ onDateChange, className, value, disabled, fromYear, toYear, clearable, clearText = "Clear" }, _ref) => {
+    ({ onDateChange, className, value, disabled, fromYear, toYear, clearable, clearText = "Clear", min, max }, _ref) => {
         if (clearable) {
             return (
                 <div className={className}>
@@ -34,6 +38,8 @@ export const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                         disabled={disabled}
                         fromYear={fromYear}
                         toYear={toYear}
+                        min={min}
+                        max={max}
                     />
                 </div>
             );
@@ -47,6 +53,8 @@ export const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                 disabled={disabled}
                 fromYear={fromYear}
                 toYear={toYear}
+                min={min}
+                max={max}
             />
         );
     }
