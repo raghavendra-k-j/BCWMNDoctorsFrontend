@@ -1,4 +1,5 @@
 import { Avatar } from "@/ui/components/avatar";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
 import type { ReactNode } from "react";
@@ -40,9 +41,9 @@ export function AdminPatientTableCell({
                 sizeClass="size-7 shrink-0 rounded-lg"
             />
             <div className="flex flex-col min-w-0">
-                <span className="text-[length:var(--data-tabe-font-size-default)] font-medium break-words whitespace-normal">{name}</span>
+                <OverflowText text={name} className="text-[length:var(--data-tabe-font-size-default)] font-medium" />
                 {secondaryText && (
-                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary break-words whitespace-normal">{secondaryText}</span>
+                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary">{secondaryText}</span>
                 )}
             </div>
         </Comp>
