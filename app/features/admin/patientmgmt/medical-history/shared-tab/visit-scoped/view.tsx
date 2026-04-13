@@ -6,8 +6,10 @@ import {
 } from "@/features/shared/components/recording-navigation";
 import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
 import { FilePen, ListChecks } from "lucide-react";
+import type { TFunction } from "i18next";
 import { observer, Observer } from "mobx-react-lite";
 import { useEffect, useMemo, type MutableRefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
 import type { SharedMedicalHistoryStore } from "../store";
@@ -19,27 +21,30 @@ import {
     VisitScopedStoreContext,
     VisitScopedTab,
 } from "./store";
+import { medHistoryNamespace } from "@/i18n/namespaces";
 
-const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
-    {
-        id: VisitScopedTab.UPSERT,
-        label: "Current Visit",
-        icon: FilePen,
-        iconFg: "text-blue-600",
-        badgeBg: "bg-blue-100",
-        badgeFg: "text-blue-700",
-        hideIcon: true,
-    },
-    {
-        id: VisitScopedTab.LIST,
-        label: "Previous Visits",
-        icon: ListChecks,
-        iconFg: "text-indigo-600",
-        badgeBg: "bg-indigo-100",
-        badgeFg: "text-indigo-700",
-        hideIcon: true,
-    },
-];
+function buildVisitTabs(t: TFunction): NavTabItemConfig<VisitScopedTab>[] {
+    return [
+        {
+            id: VisitScopedTab.UPSERT,
+            label: t("subTabs.currentVisit", { ns: medHistoryNamespace }),
+            icon: FilePen,
+            iconFg: "text-blue-600",
+            badgeBg: "bg-blue-100",
+            badgeFg: "text-blue-700",
+            hideIcon: true,
+        },
+        {
+            id: VisitScopedTab.LIST,
+            label: t("subTabs.previousVisits", { ns: medHistoryNamespace }),
+            icon: ListChecks,
+            iconFg: "text-indigo-600",
+            badgeBg: "bg-indigo-100",
+            badgeFg: "text-indigo-700",
+            hideIcon: true,
+        },
+    ];
+}
 
 //#region Props
 export interface VisitScopedViewProps {
@@ -101,6 +106,8 @@ function ViewInner({ sharedStore, tabConfig, recordingController, onTabChange }:
     recordingController: RecordingNavigationController,
     onTabChange: (tab: VisitScopedTab, label?: string) => void,
 }) {
+    const { t } = useTranslation(medHistoryNamespace);
+    const tabs = useMemo(() => buildVisitTabs(t), [t]);
     return (
         <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
             <Header
@@ -108,7 +115,7 @@ function ViewInner({ sharedStore, tabConfig, recordingController, onTabChange }:
                 tabConfig={tabConfig}
                 recordingController={recordingController}
             />
-            <TabList onTabChange={onTabChange} />
+            <TabList tabs={tabs} onTabChange={onTabChange} />
             <MainContent
                 store={sharedStore}
                 tabConfig={tabConfig}
@@ -165,14 +172,20 @@ function Header({
     );
 }
 
-function TabList({ onTabChange }: { onTabChange: (tab: VisitScopedTab, label?: string) => void }) {
+function TabList({
+    tabs,
+    onTabChange,
+}: {
+    tabs: NavTabItemConfig<VisitScopedTab>[];
+    onTabChange: (tab: VisitScopedTab, label?: string) => void;
+}) {
     const store = useVisitScopedStore();
     return (
         <div className="flex flex-row bg-surface">
             <Observer>
                 {() => (
                     <>
-                        {VISIT_TABS.map((tab) => (
+                        {tabs.map((tab) => (
                             <NavTabItem
                                 key={tab.id}
                                 tab={tab}

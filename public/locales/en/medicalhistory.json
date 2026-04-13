@@ -117,6 +117,12 @@
       "duplicate_name": "This name already exists in selected category"
     }
   },
+  "visitScoped": {
+    "emptyState": {
+      "currentVisit": "No {{label}} has been recorded for this visit.",
+      "previousVisits": "No {{label}} has been recorded in previous visits."
+    }
+  },
   "viewDialog": {
     "title": "Medical History Category - Visit Date: {{date}}, Visit Number: #{{visitNo}}",
     "emptyState": "No medical history details found for this visit.",

@@ -6,10 +6,12 @@ import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
+import { medHistoryNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { AlertTriangle, Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { MedicalHistoryDataProvider } from "../../../models";
 import type { ColumnConfig } from "../../column-config";
 import { VisitMedHistoryViewDialog } from "../view/view-dialog";
@@ -48,6 +50,11 @@ export function VisitScopedListView({ dataProvider, columnConfig, title }: Visit
 //#region Inner View
 function ViewInner({ columnConfig, title }: { columnConfig: ColumnConfig, title: string }) {
     const store = useVisitScopedListStore();
+    const { t } = useTranslation(medHistoryNamespace);
+    const emptyStateMessage = t("visitScoped.emptyState.previousVisits", {
+        ns: medHistoryNamespace,
+        label: title.toLowerCase(),
+    });
     const columns = useMemo((): ColumnDef<VisitCategoryMedHistorySummary>[] => {
         const cols: ColumnDef<VisitCategoryMedHistorySummary>[] = [
             {
@@ -135,18 +142,20 @@ function ViewInner({ columnConfig, title }: { columnConfig: ColumnConfig, title:
                 errorRenderFn={(error) => {
                     const appError = toAppError(error);
                     return (
-                        <DataTableError
-                            message={appError.message}
-                            description={appError.description}
-                            appError={appError}
-                            retryOptions={{ onRetry: () => store.loadData() }}
-                        />
+                        <div className="flex min-h-[18rem] w-full items-center justify-center">
+                            <DataTableError
+                                message={appError.message}
+                                description={appError.description}
+                                appError={appError}
+                                retryOptions={{ onRetry: () => store.loadData() }}
+                            />
+                        </div>
                     );
                 }}
                 emptyRenderFn={() => (
-                    <DataTableEmpty
-                        description="No medical history found for previous visits."
-                    />
+                    <div className="flex min-h-[18rem] w-full items-center justify-center">
+                        <DataTableEmpty messsage={emptyStateMessage} hideIcon />
+                    </div>
                 )}
             />
 
