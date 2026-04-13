@@ -33,12 +33,13 @@
                 "last": "Last Test Year"
             },
             "result": "Result",
-            "cancer_screening": "Cervical cancer screening"
+            "cancer_screening": "Cervical Cancer Screening"
         }
     },
     "menstrual": {
         "details": {
             "title": "Menstrual Details",
+            "comments": "Menstrual Details Notes",
             "status": "Menstrual Status",
             "lmp": "LMP",
             "menopause": {

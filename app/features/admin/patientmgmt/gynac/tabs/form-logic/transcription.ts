@@ -96,6 +96,7 @@ Available form fields and their valid values:
 - flow: one of [${MenstrualFlow.values.map(o => `"${o.value}"`).join(', ')}]
 - cycleLength: string (days number)
 - bleedingAge: string (days number)
+- menstrualComments: string (Menstrual Details Notes)
 - painWithPeriods: one of ["Yes", "No"]
 - durationOfPain: array of strings from [${PainDuration.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - interMenstrualBleeding: one of ["yes", "no"]
@@ -245,6 +246,7 @@ export interface GynacFormFieldValues {
   flow?: string;
   cycleLength?: string;
   bleedingDuration?: string;
+  menstrualComments?: string;
   painWithPeriods?: string;
   durationOfPain?: string[];
   interMenstrualBleeding?: string;
@@ -504,6 +506,7 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.flow) store.flow.set(data.flow);
   if (data.cycleLength) store.cycleLength.set(data.cycleLength);
   if (data.bleedingDuration || (data as any).bleedingAge) store.bleedingDuration.set(data.bleedingDuration || (data as any).bleedingAge);
+  if (data.menstrualComments) store.menstrualComments.set(data.menstrualComments);
   if (data.painWithPeriods) store.painWithPeriods.set(normalizeYesNo(data.painWithPeriods));
   if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
   if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding.toLowerCase());

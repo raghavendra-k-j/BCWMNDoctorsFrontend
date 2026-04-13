@@ -58,6 +58,7 @@ export class GynacFormStore {
     durationOfPain!: FieldState<string[]>;
     interMenstrualBleeding!: FieldState<string | null>;
     postCoitalBleeding!: FieldState<string | null>;
+    menstrualComments!: FieldState<string>;
     //endregion
 
     //region Presenting Complaints Additional Fields
@@ -201,6 +202,7 @@ export class GynacFormStore {
         this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
         this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "");
         this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
+        this.menstrualComments = this.form.field<string>("menstrualComments", "");
 
         // Presenting Complaints Additional
         this.micturition = this.form.field<string[]>("micturition", []);
@@ -391,6 +393,7 @@ export class GynacFormStore {
             this.durationOfPain.set(gyn.painDuration || []);
             this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
             this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
+            this.menstrualComments.set(gyn.menstrualComments || "");
             this.micturition.set(gyn.micturition || []);
             this.micturitionComments.set(gyn.micturitionComments || "");
             this.bowels.set(gyn.bowels || null);
@@ -531,6 +534,7 @@ export class GynacFormStore {
             painDuration: this.durationOfPain.value || undefined,
             interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
             postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
+            menstrualComments: this.menstrualComments.value,
             micturition: this.micturition.value || undefined,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,

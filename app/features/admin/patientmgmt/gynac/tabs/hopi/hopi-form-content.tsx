@@ -472,6 +472,18 @@ function MenstrualDetailsSection() {
                             );
                         }}
                     </Observer>
+
+                    <TextareaFormField
+                        id="input-menstrual-comments"
+                        className="col-span-12"
+                        label={t("menstrual.details.comments")}
+                        field={store.formStore.menstrualComments}
+                        placeholder="Enter menstrual details..."
+                        rows={3}
+                        maxLength={500}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(500)]}
+                    />
                 </div>
             </FormSectionContent>
         </FormCardSection>

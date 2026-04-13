@@ -100,6 +100,7 @@ export const VisitDetailsResponseSchema = z.object({
         menopauseAttainedYear: z.union([z.string(), z.number()]).transform(v => v.toString()).nullish(),
         interMenstrualSpotting: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
         postcoitalBleeding: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+        menstrualComments: z.string().nullish(),
         micturition: z.preprocess(toStringArray, z.array(z.string()).nullish()).nullish(),
         bowels: z.string().nullish(),
         weightChanges: z.string().nullish(),
