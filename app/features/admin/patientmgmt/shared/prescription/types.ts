@@ -9,7 +9,7 @@ export interface PrescriptionRow {
     duration: FieldState<string>;
     durationValue: FieldState<string>;
     durationUnit: FieldState<string>;
-    route: FieldState<string>;
+    routeOfAdministration: FieldState<string>;
     instructions: FieldState<string>;
     isCurrentMedication?: boolean;
 }
@@ -25,6 +25,7 @@ export interface PrescriptionData {
     frequency: string;
     duration: string;
     instructions: string;
+    routeOfAdministration?: string;
     isCurrentMedication?: boolean;
     visitType?: string;
     noteId?: number;
@@ -40,5 +41,6 @@ export interface QueuedPrescription {
     frequency: string
     duration: string
     instructions: string
+    routeOfAdministration?: string
     source: 'voice' | 'manual'
 }

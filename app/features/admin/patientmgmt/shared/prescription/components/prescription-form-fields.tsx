@@ -57,6 +57,20 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                     />
                 </div>
             )}
+            {f.routeOfAdministration && (
+                <div className="col-span-6">
+                    <SelectFormField
+                        id="input-route-of-administration"
+                        label="Route of administration"
+                        placeholder="Select..."
+                        field={f.routeOfAdministration as any}
+                        options={['Oral', 'Sublingual', 'Intramuscular', 'Intravenous', 'Subcutaneous', 'Vaginal', 'Intravaginal (gel/cream)', 'Intracervical', 'Intrauterine', 'Rectal', 'Topical', 'Intranasal', 'Inhalation']}
+                        optionValue={(v: string) => v}
+                        optionLabel={(v: string) => v}
+                        disabled={isLoading}
+                    />
+                </div>
+            )}
             {f.frequency && (
                 <div className="col-span-6">
                     <TextFormField

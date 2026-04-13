@@ -227,6 +227,7 @@ export function generateConsultationPrintHTML(
                                     <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Dose</th>
                                     <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Timing</th>
                                     <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Frequency</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Route</th>
                                     <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Duration</th>
                                     <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;white-space:nowrap;word-break:keep-all;">Instructions</th>
                                 </tr>
@@ -240,12 +241,13 @@ export function generateConsultationPrintHTML(
                                         <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.dose || '-'}</td>
                                         <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${formatTiming(p.medIntakeTiming)}</td>
                                         <td style="padding:6px 12px;font-size:11px;color:#111827;font-family:monospace;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.frequency || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.routeOfAdministration || '-'}</td>
                                         <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.duration || '-'}</td>
                                         <td style="padding:6px 12px;font-size:11px;color:#111827;word-break:break-word;overflow-wrap:break-word;">${p.instructions || '-'}</td>
                                     </tr>
                                 `).join('') : `
                                     <tr>
-                                        <td colspan="6" style="padding:16px;text-align:center;font-size:12px;color:#6b7280;">No prescriptions recorded for this visit.</td>
+                                        <td colspan="7" style="padding:16px;text-align:center;font-size:12px;color:#6b7280;">No prescriptions recorded for this visit.</td>
                                     </tr>
                                 `}
                             </tbody>

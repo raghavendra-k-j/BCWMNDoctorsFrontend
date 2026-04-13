@@ -257,10 +257,10 @@ export class FollowUpOption extends GynacOption {
 }
 
 export class DurationUnit extends GynacOption {
-    static DAYS = new DurationUnit({ value: "Days", label: "Days" });
-    static WEEKS = new DurationUnit({ value: "Weeks", label: "Weeks" });
-    static MONTHS = new DurationUnit({ value: "Months", label: "Months" });
-    static YEARS = new DurationUnit({ value: "Years", label: "Years" });
+    static DAYS = new DurationUnit({ value: "Day/s", label: "Day/s" });
+    static WEEKS = new DurationUnit({ value: "Week/s", label: "Week/s" });
+    static MONTHS = new DurationUnit({ value: "Month/s", label: "Month/s" });
+    static YEARS = new DurationUnit({ value: "Year/s", label: "Year/s" });
 
     static readonly values = [
         DurationUnit.DAYS,
@@ -301,5 +301,40 @@ export class ConsultationMode extends GynacOption {
     static readonly values = [ConsultationMode.IN_PERSON, ConsultationMode.ONLINE];
     private static readonly _optionsMap = new Map<string, ConsultationMode>(
         ConsultationMode.values.map(o => [o.value, o])
+    );
+}
+
+export class RouteOfAdministration extends GynacOption {
+    static ORAL = new RouteOfAdministration({ value: "Oral", label: "Oral" });
+    static SUBLINGUAL = new RouteOfAdministration({ value: "Sublingual", label: "Sublingual" });
+    static INTRAMUSCULAR = new RouteOfAdministration({ value: "Intramuscular", label: "Intramuscular" });
+    static INTRAVENOUS = new RouteOfAdministration({ value: "Intravenous", label: "Intravenous" });
+    static SUBCUTANEOUS = new RouteOfAdministration({ value: "Subcutaneous", label: "Subcutaneous" });
+    static VAGINAL = new RouteOfAdministration({ value: "Vaginal", label: "Vaginal" });
+    static INTRAVAGINAL = new RouteOfAdministration({ value: "Intravaginal (gel/cream)", label: "Intravaginal (gel/cream)" });
+    static INTRACERVICAL = new RouteOfAdministration({ value: "Intracervical", label: "Intracervical" });
+    static INTRAUTERINE = new RouteOfAdministration({ value: "Intrauterine", label: "Intrauterine" });
+    static RECTAL = new RouteOfAdministration({ value: "Rectal", label: "Rectal" });
+    static TOPICAL = new RouteOfAdministration({ value: "Topical", label: "Topical" });
+    static INTRANASAL = new RouteOfAdministration({ value: "Intranasal", label: "Intranasal" });
+    static INHALATION = new RouteOfAdministration({ value: "Inhalation", label: "Inhalation" });
+
+    static readonly values = [
+        RouteOfAdministration.ORAL,
+        RouteOfAdministration.SUBLINGUAL,
+        RouteOfAdministration.INTRAMUSCULAR,
+        RouteOfAdministration.INTRAVENOUS,
+        RouteOfAdministration.SUBCUTANEOUS,
+        RouteOfAdministration.VAGINAL,
+        RouteOfAdministration.INTRAVAGINAL,
+        RouteOfAdministration.INTRACERVICAL,
+        RouteOfAdministration.INTRAUTERINE,
+        RouteOfAdministration.RECTAL,
+        RouteOfAdministration.TOPICAL,
+        RouteOfAdministration.INTRANASAL,
+        RouteOfAdministration.INHALATION
+    ];
+    private static readonly _optionsMap = new Map<string, RouteOfAdministration>(
+        RouteOfAdministration.values.map(o => [o.value, o])
     );
 }

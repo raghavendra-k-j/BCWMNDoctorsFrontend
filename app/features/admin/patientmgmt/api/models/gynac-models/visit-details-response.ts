@@ -119,6 +119,7 @@ export const VisitDetailsResponseSchema = z.object({
         duration: z.string().nullish(),
         instructions: z.string().nullish(),
         medIntakeTiming: z.string().nullish(),
+        routeOfAdministration: z.string().nullish(),
         isCurrentMedication: z.boolean().nullish()
     })).nullish(),
 

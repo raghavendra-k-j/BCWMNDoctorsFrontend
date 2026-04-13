@@ -7,6 +7,7 @@ import type { PrescriptionRow } from "./prescription-store";
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 interface UsePrescriptionColumnsProps {
     onEdit: (index: number, row: PrescriptionRow) => void;
@@ -22,12 +23,6 @@ export function usePrescriptionColumns({
     disabled = false
 }: UsePrescriptionColumnsProps) {
     const { t } = useTranslation(prescriptionNamespace);
-    const truncateText = (text: string, maxLength: number = 19) => {
-        if (!text) return "";
-        const trimmed = text.trim();
-        if (trimmed.length <= maxLength) return trimmed;
-        return trimmed.substring(0, maxLength) + "...";
-    };
 
     const columns = useMemo<ColumnDef<PrescriptionRow>[]>(
         () => [
@@ -35,39 +30,46 @@ export function usePrescriptionColumns({
                 id: "medicineName",
                 headerRenderFn: () => t("columns.medicine.name"),
                 cellRenderFn: (row: PrescriptionRow) =>
-                    truncateText(row.medicineName.value || "", 25) || "-"
+                    row.medicineName.value ? <OverflowText text={row.medicineName.value} maxWidth="180px" /> : "-"
             },
             {
                 id: "dose",
                 headerRenderFn: () => t("columns.dose"),
                 cellRenderFn: (row: PrescriptionRow) =>
-                    truncateText(row.dose.value || "", 15) || "-"
+                    row.dose.value ? <OverflowText text={row.dose.value} maxWidth="100px" /> : "-"
             },
             {
                 id: "medIntakeTiming",
                 headerRenderFn: () => t("columns.timing"),
                 cellRenderFn: (row: PrescriptionRow) => {
                     const value = row.medIntakeTiming.value || "";
-                    return MedicineTiming.getLabel(value) || truncateText(value, 15) || "-";
+                    const label = MedicineTiming.getLabel(value) || value;
+                    return label ? <OverflowText text={label} maxWidth="100px" /> : "-";
                 }
             },
             {
                 id: "frequency",
                 headerRenderFn: () => t("columns.frequency"),
                 cellRenderFn: (row: PrescriptionRow) =>
-                    truncateText(row.frequency.value || "", 15) || "-"
+                    row.frequency.value ? <OverflowText text={row.frequency.value} maxWidth="100px" /> : "-"
+            },
+            {
+                id: "routeOfAdministration",
+                headerRenderFn: () => "Route",
+                cellRenderFn: (row: PrescriptionRow) =>
+                    row.routeOfAdministration.value ? <OverflowText text={row.routeOfAdministration.value} maxWidth="100px" /> : "-"
             },
             {
                 id: "duration",
                 headerRenderFn: () => t("columns.duration"),
                 cellRenderFn: (row: PrescriptionRow) =>
-                    truncateText(row.duration.value || "", 15) || "-"
+                    row.duration.value ? <OverflowText text={row.duration.value} maxWidth="100px" /> : "-"
             },
             {
                 id: "instructions",
                 headerRenderFn: () => t("columns.instructions"),
                 cellRenderFn: (row: PrescriptionRow) =>
-                    truncateText(row.instructions.value || "", 30) || "-"
+                    row.instructions.value ? <OverflowText text={row.instructions.value} maxWidth="200px" /> : "-"
             },
             {
                 id: "actions",
