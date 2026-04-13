@@ -12,6 +12,8 @@ import type { ResEither } from "@/core/utils/res-either";
  */
 export interface TranscribeResult {
     readonly data: JsonObject;
+    readonly noVoiceDetected: boolean;
+    readonly contentMismatch: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

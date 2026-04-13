@@ -42,6 +42,8 @@ export function generateSinglePrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract structured medicine prescription data from the doctor's dictation.
 
 Return ONLY a valid JSON object with EXACTLY these fields:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
 - medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
@@ -49,12 +51,12 @@ Return ONLY a valid JSON object with EXACTLY these fields:
 - duration: string e.g. "5 days" or ""
 - instructions: string or ""
 
-Example: {"medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
+Example: {"noVoiceDetected": false, "contentMismatch": false, "medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
 IMPORTANT: Return ONLY the JSON object.`
 }
 
 export function generateMultiPrescriptionPrompt(): string {
-    return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "prescriptions": [...] }.
+    return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "noVoiceDetected": false, "contentMismatch": false, "prescriptions": [...] }.
 
 Each object must have: medName, dose, medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
 
@@ -63,28 +65,9 @@ Return ONLY raw JSON. No markdown, no explanation.`
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function extractPrescriptionItems(result: TranscribeResult): any[] {
-    if (Array.isArray(result.data)) return result.data
-    if (result.data && Array.isArray((result.data as any).prescriptions)) return (result.data as any).prescriptions
-    if (result.data && Array.isArray((result.data as any).data)) return (result.data as any).data
-
-    const tryParse = (str: string) => {
-        try {
-            const parsed = JSON.parse(str.replace(/```(?:json)?\s*([\s\S]*?)```/, '$1').trim())
-            if (parsed?.prescriptions) return parsed.prescriptions
-            if (parsed?.data) return parsed.data
-            return Array.isArray(parsed) ? parsed : [parsed]
-        } catch { return null }
-    }
-
-    const legacyText = (result.data as any)?._text?.trim()
-    if (legacyText) { const r = tryParse(legacyText); if (r) return r }
-
-    for (const val of Object.values(result as any)) {
-        if (typeof val === 'string' && (val.trim().startsWith('[') || val.trim().startsWith('{'))) {
-            const r = tryParse(val.trim())
-            if (r?.length > 0 && r[0]?.medName) return r
-        }
-    }
+    const data = result.data as { prescriptions?: any[]; medName?: string } & Record<string, any>
+    if (Array.isArray(data.prescriptions)) return data.prescriptions
+    if (data.medName) return [data]
     return []
 }
 

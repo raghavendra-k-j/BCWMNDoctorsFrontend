@@ -27,6 +27,8 @@ export function generateCurrentPregnancyPrompt(): string {
     return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - lmpDate: string (Last Menstrual Period date in ISO format, e.g., "2024-01-15")
 - eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
 - scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
@@ -35,10 +37,12 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - pregnancyEndDate: string (The specific date of the termination, miscarriage, or delivery in ISO format, e.g., "2024-12-01")
 
 Example: "LMP was Jan 15 2024, conception was spontaneous. Patient had a miscarriage on March 20th."
-Response: {"lmpDate": "2024-01-15", "modeOfConception": "Spontaneous conception", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "lmpDate": "2024-01-15", "modeOfConception": "Spontaneous conception", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
 
 Example: "EDD by scan is Oct 25 2024. Delivery occurred on Oct 22. This was an IVF pregnancy with fresh embryo transfer."
-Response: {"scanEddDate": "2024-10-25", "modeOfConception": "IVF – Fresh embryo transfer", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
+Response: {"noVoiceDetected": false, "contentMismatch": false, "scanEddDate": "2024-10-25", "modeOfConception": "IVF – Fresh embryo transfer", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
+
+Always include "noVoiceDetected" and "contentMismatch" in the response object, even when both are false.
 
 IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
 }
@@ -51,14 +55,18 @@ export function generatePregnancyOutcomeDatePrompt(outcomeType: string): string 
     return `You are a medical transcription assistant. Extract the date when the pregnancy ${outcomeType.toLowerCase()} occurred.
 
 Return ONLY a valid JSON object with:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - pregnancyEndDate: string (Date in ISO format, e.g., "2024-10-22")
 
 The date should be when the ${outcomeType.toLowerCase()} happened. Include only the date, nothing else.
 
 Examples:
-- "Patient had a miscarriage on October 22nd 2024" → {"pregnancyEndDate": "2024-10-22"}
-- "Termination was done on March 15th 2024" → {"pregnancyEndDate": "2024-03-15"}
-- "Delivered on December 1st 2024" → {"pregnancyEndDate": "2024-12-01"}
+- "Patient had a miscarriage on October 22nd 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-10-22"}
+- "Termination was done on March 15th 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-03-15"}
+- "Delivered on December 1st 2024" -> {"noVoiceDetected": false, "contentMismatch": false, "pregnancyEndDate": "2024-12-01"}
+
+Always include "noVoiceDetected" and "contentMismatch" in the response object, even when both are false.
 
 IMPORTANT: Return ONLY the JSON object. Date should be in YYYY-MM-DD format.`;
 }
@@ -74,73 +82,68 @@ export function useTranscriptionHandler() {
     const store = useCurrentPregnancyStore();
 
     return useCallback((result: TranscribeResult) => {
-        const text = result.data._text?.trim();
-        if (!text) return;
+        const data = result.data as {
+            lmpDate?: string;
+            eddDate?: string;
+            scanEddDate?: string;
+            modeOfConception?: string;
+            pregnancyOutcome?: string;
+            pregnancyEndDate?: string;
+        };
+        if (Object.keys(data).length === 0) return;
 
-        try {
-            let jsonStr = text;
-            const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-            if (jsonMatch) {
-                jsonStr = jsonMatch[1].trim();
+        console.log("Current Pregnancy Transcription Data:", data);
+
+        // Parse and set LMP date
+        if (data.lmpDate && store.lmpDate) {
+            const lmpDate = new Date(data.lmpDate);
+            if (!isNaN(lmpDate.getTime())) {
+                store.lmpDate.set(lmpDate);
             }
+        }
 
-            const data = JSON.parse(jsonStr);
-            console.log("Current Pregnancy Transcription Data:", data);
-
-            // Parse and set LMP date
-            if (data.lmpDate && store.lmpDate) {
-                const lmpDate = new Date(data.lmpDate);
-                if (!isNaN(lmpDate.getTime())) {
-                    store.lmpDate.set(lmpDate);
-                }
+        // Parse and set EDD date
+        if (data.eddDate && store.eddDate) {
+            const eddDate = new Date(data.eddDate);
+            if (!isNaN(eddDate.getTime())) {
+                store.eddDate.set(eddDate);
             }
+        }
 
-            // Parse and set EDD date
-            if (data.eddDate && store.eddDate) {
-                const eddDate = new Date(data.eddDate);
-                if (!isNaN(eddDate.getTime())) {
-                    store.eddDate.set(eddDate);
-                }
+        // Parse and set Scan EDD date
+        if (data.scanEddDate && store.scanEddDate) {
+            const scanEddDate = new Date(data.scanEddDate);
+            if (!isNaN(scanEddDate.getTime())) {
+                store.scanEddDate.set(scanEddDate);
             }
+        }
 
-            // Parse and set Scan EDD date
-            if (data.scanEddDate && store.scanEddDate) {
-                const scanEddDate = new Date(data.scanEddDate);
-                if (!isNaN(scanEddDate.getTime())) {
-                    store.scanEddDate.set(scanEddDate);
-                }
+        // Set mode of conception (case-insensitive match)
+        if (data.modeOfConception && store.modeOfConception) {
+            const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
+                (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
+            );
+            if (modeMatch) {
+                store.modeOfConception.set(modeMatch);
             }
+        }
 
-            // Set mode of conception (case-insensitive match)
-            if (data.modeOfConception && store.modeOfConception) {
-                const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
-                    (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
-                );
-                if (modeMatch) {
-                    store.modeOfConception.set(modeMatch);
-                }
+        // Set pregnancy outcome
+        if (data.pregnancyOutcome && store.pregnancyOutcome) {
+            const outcomeMatch = Array.from(PREGNANCY_OUTCOMES).find(
+                (option) => option.toLowerCase() === data.pregnancyOutcome.toLowerCase()
+            );
+            if (outcomeMatch) {
+                store.pregnancyOutcome.set(outcomeMatch);
             }
+        }
 
-            // Set pregnancy outcome
-            if (data.pregnancyOutcome && store.pregnancyOutcome) {
-                const outcomeMatch = Array.from(PREGNANCY_OUTCOMES).find(
-                    (option) => option.toLowerCase() === data.pregnancyOutcome.toLowerCase()
-                );
-                if (outcomeMatch) {
-                    store.pregnancyOutcome.set(outcomeMatch);
-                }
+        // Parse and set pregnancy end date
+        if (data.pregnancyEndDate && store.pregnancyEndDate) {
+            const endDate = new Date(data.pregnancyEndDate);
+            if (!isNaN(endDate.getTime())) {
+                store.pregnancyEndDate.set(endDate);
             }
-
-            // Parse and set pregnancy end date
-            if (data.pregnancyEndDate && store.pregnancyEndDate) {
-                const endDate = new Date(data.pregnancyEndDate);
-                if (!isNaN(endDate.getTime())) {
-                    store.pregnancyEndDate.set(endDate);
-                }
-            }
-
-        } catch (e) {
-            console.error('Failed to parse current pregnancy transcription:', e);
         }
     }, [store]);
 }
@@ -153,30 +156,18 @@ export function usePregnancyOutcomeDateTranscriptionHandler() {
     const store = useCurrentPregnancyStore();
 
     return useCallback((result: TranscribeResult, outcomeType?: string) => {
-        const text = result.data._text?.trim();
-        if (!text) return;
+        const data = result.data as { pregnancyEndDate?: string };
+        if (Object.keys(data).length === 0) return;
 
-        try {
-            let jsonStr = text;
-            const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-            if (jsonMatch) {
-                jsonStr = jsonMatch[1].trim();
+        console.log(`${outcomeType || 'Pregnancy'} Outcome Date Transcription Data:`, data);
+
+        // Parse and set pregnancy end date
+        if (data.pregnancyEndDate && store.pregnancyEndDate) {
+            const endDate = new Date(data.pregnancyEndDate);
+            if (!isNaN(endDate.getTime())) {
+                store.pregnancyEndDate.set(endDate);
+                console.log(`${outcomeType || 'Pregnancy'} end date set to:`, endDate);
             }
-
-            const data = JSON.parse(jsonStr);
-            console.log(`${outcomeType || 'Pregnancy'} Outcome Date Transcription Data:`, data);
-
-            // Parse and set pregnancy end date
-            if (data.pregnancyEndDate && store.pregnancyEndDate) {
-                const endDate = new Date(data.pregnancyEndDate);
-                if (!isNaN(endDate.getTime())) {
-                    store.pregnancyEndDate.set(endDate);
-                    console.log(`${outcomeType || 'Pregnancy'} end date set to:`, endDate);
-                }
-            }
-
-        } catch (e) {
-            console.error('Failed to parse pregnancy outcome date transcription:', e);
         }
     }, [store]);
 }
@@ -355,3 +346,4 @@ export function PregnancyFormFields({
         </Observer>
     );
 }
+
