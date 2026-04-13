@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { useAppStore } from "@/features/app-shell/context";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
@@ -19,7 +20,7 @@ import { canViewAncPncVisit } from "@/features/shared/permissions";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { useVisitApptStore } from "../components/visit-appt/store";
 import VisitApptContextProvider from "../components/visit-appt/view";
-import { useConsultationColumns } from "./columtable";
+import { useConsultationColumns, type ConsultationSortField } from "./columtable";
 import { ConsultationSidebar } from "./consultation-sidebar";
 import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import TestsScansSection from "./labsscans/page";
@@ -302,6 +303,21 @@ function ConsultationTableContent({
   const store = useConsultationFormStore();
   const { t } = useTranslation("visithistory");
 
+  // Client-side sort state — single-sort model. Sorts the currently-loaded
+  // page of consultations in-memory.
+  const [sortField, setSortField] = useState<ConsultationSortField | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection | null>(null);
+
+  const handleSortChange = (field: ConsultationSortField, dir: SortDirection | null) => {
+    if (dir === null) {
+      setSortField(null);
+      setSortDirection(null);
+    } else {
+      setSortField(field);
+      setSortDirection(dir);
+    }
+  };
+
   const columns = useConsultationColumns({
     onEdit: handleEdit,
     store,
@@ -309,7 +325,10 @@ function ConsultationTableContent({
     onFollowUp: handleFollowUp,
     onTriage: handleTriage,
     onReportsReview: handleReportsReview,
-    isPatientContext: false
+    isPatientContext: false,
+    sortField,
+    sortDirection,
+    onSortChange: handleSortChange,
   });
   return (
     <DataTableContainer>
@@ -322,7 +341,26 @@ function ConsultationTableContent({
             isError={() => store.loadState.isError}
             isLoaded={() => store.loadState.isLoaded}
             getError={() => store.loadState.error ?? new Error("Unknown Error")}
-            getData={() => store.consultations}
+            getData={() => {
+              const items = store.consultations;
+              if (!sortField || !sortDirection) return items;
+              const mult = sortDirection === "ASC" ? 1 : -1;
+              const toTime = (v?: string | null) => (v ? new Date(v).getTime() : 0);
+              return [...items].sort((a: any, b: any) => {
+                switch (sortField) {
+                  case "visitId":
+                    return mult * ((a.visitId ?? 0) - (b.visitId ?? 0));
+                  case "visitDate":
+                    return mult * (toTime(a.visitDate) - toTime(b.visitDate));
+                  case "followUpDate":
+                    return mult * (toTime(a.followUpDate) - toTime(b.followUpDate));
+                  case "doctorName":
+                    return mult * (a.doctorName ?? "").localeCompare(b.doctorName ?? "");
+                  default:
+                    return 0;
+                }
+              });
+            }}
             errorRenderFn={(error) => {
               const appError = toAppError(error);
               return (
