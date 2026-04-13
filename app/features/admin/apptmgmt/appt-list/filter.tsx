@@ -68,6 +68,136 @@ export function ApptAdvancedFilterDrawer() {
         }
     }, [store.advancedFilterDrawerOpen]);
 
+    const handleApptStartDateChange = (date: Date | null) => {
+        runInAction(() => { store.startDateValue = date; });
+        let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
+        let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
+        if (startDateTime || endDateTime) {
+            if (startDateTime) {
+                if (store.useApptTime && store.apptStartTime) {
+                    startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
+                } else {
+                    startDateTime.setHours(0, 0, 0, 0);
+                }
+            }
+            if (endDateTime) {
+                if (store.useApptTime && store.apptEndTime) {
+                    endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
+                } else {
+                    endDateTime.setHours(23, 59, 59, 999);
+                }
+            }
+            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+            if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                dateRange = { startDate: endDateTime, endDate: startDateTime };
+            }
+            store.changeDateFilter('apptDate', { dateRange, sort: store.apptDateSort }, false);
+        } else {
+            store.changeDateFilter('apptDate', { dateRange: null, sort: store.apptDateSort }, false);
+        }
+        runInAction(() => {
+            store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
+            store.syncDateFilterTabs();
+        });
+    };
+
+    const handleApptEndDateChange = (date: Date | null) => {
+        runInAction(() => { store.endDateValue = date; });
+        let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
+        let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
+        if (startDateTime || endDateTime) {
+            if (startDateTime) {
+                if (store.useApptTime && store.apptStartTime) {
+                    startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
+                } else {
+                    startDateTime.setHours(0, 0, 0, 0);
+                }
+            }
+            if (endDateTime) {
+                if (store.useApptTime && store.apptEndTime) {
+                    endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
+                } else {
+                    endDateTime.setHours(23, 59, 59, 999);
+                }
+            }
+            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+            if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                dateRange = { startDate: endDateTime, endDate: startDateTime };
+            }
+            store.changeDateFilter('apptDate', { dateRange, sort: store.apptDateSort }, false);
+        } else {
+            store.changeDateFilter('apptDate', { dateRange: null, sort: store.apptDateSort }, false);
+        }
+        runInAction(() => {
+            store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
+            store.syncDateFilterTabs();
+        });
+    };
+
+    const handleCreatedStartDateChange = (date: Date | null) => {
+        runInAction(() => { store.createdStartDateValue = date; });
+        let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
+        let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+        if (startDateTime || endDateTime) {
+            if (startDateTime) {
+                if (store.useCreatedTime && store.createdStartTime) {
+                    startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
+                } else {
+                    startDateTime.setHours(0, 0, 0, 0);
+                }
+            }
+            if (endDateTime) {
+                if (store.useCreatedTime && store.createdEndTime) {
+                    endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
+                } else {
+                    endDateTime.setHours(23, 59, 59, 999);
+                }
+            }
+            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+            if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                dateRange = { startDate: endDateTime, endDate: startDateTime };
+            }
+            store.changeDateFilter('created', { dateRange, sort: store.createdDateSort }, false);
+        } else {
+            store.changeDateFilter('created', { dateRange: null, sort: store.createdDateSort }, false);
+        }
+        runInAction(() => {
+            store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+        });
+    };
+
+    const handleCreatedEndDateChange = (date: Date | null) => {
+        runInAction(() => { store.createdEndDateValue = date; });
+        let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
+        let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+        if (startDateTime || endDateTime) {
+            if (startDateTime) {
+                if (store.useCreatedTime && store.createdStartTime) {
+                    startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
+                } else {
+                    startDateTime.setHours(0, 0, 0, 0);
+                }
+            }
+            if (endDateTime) {
+                if (store.useCreatedTime && store.createdEndTime) {
+                    endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
+                } else {
+                    endDateTime.setHours(23, 59, 59, 999);
+                }
+            }
+            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+            if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                dateRange = { startDate: endDateTime, endDate: startDateTime };
+            }
+            store.changeDateFilter('created', { dateRange, sort: store.createdDateSort }, false);
+        } else {
+            store.changeDateFilter('created', { dateRange: null, sort: store.createdDateSort }, false);
+        }
+        runInAction(() => {
+            store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+        });
+    };
+
     return (
         <Observer>
             {() => (
@@ -221,56 +351,9 @@ export function ApptAdvancedFilterDrawer() {
                                         <div className="flex gap-2">
                                             <DateInput
                                                 className="flex-1"
-                                                value={store.startDateValue}                                                onDateChange={(date) => {
-                                                    runInAction(() => {
-                                                        store.startDateValue = date;
-                                                    });
-
-                                                    let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
-                                                    let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
-
-                                                    if (startDateTime || endDateTime) {
-                                                        // Apply time if enabled, otherwise default to start/end of day
-                                                        if (startDateTime) {
-                                                            if (store.useApptTime && store.apptStartTime) {
-                                                                startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
-                                                            } else {
-                                                                startDateTime.setHours(0, 0, 0, 0);
-                                                            }
-                                                        }
-
-                                                        if (endDateTime) {
-                                                            if (store.useApptTime && store.apptEndTime) {
-                                                                endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
-                                                            } else {
-                                                                endDateTime.setHours(23, 59, 59, 999);
-                                                            }
-                                                        }
-
-                                                        // Swap if both present and start is after end
-                                                        let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                        if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                            dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                        }
-
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    } else {
-                                                        // Both cleared
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange: null,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    }
-
-                                                    runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
-                                                        store.syncDateFilterTabs();
-                                                    });
-                                                }}
-                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                value={store.startDateValue}
+                                                onDateChange={handleApptStartDateChange}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -293,56 +376,9 @@ export function ApptAdvancedFilterDrawer() {
                                         <div className="flex gap-2">
                                             <DateInput
                                                 className="flex-1"
-                                                value={store.endDateValue}                                                onDateChange={(date) => {
-                                                    runInAction(() => {
-                                                        store.endDateValue = date;
-                                                    });
-
-                                                    let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
-                                                    let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
-
-                                                    if (startDateTime || endDateTime) {
-                                                        // Apply time if enabled, otherwise default to start/end of day
-                                                        if (startDateTime) {
-                                                            if (store.useApptTime && store.apptStartTime) {
-                                                                startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
-                                                            } else {
-                                                                startDateTime.setHours(0, 0, 0, 0);
-                                                            }
-                                                        }
-
-                                                        if (endDateTime) {
-                                                            if (store.useApptTime && store.apptEndTime) {
-                                                                endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
-                                                            } else {
-                                                                endDateTime.setHours(23, 59, 59, 999);
-                                                            }
-                                                        }
-
-                                                        // Swap if both present and start is after end
-                                                        let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                        if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                            dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                        }
-
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    } else {
-                                                        // Both cleared
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange: null,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    }
-
-                                                    runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue, true);
-                                                        store.syncDateFilterTabs();
-                                                    });
-                                                }}
-                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                value={store.endDateValue}
+                                                onDateChange={handleApptEndDateChange}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -403,55 +439,8 @@ export function ApptAdvancedFilterDrawer() {
                                         <DateInput
                                             className="flex-1"
                                             value={store.createdStartDateValue}
-                                            onDateChange={(date) => {
-                                                runInAction(() => {
-                                                    store.createdStartDateValue = date;
-                                                });
-
-                                                let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                                let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
-
-                                                if (startDateTime || endDateTime) {
-                                                    // Apply time if enabled, otherwise default to start/end of day
-                                                    if (startDateTime) {
-                                                        if (store.useCreatedTime && store.createdStartTime) {
-                                                            startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
-                                                        } else {
-                                                            startDateTime.setHours(0, 0, 0, 0);
-                                                        }
-                                                    }
-
-                                                    if (endDateTime) {
-                                                        if (store.useCreatedTime && store.createdEndTime) {
-                                                            endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
-                                                        } else {
-                                                            endDateTime.setHours(23, 59, 59, 999);
-                                                        }
-                                                    }
-
-                                                    // Swap if both present and start is after end
-                                                    let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                    if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                        dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                    }
-
-                                                    store.changeDateFilter('created', {
-                                                        dateRange,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                } else {
-                                                    // Both cleared
-                                                    store.changeDateFilter('created', {
-                                                        dateRange: null,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                }
-
-                                                runInAction(() => {
-                                                    store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                                });
-                                            }}
-                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            onDateChange={handleCreatedStartDateChange}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
@@ -475,55 +464,8 @@ export function ApptAdvancedFilterDrawer() {
                                         <DateInput
                                             className="flex-1"
                                             value={store.createdEndDateValue}
-                                            onDateChange={(date) => {
-                                                runInAction(() => {
-                                                    store.createdEndDateValue = date;
-                                                });
-
-                                                let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                                let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
-
-                                                if (startDateTime || endDateTime) {
-                                                    // Apply time if enabled, otherwise default to start/end of day
-                                                    if (startDateTime) {
-                                                        if (store.useCreatedTime && store.createdStartTime) {
-                                                            startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
-                                                        } else {
-                                                            startDateTime.setHours(0, 0, 0, 0);
-                                                        }
-                                                    }
-
-                                                    if (endDateTime) {
-                                                        if (store.useCreatedTime && store.createdEndTime) {
-                                                            endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
-                                                        } else {
-                                                            endDateTime.setHours(23, 59, 59, 999);
-                                                        }
-                                                    }
-
-                                                    // Swap if both present and start is after end
-                                                    let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                    if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                        dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                    }
-
-                                                    store.changeDateFilter('created', {
-                                                        dateRange,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                } else {
-                                                    // Both cleared
-                                                    store.changeDateFilter('created', {
-                                                        dateRange: null,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                }
-
-                                                runInAction(() => {
-                                                    store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                                });
-                                            }}
-                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            onDateChange={handleCreatedEndDateChange}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
