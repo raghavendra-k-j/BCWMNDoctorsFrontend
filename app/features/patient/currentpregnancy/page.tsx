@@ -17,7 +17,7 @@ import {
 } from "@/features/shared/components/card/form-card";
 import { formatDate } from "@/core/utils/date-fmt";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 
 /**
  * CurrentPregnancyPage - A read-only view of the patient's current pregnancy.
@@ -92,7 +92,7 @@ export default function CurrentPregnancyPage() {
                                 <>
                                     <AdminPageHeaderBar className="mb-6">
                                         < AdminTitleGroup >
-                                            <AdminPageCrumb
+                                            <PageCrumb
                                                 title="Current Obstetric Profile"
                                                 variant="active"
                                                 icon={Baby}
@@ -221,3 +221,4 @@ function DataField({
         </div>
     );
 }
+

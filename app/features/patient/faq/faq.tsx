@@ -6,7 +6,7 @@ import {
   AdminPageHeaderBar,
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 
 import {
   Accordion,
@@ -33,7 +33,7 @@ const FAQ = () => {
       {/* HEADER */}
       <AdminPageHeaderBar>
         <AdminTitleGroup>
-          <AdminPageCrumb
+          <PageCrumb
             title="Frequently Asked Questions"
             icon={HelpCircle}
           />
@@ -88,3 +88,4 @@ const FAQ = () => {
 };
 
 export default FAQ;
+

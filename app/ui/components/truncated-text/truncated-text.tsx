@@ -10,10 +10,11 @@ type TruncatedTextProps = {
     className?: string;
     lines?: number;
     asChild?: boolean;
+    showInTooltip?: boolean;
 };
 
 export const TruncatedText = React.forwardRef<HTMLElement, TruncatedTextProps>(
-    ({ children, className, lines = 1, asChild = false }, forwardedRef) => {
+    ({ children, className, lines = 1, asChild = false, showInTooltip = true }, forwardedRef) => {
         const innerRef = React.useRef<HTMLElement | null>(null);
         const [isTruncated, setIsTruncated] = React.useState(false);
         const [tooltipText, setTooltipText] = React.useState("");
@@ -69,7 +70,7 @@ export const TruncatedText = React.forwardRef<HTMLElement, TruncatedTextProps>(
                     lines > 1
                         ? "overflow-hidden [display:-webkit-box] [text-overflow:ellipsis] [word-break:break-word] [-webkit-box-orient:vertical]"
                         : "block truncate",
-                    isTruncated && "cursor-pointer",
+                    isTruncated && showInTooltip && "cursor-pointer",
                     className
                 )}
                 style={lines > 1 ? { WebkitLineClamp: lines } : undefined}
@@ -78,7 +79,7 @@ export const TruncatedText = React.forwardRef<HTMLElement, TruncatedTextProps>(
             </Comp>
         );
 
-        if (!isTruncated || !tooltipText) {
+        if (!showInTooltip || !isTruncated || !tooltipText) {
             return content;
         }
 
@@ -88,7 +89,7 @@ export const TruncatedText = React.forwardRef<HTMLElement, TruncatedTextProps>(
                 content={tooltipText}
                 contentProps={{
                     variant: "light",
-                    className: "max-w-sm break-words",
+                    className: "max-w-[calc(100vw-40px)] sm:max-w-sm [overflow-wrap:anywhere]",
                 }}
             />
         );

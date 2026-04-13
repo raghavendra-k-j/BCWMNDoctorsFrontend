@@ -4,7 +4,7 @@ import type { RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
@@ -54,7 +54,7 @@ export default function RolesListPage() {
 
                     {/* Title */}
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={t('listPage.title')}
                             icon={Shield}
                         />

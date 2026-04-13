@@ -72,7 +72,7 @@ export function AdminTabbedPageHeaderBar({ children, className }: { children: [R
 }
 
 /** Wrapper for breadcrumbs or page titles, aligned to the left.
- * Use this to group `AdminPageCrumb` items together.
+ * Use this to group `PageCrumb` items together.
  * Code Review: COMPLETED
  */
 export function AdminTitleGroup({ children, className }: { children: ReactNode; className?: string }) {
@@ -91,3 +91,4 @@ export function AdminActionsGroup({ children, className }: { children: ReactNode
         {children}
     </div>);
 }
+

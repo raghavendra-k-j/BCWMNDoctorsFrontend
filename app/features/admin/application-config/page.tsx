@@ -14,7 +14,7 @@ import {
 import { Card, CardContent } from "@/ui/components/card";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { AppConfigStore } from "./store";
 import { AppConfigContext } from "./context";
 
@@ -33,7 +33,7 @@ const ExcelConfigFormPage: React.FC = () => {
         {() => (
           <AdminFixedMain>
             <AdminHeaderContainer>
-              <AdminPageTitle title="Application Configuration" />
+              <PageTitle title="Application Configuration" />
               <Button onClick={() => store.saveConfig()}>Save Configuration</Button>
             </AdminHeaderContainer>
 
@@ -124,3 +124,4 @@ const ExcelConfigFormPage: React.FC = () => {
 };
 
 export default ExcelConfigFormPage;
+

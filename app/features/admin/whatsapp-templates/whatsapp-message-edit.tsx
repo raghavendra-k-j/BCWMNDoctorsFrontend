@@ -14,9 +14,9 @@ import {
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/admin-containers/admin-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   Select,
@@ -55,14 +55,14 @@ export default function WhatsappTemplateEdit() {
             {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                   title="WhatsApp Templates"
                   variant="inactive"
                   to={adminNotificationswhattsappTemplatesRoute}
                   icon={MessagesSquare}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb title="Edit Template" variant="active" icon={MessageCircle} />
+                <PageCrumbSeparator />
+                <PageCrumb title="Edit Template" variant="active" icon={MessageCircle} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -215,3 +215,4 @@ export default function WhatsappTemplateEdit() {
     </WhatsappTemplateEditContext.Provider>
   );
 }
+

@@ -8,6 +8,8 @@ import { getObstetricHistory, getObstetricSummary } from "@/features/common/obs-
 import { logger } from "@/core/utils/logger";
 import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 
+const PATIENT_SIDEBAR_EXPANDED_KEY = "is_patient_sidebar_expanded";
+
 type PatientLayoutStoreProps = {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
@@ -17,6 +19,7 @@ export class PatientLayoutStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
     isDrawerOpen: boolean = false;
+    isSidebarCollapsed: boolean;
 
     // Visibility flags for menus
     hasGynaeVisits: boolean = false;
@@ -29,8 +32,13 @@ export class PatientLayoutStore {
     constructor({ sessionStore, navigate }: PatientLayoutStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
+
+        const isExpanded = localStorage.getItem(PATIENT_SIDEBAR_EXPANDED_KEY);
+        this.isSidebarCollapsed = isExpanded === "false";
+
         makeObservable(this, {
             isDrawerOpen: observable,
+            isSidebarCollapsed: observable,
             hasGynaeVisits: observable,
             hasAncVisits: observable,
             hasVisitHistory: observable,
@@ -39,6 +47,7 @@ export class PatientLayoutStore {
             isLoadingVisits: observable,
             openDrawer: action,
             closeDrawer: action,
+            toggleSidebar: action,
             fetchVisitVisibility: action,
         });
     }
@@ -53,6 +62,11 @@ export class PatientLayoutStore {
 
     closeDrawer() {
         this.isDrawerOpen = false;
+    }
+
+    toggleSidebar() {
+        this.isSidebarCollapsed = !this.isSidebarCollapsed;
+        localStorage.setItem(PATIENT_SIDEBAR_EXPANDED_KEY, String(!this.isSidebarCollapsed));
     }
 
     async fetchVisitVisibility() {

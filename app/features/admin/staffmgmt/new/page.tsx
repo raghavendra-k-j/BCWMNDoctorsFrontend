@@ -1,7 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -73,14 +73,14 @@ export default function AdminNewUserPage() {
 
             {/* Title and BreadCrumbs */}
             <AdminTitleGroup>
-                <AdminPageCrumb
+                <PageCrumb
                     title={listTitle}
                     variant="inactive"
                     to={listRoute}
                     icon={listIcon}
                 />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
+                <PageCrumbSeparator />
+                <PageCrumb
                     title={newTitle}
                     variant="active"
                     icon={UserPlus}
@@ -131,3 +131,4 @@ export default function AdminNewUserPage() {
         </AdminMain>
     </AdminMain>);
 }
+

@@ -3,7 +3,7 @@ import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
@@ -115,21 +115,21 @@ export function Header() {
             <>
                 <AdminTitleGroup>
                     {isMyProfile ? (
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={tAdmin('navmenu.my-profile')}
                             variant="active"
                             icon={UserCircle}
                         />
                     ) : (
                         <>
-                            <AdminPageCrumb
+                            <PageCrumb
                                 title={listTitle}
                                 variant="inactive"
                                 to={listRoute}
                                 icon={ListIcon}
                             />
-                            <AdminPageCrumbSeparator />
-                            <AdminPageCrumb
+                            <PageCrumbSeparator />
+                            <PageCrumb
                                 title={
                                     <span className="flex min-w-0 flex-1 items-center gap-2">
                                         <TruncatedText className="min-w-0 flex-1 max-w-full" lines={1}>
@@ -190,3 +190,4 @@ function NavigationSection() {
         </AdminNavTabs>
     );
 }
+

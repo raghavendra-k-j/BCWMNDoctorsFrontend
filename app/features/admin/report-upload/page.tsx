@@ -7,9 +7,9 @@ import { UploadFileStore } from "@/features/common/upload report/store";
 
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/patient-containers/patient-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { cn } from "@/ui/utils/cn";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
@@ -83,15 +83,15 @@ const UploadFilePageInner: React.FC = observer(() => {
       <div className="bg-surface border-b border-default flex flex-col">
         {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
-          <AdminPageCrumb
+          <PageCrumb
             title="All Appointments"
             variant="inactive"
             to={adminAppointmentsListRoute}
           />
 
-          <AdminPageCrumbSeparator />
+          <PageCrumbSeparator />
 
-          <AdminPageCrumb
+          <PageCrumb
             title="Upload Report"
             variant="active"
           />
@@ -99,7 +99,7 @@ const UploadFilePageInner: React.FC = observer(() => {
           {/* Show Appointment Info */}
           {store.appointment && (
             <>
-              <AdminPageCrumbSeparator />
+              <PageCrumbSeparator />
 
               <div className="flex items-center gap-3">
 
@@ -127,15 +127,15 @@ const UploadFilePageInner: React.FC = observer(() => {
         {/* Mobile view */}
         <div className="sm:hidden">
           <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
-            <AdminPageCrumb
+            <PageCrumb
               title="Appointments"
               variant="inactive"
               to="/patient/appointments"
             />
 
-            <AdminPageCrumbSeparator />
+            <PageCrumbSeparator />
 
-            <AdminPageCrumb
+            <PageCrumb
               title="Upload Report"
               variant="active"
             />
@@ -223,3 +223,4 @@ const UploadFilePage: React.FC = () => {
 };
 
 export default UploadFilePage;
+

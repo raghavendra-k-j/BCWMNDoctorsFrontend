@@ -1,5 +1,5 @@
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { SearchInput } from "@/ui/components/search-input";
 import { Calendar } from "lucide-react";
@@ -11,7 +11,7 @@ export function Header() {
     const navigate = useNavigate();
     return (
         <AdminHeaderContainer>
-            <AdminPageTitle title="Visit history" icon={Calendar} />
+            <PageTitle title="Visit history" icon={Calendar} />
             <div className="flex items-center gap-3">
                 <SearchInput
                     onTextChanged={(text) => {

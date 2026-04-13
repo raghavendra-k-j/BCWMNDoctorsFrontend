@@ -3,7 +3,7 @@ import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/app
 import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
+import { PageAppBarLeading, PageAppBarTitle, PageAppBar } from "@/features/common/app-layout";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
@@ -120,17 +120,17 @@ function ApptPageHeader() {
     const store = useApptListStore();
 
     return (
-        <PatientPageAppBar
+        <PageAppBar
             leading={
-                <PatientAppBarLeading>
+                <PageAppBarLeading>
                     <Calendar className="size-4" />
-                    <PatientAppBarTitle>
+                    <PageAppBarTitle>
                         {t('appointments.title', {
                             ns: apptMgmtNamespace,
                             defaultValue: 'Appointments'
                         })}
-                    </PatientAppBarTitle>
-                </PatientAppBarLeading>
+                    </PageAppBarTitle>
+                </PageAppBarLeading>
             }
             className="gap-4"
         >
@@ -224,7 +224,7 @@ function ApptPageHeader() {
                     )}
                 </Observer>
             </div>
-        </PatientPageAppBar>
+        </PageAppBar>
     );
 }
 
@@ -337,3 +337,4 @@ function ApptFiltersBar() {
         </Observer>
     );
 }
+
