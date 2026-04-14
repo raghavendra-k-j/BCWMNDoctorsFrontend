@@ -242,7 +242,7 @@ export class GynacDataLoader {
 
                     this.store.formStore.flow.set(gyn.flow || null);
                     this.store.formStore.cycleLength.set(gyn.cycleLength?.toString() || "");
-                    this.store.formStore.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
+                    this.store.formStore.bleedingDuration.set(gyn.bleedingDuration || "");
                     this.store.formStore.painWithPeriods.set(gyn.painWithPeriods || null);
                     this.store.formStore.durationOfPain.set(gyn.painDuration || []);
 
