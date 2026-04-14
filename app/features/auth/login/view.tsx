@@ -1,5 +1,5 @@
 import { UserType } from "@/domain/common/models/user-type";
-import { LOGIN_IDENTIFIER_MAX_LENGTH } from "@/domain/common/const/common-entity-const";
+import { LOGIN_IDENTIFIER_MAX_LENGTH, PASSWORD_MAX_LENGTH } from "@/domain/common/const/common-entity-const";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
@@ -281,6 +281,7 @@ function LoginContent() {
                                                     field={store.passwordField}
                                                     required
                                                     autoFocus={true}
+                                                    maxLength={PASSWORD_MAX_LENGTH}
                                                 />
 
                                                 {/* Remember Me & Forgot Password */}
