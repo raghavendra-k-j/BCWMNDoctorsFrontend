@@ -20,8 +20,6 @@
             "previousVisits": "No {{label}} has been recorded in previous visits."
         }
     },
-<<<<<<< HEAD
-=======
     "clearDataDialog": {
         "title": "Clear all selected items?",
         "description": "You have {{count}} selected items. Changing your answer to 'No' will remove all of them.",
@@ -49,7 +47,6 @@
         "description": "Your recording was understood, but a few items couldn't be matched to the available options on this form. Please review and select the correct options before continuing.",
         "primaryAction": "Got it"
     },
->>>>>>> main
     "viewDialog": {
         "columns": {
             "since": "Since",
