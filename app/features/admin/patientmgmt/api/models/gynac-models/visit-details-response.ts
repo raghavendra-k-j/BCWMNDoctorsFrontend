@@ -76,8 +76,8 @@ export const VisitDetailsResponseSchema = z.object({
         uterus: z.string().nullish(),
         adnexa: z.string().nullish()
     }).nullish(),
-
-    gynaecologyEntity: z.object({
+    // Updated to use the correct key (`gynaecologyDetails`) for proper data binding. 14/Apr/2026
+    gynaecologyDetails: z.object({
         gyneVisitId: z.coerce.number(),
         visitId: z.coerce.number(),
         presentComplaints: z.string().nullish(),
@@ -88,7 +88,7 @@ export const VisitDetailsResponseSchema = z.object({
         cervicalScreeningResult: z.string().nullish(),
         cervicalScreeningComments: z.string().nullish(),
         lmp: z.string().nullish(),
-        para: z.union([z.number(), z.string() ]).nullish(), // API number or string
+        para: z.union([z.number(), z.string()]).nullish(), // API number or string
         contraception: z.string().nullish(),
         menstrualPattern: z.string().nullish(),
         menarche: z.coerce.number().nullish(),

@@ -220,10 +220,11 @@ export class GynacDataLoader {
                     }
                 }
 
-                // Gynaecology Entity
-                if (data.gynaecologyEntity) {
-                    this.store.gyneVisitId = data.gynaecologyEntity.gyneVisitId || 0; // Store for update
-                    const gyn = data.gynaecologyEntity;
+                // Gynaecology Details
+                // Updated to use the correct key (`gynaecologyDetails`) for proper data binding.14/Apr/2026
+                if (data.gynaecologyDetails) {
+                    this.store.gyneVisitId = data.gynaecologyDetails.gyneVisitId || 0; // Store for update
+                    const gyn = data.gynaecologyDetails;
                     this.store.formStore.menstrualStatus.set(gyn.menstrualStatus || null);
                     this.store.formStore.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
                     this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD/MM/YYYY") : "");
@@ -247,6 +248,9 @@ export class GynacDataLoader {
 
                     this.store.formStore.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
                     this.store.formStore.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
+                    //14/APR/2026 ADDED menstrualComments AND coitalHistory
+                    this.store.formStore.menstrualComments.set(gyn.menstrualComments || "");
+                    this.store.formStore.coitalHistory.set(gyn.coitalHistory || "");
 
                     this.store.formStore.micturition.set(gyn.micturition || []);
                     this.store.formStore.micturitionComments.set(gyn.micturitionComments || "");
@@ -258,8 +262,11 @@ export class GynacDataLoader {
 
                     this.store.formStore.cervicalScreeningDone.set(gyn.cervicalScreeningDone || null);
                     this.store.formStore.cervicalScreeningType.set(gyn.cervicalScreeningType || null);
-                    this.store.formStore.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null);
+                    //APR/2026 Datatype chnages as string to accept year cervicalScreeningLastDate
+                    this.store.formStore.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate || "");
                     this.store.formStore.cervicalScreeningResult.set(gyn.cervicalScreeningResult || null);
+                    //14/APR/2026 ADDED cervicalScreeningComments
+                    this.store.formStore.cervicalScreeningComments.set(gyn.cervicalScreeningComments || "");
                 }
 
                 // Examination Entity

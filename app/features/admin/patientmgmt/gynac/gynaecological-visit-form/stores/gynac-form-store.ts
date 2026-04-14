@@ -377,8 +377,9 @@ export class GynacFormStore {
         }
 
         // Gynaecology
-        if (data.gynaecologyEntity) {
-            const gyn = data.gynaecologyEntity;
+        // Updated to use the correct key (`gynaecologyDetails`) for proper data binding.14/Apr/2026
+        if (data.gynaecologyDetails) {
+            const gyn = data.gynaecologyDetails;
             this.parentStore.gyneVisitId = gyn.gyneVisitId;
             this.complaints.set(gyn.presentComplaints || "");
             this.menstrualStatus.set(gyn.menstrualStatus || "");
