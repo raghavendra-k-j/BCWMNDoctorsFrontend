@@ -13,7 +13,7 @@ import { isRecordingActive, isRecordingIdle, isRecordingPaused, isRecordingRecor
 import { showContentMismatchWarning, showNoVoiceDetectedWarning } from "./toast";
 import type { PromptProvider, Transcriber } from "./transcriber";
 import { resolvePrompt } from "./transcriber";
-import { RecordingErrorKeys } from "./translation-keys";
+import { TranscriberErrorKeys } from "./translation-keys";
 import { toAppError } from "@/core/error/app-error-factory";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -329,16 +329,16 @@ export class RecordButtonStore {
         // Validate recording
         if (audioBlob.size === 0) {
             this.handleError(new AppError({
-                message: this.t(RecordingErrorKeys.noAudio.message),
-                description: this.t(RecordingErrorKeys.noAudio.description),
+                message: this.t(TranscriberErrorKeys.noAudio.message),
+                description: this.t(TranscriberErrorKeys.noAudio.description),
             }));
             return;
         }
 
         if (this.elapsedSeconds < this.minDurationSeconds) {
             this.handleError(new AppError({
-                message: this.t(RecordingErrorKeys.tooShort.message),
-                description: this.t(RecordingErrorKeys.tooShort.description, { minSeconds: this.minDurationSeconds }),
+                message: this.t(TranscriberErrorKeys.tooShort.message),
+                description: this.t(TranscriberErrorKeys.tooShort.description, { minSeconds: this.minDurationSeconds }),
             }));
             return;
         }

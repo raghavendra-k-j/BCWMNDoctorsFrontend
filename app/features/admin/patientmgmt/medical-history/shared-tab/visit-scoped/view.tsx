@@ -6,15 +6,26 @@ import {
     useRecordingNavigationController,
 } from "@/features/shared/components/recording-navigation";
 import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
-import { FilePen, ListChecks } from "lucide-react";
+import { AlertCircle, FilePen, ListChecks } from "lucide-react";
 import type { TFunction } from "i18next";
 import { observer, Observer } from "mobx-react-lite";
-import { useEffect, useMemo, type MutableRefObject } from "react";
+import { useEffect, useMemo, useState, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { useConfirmDialog } from "@/ui/components/alert-dialog";
+
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogMedia,
+    AlertDialogTitle,
+} from "@/ui/components/alert-dialog/alert-dialog";
+import { Button } from "@/ui/components/button";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
 import type { SharedMedicalHistoryStore } from "../store";
+import { NoDataAnswer } from "../store";
 import { SharedMedicalHistoryView } from "../view";
 import { VisitScopedListView } from "./list/view";
 import {
@@ -24,6 +35,8 @@ import {
     VisitScopedTab,
 } from "./store";
 import { medHistoryNamespace } from "@/i18n/namespaces";
+import { UnresolvedVoiceBlockerDialog } from "../../guards/unresolved-voice-blocker-dialog";
+import type { MedicalHistoryEditable } from "../../medical-history-editable";
 
 function buildVisitTabs(t: TFunction): NavTabItemConfig<VisitScopedTab>[] {
     return [
@@ -70,7 +83,8 @@ export const VisitScopedView = observer(({
 }: VisitScopedViewProps) => {
     const visitScopedStore = useMemo(() => new VisitScopedStore(), []);
     const { t } = useTranslation(medHistoryNamespace);
-    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+    const [pendingEmptySelectionTab, setPendingEmptySelectionTab] = useState<VisitScopedTab | null>(null);
+    const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
     const recordingController = useRecordingNavigationController({
         recordButtonRef,
         onStatusChange: onRecordingStatusChange,
@@ -80,17 +94,14 @@ export const VisitScopedView = observer(({
     const handleTabCommit = async (tab: VisitScopedTab) => {
         const isLeavingUpsertTab = visitScopedStore.activeTab === VisitScopedTab.UPSERT && tab !== VisitScopedTab.UPSERT;
 
-        if (isLeavingUpsertTab && store.requiresSelectionBeforeLeave) {
-            const confirmed = await confirm({
-                title: t("emptySelectionDialog.title"),
-                description: t("emptySelectionDialog.description"),
-                confirmLabel: t("emptySelectionDialog.actions.leaveSection"),
-                cancelLabel: t("emptySelectionDialog.actions.stayHere"),
-            });
+        if (isLeavingUpsertTab && store.hasBlockingUnresolvedVoice) {
+            setUnresolvedVoiceItems(store.unresolvedVoiceItems);
+            return;
+        }
 
-            if (!confirmed) {
-                return;
-            }
+        if (isLeavingUpsertTab && store.requiresSelectionBeforeLeave) {
+            setPendingEmptySelectionTab(tab);
+            return;
         }
 
         visitScopedStore.setActiveTab(tab);
@@ -119,7 +130,89 @@ export const VisitScopedView = observer(({
                     onTabChange={(tab, label) => recordingTabGuard.requestTabChange(tab, label)}
                 />
                 {recordingTabGuard.dialog}
-                <ConfirmDialogComponent />
+                <UnresolvedVoiceBlockerDialog
+                    items={unresolvedVoiceItems}
+                    onClose={() => setUnresolvedVoiceItems([])}
+                />
+
+                <AlertDialog
+                    open={pendingEmptySelectionTab !== null}
+                    onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
+                >
+                    <AlertDialogContent
+                        className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+                        style={{ borderRadius: "var(--dialog-border-radius)" }}
+                    >
+                        <div className="flex-1 min-h-0 overflow-y-auto">
+                            <div className="px-5 pt-6 pb-5">
+                                <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                                    <AlertDialogMedia
+                                        className="relative"
+                                        style={{
+                                            width: "var(--dialog-status-icon-size)",
+                                            height: "var(--dialog-status-icon-size)",
+                                            borderRadius: "var(--dialog-status-icon-radius)",
+                                            backgroundColor: "var(--color-warning-100)",
+                                        }}
+                                    >
+                                        <AlertCircle
+                                            className="relative"
+                                            style={{
+                                                color: "var(--color-warning-600)",
+                                                width: "var(--dialog-status-icon-inner-size)",
+                                                height: "var(--dialog-status-icon-inner-size)",
+                                            }}
+                                        />
+                                    </AlertDialogMedia>
+
+                                    <AlertDialogTitle
+                                        style={{
+                                            fontSize: "var(--dialog-title-font-size)",
+                                            fontWeight: "var(--dialog-title-font-weight)",
+                                            lineHeight: "var(--dialog-title-line-height)",
+                                        }}
+                                    >
+                                        {t("categoryYesNoItemsDialog.title")}
+                                    </AlertDialogTitle>
+
+                                    <AlertDialogDescription
+                                        className="text-secondary"
+                                        style={{
+                                            fontSize: "var(--dialog-body-font-size)",
+                                            lineHeight: "var(--dialog-body-line-height)",
+                                        }}
+                                    >
+                                        {t("categoryYesNoItemsDialog.description")}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                            </div>
+                        </div>
+
+                        <AlertDialogFooter
+                            className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+                            style={{ backgroundColor: "var(--dialog-footer-bg)" }}
+                        >
+                            <Button
+                                variant="outline"
+                                onClick={() => setPendingEmptySelectionTab(null)}
+                            >
+                                {t("categoryYesNoItemsDialog.primaryAction")}
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={() => {
+                                    store.setNoDataAnswer(NoDataAnswer.NO);
+                                    if (pendingEmptySelectionTab) {
+                                        visitScopedStore.setActiveTab(pendingEmptySelectionTab);
+                                    }
+                                    setPendingEmptySelectionTab(null);
+                                }}
+                            >
+                                {t("categoryYesNoItemsDialog.secondaryAction")}
+                            </Button>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </VisitScopedStoreContext.Provider>
     );

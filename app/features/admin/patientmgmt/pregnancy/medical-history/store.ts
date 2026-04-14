@@ -5,7 +5,9 @@ import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models
 import { batchUpsertPatientMedHistory } from "@/domain/medical-history/services/patient-med-history-service";
 import { upsertPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
-import { errorToast, successToast } from "@/ui/components/toast";
+import i18n from "@/i18n/i18n";
+import { medHistoryNamespace } from "@/i18n/namespaces";
+import { errorToast, successToast, warningToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -55,6 +57,26 @@ export class PregnancyMedicalHistoryStore {
     }
 
     async saveAll(): Promise<boolean> {
+        const unresolvedVoiceCategories = this.medicalHistoryDataStore.getUnresolvedVoiceCategories();
+        if (unresolvedVoiceCategories.length > 0) {
+            unresolvedVoiceCategories.forEach(name => {
+                warningToast(
+                    i18n.t("unresolvedVoiceToast", { ns: medHistoryNamespace, sectionName: name })
+                );
+            });
+            return false;
+        }
+
+        const emptyCategories = this.medicalHistoryDataStore.getEmptySelectionCategories();
+        if (emptyCategories.length > 0) {
+            emptyCategories.forEach(name => {
+                warningToast(
+                    i18n.t("categoryYesNoItemsToast", { ns: medHistoryNamespace, sectionName: name })
+                );
+            });
+            return false;
+        }
+
         try {
             logger.debug("PregnancyMedicalHistoryStore.saveAll() called");
             runInAction(() => {

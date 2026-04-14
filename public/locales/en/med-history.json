@@ -20,14 +20,20 @@
             "previousVisits": "No {{label}} has been recorded in previous visits."
         }
     },
-    "emptySelectionDialog": {
-        "title": "Leave this section without selecting any items?",
-        "description": "You selected Yes for this section but did not choose any items yet. Are you sure you want to leave this section?",
-        "actions": {
-            "leaveSection": "Leave section",
-            "stayHere": "Stay here"
-        }
+    "clearDataDialog": {
+        "title": "Clear all selected items?",
+        "description": "You have {{count}} selected items. Changing your answer to 'No' will remove all of them.",
+        "confirm": "Clear & Change to No",
+        "cancel": "Keep Selections"
     },
+    "categoryYesNoItemsDialog": {
+        "title": "No items selected",
+        "description": "You marked this section as 'Yes' but didn't select any items. Please select at least one item, or change your answer to 'No' before leaving.",
+        "primaryAction": "Got it",
+        "secondaryAction": "Mark as No & Leave"
+    },
+    "categoryYesNoItemsToast": "No items selected in {{sectionName}}. Please select at least one item or change your answer to 'No'.",
+    "unresolvedVoiceToast": "{{sectionName}} has unresolved voice entries. Please review and select the correct items before saving.",
     "voiceWarning": {
         "noOption": "Voice recognised \"{{name}}\" but did not specify which option. Please select one manually.",
         "unrecognizedOption": "Voice mentioned \"{{option}}\" for \"{{name}}\" but it doesn't match any available option. Please select the correct option."
@@ -36,10 +42,10 @@
         "noOption": "No option specified",
         "unrecognizedOption": "Unrecognised option \"{{option}}\""
     },
-    "unresolvedDialog": {
-        "title": "Unresolved Voice Items",
-        "description": "The following items were recognised by voice but could not be matched to an option. Please resolve them before switching tabs.",
-        "action": "OK, I'll fix them"
+    "unresolvedVoiceEntriesDialog": {
+        "title": "Some recorded items need your attention",
+        "description": "Your recording was understood, but a few items couldn't be matched to the available options on this form. Please review and select the correct options before continuing.",
+        "primaryAction": "Got it"
     },
     "viewDialog": {
         "columns": {

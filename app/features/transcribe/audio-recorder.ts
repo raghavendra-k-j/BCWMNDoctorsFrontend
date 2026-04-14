@@ -1,6 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
-import { RecordingErrorKeys } from "./translation-keys";
+import { TranscriberErrorKeys } from "./translation-keys";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Audio Recorder Configuration
@@ -105,8 +105,8 @@ export class AudioRecorder {
         } catch (error) {
             this.cleanup();
             return ResEither.error(new AppError({
-                message: RecordingErrorKeys.startFailed.message,
-                description: RecordingErrorKeys.startFailed.description,
+                message: TranscriberErrorKeys.startFailed.message,
+                description: TranscriberErrorKeys.startFailed.description,
                 debugMessage: error instanceof Error ? error.message : String(error),
             }));
         }
@@ -179,8 +179,8 @@ export class AudioRecorder {
 
             if (permissionStatus.state === "denied") {
                 return ResEither.error(new AppError({
-                    message: RecordingErrorKeys.microphoneBlocked.message,
-                    description: RecordingErrorKeys.microphoneBlocked.description,
+                    message: TranscriberErrorKeys.microphoneBlocked.message,
+                    description: TranscriberErrorKeys.microphoneBlocked.description,
                 }));
             }
 
@@ -188,8 +188,8 @@ export class AudioRecorder {
             return ResEither.data(stream);
         } catch (error) {
             return ResEither.error(new AppError({
-                message: RecordingErrorKeys.microphoneFailed.message,
-                description: RecordingErrorKeys.microphoneFailed.description,
+                message: TranscriberErrorKeys.microphoneFailed.message,
+                description: TranscriberErrorKeys.microphoneFailed.description,
                 debugMessage: error instanceof Error ? error.message : String(error),
             }));
         }
@@ -225,8 +225,8 @@ export class AudioRecorder {
 
         this.recorder.onerror = (event) => {
             const error = new AppError({
-                message: RecordingErrorKeys.recordingError.message,
-                description: RecordingErrorKeys.recordingError.description,
+                message: TranscriberErrorKeys.recordingError.message,
+                description: TranscriberErrorKeys.recordingError.description,
                 debugMessage: String(event),
             });
             this.callbacks.onError?.(error);
