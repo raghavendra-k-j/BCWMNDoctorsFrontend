@@ -178,8 +178,8 @@ function ContactVerificationValue({
     tooltip: string;
 }) {
     return (
-        <div className="flex min-w-0 w-full items-center gap-2">
-            <TruncatedText className="min-w-0 flex-1 max-w-full" lines={2}>{value || "-"}</TruncatedText>
+        <div className="flex min-w-0 items-center gap-2">
+            <TruncatedText className="min-w-0 shrink" lines={2}>{value || "-"}</TruncatedText>
             {isVerified ? (
                 <TooltipView
                     trigger={
