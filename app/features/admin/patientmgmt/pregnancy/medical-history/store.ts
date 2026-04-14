@@ -5,7 +5,7 @@ import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models
 import { batchUpsertPatientMedHistory } from "@/domain/medical-history/services/patient-med-history-service";
 import { upsertPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
-import { errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, successToast, warningToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -55,6 +55,14 @@ export class PregnancyMedicalHistoryStore {
     }
 
     async saveAll(): Promise<boolean> {
+        const emptyCategories = this.medicalHistoryDataStore.getEmptySelectionCategories();
+        if (emptyCategories.length > 0) {
+            warningToast(
+                `You selected "Yes" but did not choose any items in: ${emptyCategories.join(", ")}. Please select items or change your answer.`
+            );
+            return false;
+        }
+
         try {
             logger.debug("PregnancyMedicalHistoryStore.saveAll() called");
             runInAction(() => {

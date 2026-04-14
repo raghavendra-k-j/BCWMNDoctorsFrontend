@@ -84,27 +84,27 @@
         }
     },
     "recordingTabSwitch": {
-        "title": "Recording in progress",
+        "title": "Recording active",
         "target": "Recording for: {{target}}",
-        "waiting": "Almost done - filling this section from your recording now.",
+        "waiting": "Applying your recording to this section — this will only take a moment.",
         "status": {
             "idle": "No active recording",
-            "recording": "Microphone is active",
+            "recording": "Recording is active",
             "paused": "Recording is paused",
-            "processing": "Filling form...",
-            "error": "Couldn't fill this section"
+            "processing": "Applying recording…",
+            "error": "Recording could not be applied"
         },
         "description": {
-            "idle": "No active recording to resolve.",
-            "recording": "Complete this recording before switching sections to avoid losing your input.",
-            "paused": "Finish this recording before switching sections to keep your input.",
-            "processing": "This section is being filled from your recording - it'll be ready shortly.",
-            "error": "Something went wrong. Stay here to try the recording again."
+            "idle": "There is nothing to resolve.",
+            "recording": "Finish your recording before switching sections. Leaving now will discard the audio you have captured.",
+            "paused": "Your recording is paused. Finish it before switching sections to keep the audio you have captured.",
+            "processing": "Your recording is being applied to this section. Switching now may cause it to be lost.",
+            "error": "The recording could not be applied to this section. You can retry or discard it and switch tabs."
         },
         "actions": {
             "stayHere": "Stay here",
-            "completeRecording": "Finish recording",
-            "retry": "Retry"
+            "completeRecording": "Finish & apply",
+            "retry": "Retry recording"
         }
     },
     "feedback": {

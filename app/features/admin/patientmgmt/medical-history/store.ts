@@ -148,6 +148,19 @@ export class MedicalHistoryDataStore {
             || this.prescriptionStore.hasUnsavedChanges;
     }
 
+    getEmptySelectionCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.requiresSelectionBeforeLeave)
+            .map(s => s.category.label);
+    }
+
     getData({ 
         patientId, 
         visitType, 

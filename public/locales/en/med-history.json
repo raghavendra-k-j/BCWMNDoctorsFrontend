@@ -37,9 +37,9 @@
         "unrecognizedOption": "Unrecognised option \"{{option}}\""
     },
     "unresolvedDialog": {
-        "title": "Unresolved Voice Items",
-        "description": "The following items were recognised by voice but could not be matched to an option. Please resolve them before switching tabs.",
-        "action": "OK, I'll fix them"
+        "title": "Unresolved voice entries",
+        "description": "The following items were detected by voice but could not be matched to a valid option. Resolve each one before switching sections.",
+        "action": "Go back to review"
     },
     "viewDialog": {
         "columns": {

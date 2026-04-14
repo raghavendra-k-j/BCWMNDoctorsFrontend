@@ -224,6 +224,13 @@ export class GynacAddStore {
       errorMessages.push(...this.prescriptionStore.getPrescriptionErrorMessages());
     }
 
+    const emptyCategories = this.medicalHistoryStore.getEmptySelectionCategories();
+    if (emptyCategories.length > 0) {
+      errorMessages.push(
+        `Select items or change your answer in: ${emptyCategories.join(", ")}`
+      );
+    }
+
     if (errorMessages.length > 0) {
       validationErrorToast(errorMessages);
       return;
@@ -276,7 +283,7 @@ export class GynacAddStore {
   }
   get hasUnsavedChanges() {
     if (this.isSubmitting) return false;
-    return this.form.hasChanges;
+    return this.form.hasChanges || this.medicalHistoryStore.hasUnsavedChanges;
   }
   private setupChangeTracking() { reaction(() => this.formStore.stateForChanges, () => { }); }
   //endregion

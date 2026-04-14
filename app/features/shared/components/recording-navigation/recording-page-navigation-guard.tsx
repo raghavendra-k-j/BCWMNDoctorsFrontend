@@ -124,6 +124,8 @@ export function RecordingPageNavigationGuard({
                 }}
             />
 
+            {/* TODO: i18n — the strings below are hardcoded English and should be
+                 moved to the appropriate translation namespace once keys are defined. */}
             <ConfirmationDialog
                 open={mode === "unsaved"}
                 onOpenChange={(open) => {
@@ -131,10 +133,10 @@ export function RecordingPageNavigationGuard({
                         resetPendingNavigation();
                     }
                 }}
-                title="Leave without saving?"
-                description="Your unsaved changes will be lost. Are you sure you want to leave?"
-                confirmLabel="Leave without Saving"
-                cancelLabel="Stay on Page"
+                title="Leave without saving?" // TODO: i18n
+                description="Your unsaved changes will be lost. Are you sure you want to leave?" // TODO: i18n
+                confirmLabel="Leave without Saving" // TODO: i18n
+                cancelLabel="Stay on Page" // TODO: i18n
                 variant="destructive"
                 onConfirm={() => {
                     onDiscardUnsavedChanges?.();
