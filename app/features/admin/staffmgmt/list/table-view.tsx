@@ -87,13 +87,13 @@ export function StaffTableView() {
                 id: "email",
                 headerRenderFn: () => t('listTable.email', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => <OverflowCell text={user.email || "-"} />,
-                width: { kind: "flex", min: 240 },
+                width: { kind: "flex", min: 240, max: 320 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('listTable.phone', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => <OverflowCell text={user.phone || "-"} />,
-                width: { kind: "flex", min: 160 },
+                width: { kind: "flex", min: 160, max: 200 },
             },
             {
                 id: "activeStatus",
@@ -102,7 +102,7 @@ export function StaffTableView() {
                 cellRenderFn: (user) => (
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
-                width: { kind: "flex", min: 100 },
+                width: { kind: "flex", min: 100, max: 140 },
             },
             {
                 id: "accountSetup",
@@ -113,7 +113,7 @@ export function StaffTableView() {
                 cellRenderFn: (user) => (
                     <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
                 ),
-                width: { kind: "flex", min: 140 },
+                width: { kind: "flex", min: 140, max: 200 },
             },
         ];
 
@@ -130,7 +130,7 @@ export function StaffTableView() {
                         }
                     </div>
                 ),
-                width: { kind: "flex", min: 160 },
+                width: { kind: "flex", min: 160, max: 240 },
             },
         ];
 
@@ -160,7 +160,7 @@ export function StaffTableView() {
                 headerRenderFn: () => t('listTable.experience', { ns: staffMgmtNamespace }),
                 headerTrailing: makeSortTrailing(store, "yearsOfExperience", () => store.experienceSort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.yearsOfExperience ? `${user.yearsOfExperience} years` : null}</span>,
-                width: { kind: "flex", min: 100 },
+                width: { kind: "flex", min: 100, max: 140 },
             },
         ];
 
@@ -170,7 +170,7 @@ export function StaffTableView() {
                 headerRenderFn: () => t('listTable.created', { ns: staffMgmtNamespace }),
                 headerTrailing: makeSortTrailing(store, "createdAt", () => store.createdAtSort),
                 cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(user.createdAt)}</span>,
-                width: { kind: "flex", min: 130 },
+                width: { kind: "flex", min: 130, max: 200 },
             },
         ];
 

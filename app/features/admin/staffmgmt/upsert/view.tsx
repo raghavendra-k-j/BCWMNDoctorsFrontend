@@ -93,9 +93,10 @@ function BasicInformationView() {
                                 required
                                 className="col-span-4"
                                 maxLength={policy.usernameMaxLength}
+                                onValueChange={(val) => store.formStore.username.set(val.toLowerCase())}
                                 onKeyDown={(e) => {
                                     if (e.ctrlKey || e.metaKey || e.altKey) return;
-                                    if (e.key.length === 1 && !/^[a-z0-9_]$/.test(e.key)) e.preventDefault();
+                                    if (e.key.length === 1 && !/^[a-zA-Z0-9_]$/.test(e.key)) e.preventDefault();
                                 }}
                             />
 
