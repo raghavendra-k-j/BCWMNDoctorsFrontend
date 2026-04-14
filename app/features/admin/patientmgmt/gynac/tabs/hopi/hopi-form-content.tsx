@@ -112,9 +112,27 @@ function VisitDetailsSection() {
 
     return (
         <FormCardSection>
-            <FormSectionHeader>
-                <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
-            </FormSectionHeader>
+         <FormSectionHeader className="flex items-center justify-between">
+    <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
+
+    <div className="flex items-center gap-2">
+        <Observer>
+            {() => {
+                const hasPrev = !!store.previousVisitData;
+                const isEdit = store.isEdit;
+
+                return !isEdit && hasPrev ? (
+                    <AutoFillSwitch
+                        checked={store.formStore.hopiAutoFill}
+                        onChange={(val) => store.formStore.toggleHopiAutoFill(val)}
+                    />
+                ) : null;
+            }}
+        </Observer>
+
+        <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+    </div>
+</FormSectionHeader>
             <FormSectionContent className="@container/vd">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/vd:p-6">
                     <TextFormField
@@ -234,24 +252,7 @@ function PresentComplaintSection() {
     return (
 
         <FormCardSection>
-            <FormSectionHeader className="flex items-center justify-between">
-                <FormSectionTitle>{t("present.complaint.title")}</FormSectionTitle>
-                <div className="flex items-center gap-2">
-                    <Observer>
-                        {() => {
-                            const hasPrev = !!store.previousVisitData;
-                            const isEdit = store.isEdit;
-                            return !isEdit && hasPrev ? (
-                                <AutoFillSwitch 
-                                    checked={store.formStore.hopiAutoFill} 
-                                    onChange={(val) => store.formStore.toggleHopiAutoFill(val)} 
-                                />
-                            ) : null;
-                        }}
-                    </Observer>
-                    <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
-                </div>
-            </FormSectionHeader>
+          
             <FormSectionContent className="@container/pc">
                 <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
                     <TextareaFormField

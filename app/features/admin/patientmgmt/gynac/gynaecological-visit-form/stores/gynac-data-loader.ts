@@ -516,8 +516,8 @@ export class GynacDataLoader {
                         this.store.formStore.toggleMenstrualAutoFill(true);
                         this.store.formStore.toggleOtherAutoFill(true);
                     } else {
-                        // For New or others: Auto-fill HOPI and Cervical Screening by default
-                        this.store.formStore.toggleHopiAutoFill(true);
+                        // For New or others: Auto-fill Cervical Screening by default, but leave Visit Details (HOPI) unchecked
+                        this.store.formStore.toggleHopiAutoFill(false);
                         this.store.formStore.toggleCervicalAutoFill(true);
                     }
                 }
