@@ -23,6 +23,7 @@ export interface IPatientDetailsStore {
     updateCurrentPregnancy: (pregnancy: any) => void;
     getObstetricSummary: () => ObstetricSummary | null;
     getDrugAllergiesSummary: () => string[] | null;
+    refreshDrugAllergiesSummary: () => Promise<void>;
     getRisksSummary: () => string[] | null;
 }
 

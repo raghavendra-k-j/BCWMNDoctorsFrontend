@@ -1,4 +1,4 @@
-import { type RecordingNavigationController, useRecordingAwareTabSwitch, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
+import { type RecordingNavigationController, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { medHistoryNamespace } from "@/i18n/namespaces";
@@ -11,14 +11,48 @@ import { SharedMedicalHistoryView } from "./shared-tab/view";
 import { VisitScopedView } from "./shared-tab/visit-scoped/view";
 import type { MedicalHistoryDataStore } from "./store";
 import { isVisitScopedTab } from "./utils";
+import { useMedHistoryTabGuard } from "./guards";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Types
+// ─────────────────────────────────────────────────────────────────────────────
 
 export type MedHistoryViewProps = {
     dataStore: MedicalHistoryDataStore;
+    recordingController?: RecordingNavigationController;
 }
 
-export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
+// ─────────────────────────────────────────────────────────────────────────────
+// Main View
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Top-level orchestrator for the Medical History feature.
+ *
+ * Renders the sidebar navigation, active tab content, and all navigation guard
+ * dialogs. This component is intentionally "thin" — it delegates:
+ *
+ * - **Tab navigation guards** to `useMedHistoryTabGuard`, which handles the
+ *   priority-ordered interceptor pipeline (recording → unresolved voice →
+ *   empty selection) and returns a single `guardDialogs` ReactNode.
+ *
+ * - **Page-level navigation guards** (unsaved changes on browser back/forward)
+ *   to `RecordingPageNavigationGuard`, which is rendered at the page level by
+ *   the parent component (e.g. `PregnancyMedicalHistory`).
+ *
+ * - **Tab content rendering** to `MedicalHistoryTabContent`.
+ *
+ * ## Why no dialog state lives here
+ *
+ * Previously, this component managed `unresolvedVoiceItems` state, a
+ * `useConfirmDialog` hook, and the `recordingTabGuard.dialog` — three separate
+ * dialog mechanisms with scattered state. The `useMedHistoryTabGuard` hook now
+ * encapsulates all of this, keeping the view purely presentational.
+ */
+export function MedicalHistoryView({ dataStore, recordingController }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
-    const recordingController = useRecordingNavigationController();
+    const internalRecordingController = useRecordingNavigationController();
+    const resolvedRecordingController = recordingController ?? internalRecordingController;
     const { t } = useTranslation(medHistoryNamespace);
 
     useEffect(() => {
@@ -32,29 +66,39 @@ export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
         dataStore.setActiveTab(activeTab);
     }, [activeTab, dataStore]);
 
-    const recordingTabGuard = useRecordingAwareTabSwitch({
-        currentValue: activeTab,
-        onCommit: setActiveTab,
-        recordingController,
+    // ── Unified Tab Navigation Guard ─────────────────────────────────────
+    // Replaces the previous fragmented setup of:
+    // - useRecordingAwareTabSwitch + handleTabCommit
+    // - useConfirmDialog for empty selection
+    // - useState for unresolvedVoiceItems
+    const tabGuard = useMedHistoryTabGuard({
+        activeTab,
+        onTabChange: setActiveTab,
+        dataStore,
+        recordingController: resolvedRecordingController,
     });
 
     return (
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar
                 activeTab={activeTab}
-                onTabChange={(tab) => recordingTabGuard.requestTabChange(tab, getTabConfig(tab, t)?.label)}
+                onTabChange={(tab) => tabGuard.requestTabChange(tab)}
                 t={t}
             />
             <MedicalHistoryTabContent
                 activeTab={activeTab}
                 dataStore={dataStore}
-                recordingController={recordingController}
+                recordingController={resolvedRecordingController}
                 t={t}
             />
-            {recordingTabGuard.dialog}
+            {tabGuard.guardDialogs}
         </div>
     );
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab Content Renderer
+// ─────────────────────────────────────────────────────────────────────────────
 
 function MedicalHistoryTabContent({
     activeTab,
@@ -81,6 +125,7 @@ function MedicalHistoryTabContent({
                 recordButtonRef={recordingController.recordButtonRef}
                 onRecordingStatusChange={recordingController.handleStatusChange}
                 onRecordingCompletionChange={recordingController.handleCompletionChange}
+                onRecordingErrorChange={recordingController.handleErrorChange}
             />
         );
     };

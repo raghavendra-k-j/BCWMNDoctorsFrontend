@@ -4,7 +4,7 @@ import { logger } from "@/core/utils/logger";
 /**
  * Print HTML content using a hidden iframe
  */
-export function printWithIframe(htmlContent: string): void {
+export function printWithIframe(htmlContent: string, onAfterPrint?: () => void): void {
     // 1. Mobile/Tablet devices often block window.print() from an iframe.
     // We use a new window fallback for mobile to ensure compatibility.
     if (isMobileDevice()) {
@@ -13,8 +13,13 @@ export function printWithIframe(htmlContent: string): void {
         if (printWindow) {
             printWindow.document.write(htmlContent);
             printWindow.document.close();
-            
-            // No automatic print trigger on mobile; wait for user to click the "Print / Save PDF" button in the HTML
+
+            // Notify main window after the print dialog closes
+            if (onAfterPrint) {
+                printWindow.addEventListener('afterprint', () => {
+                    onAfterPrint();
+                });
+            }
         }
         return;
     }
@@ -83,9 +88,12 @@ export function printWithIframe(htmlContent: string): void {
             clearTimeout(timeoutId);
             if (titleMatch) document.title = titleMatch[1].trim();
             iframe.contentWindow?.focus();
+            if (onAfterPrint) {
+                iframe.contentWindow?.addEventListener('afterprint', onAfterPrint);
+            }
             iframe.contentWindow?.print();
             if (titleMatch) document.title = originalTitle;
-            
+
             // Cleanup
             if (overlay.parentNode) document.body.removeChild(overlay);
             setTimeout(() => {

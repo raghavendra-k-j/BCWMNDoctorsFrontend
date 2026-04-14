@@ -117,35 +117,32 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                         <div className="block sm:hidden space-y-4 px-2">
                             {hasPrescriptions ? (
                                 data.map((prescription) => (
-                                    <div key={prescription.index} className="bg-white border rounded-lg p-4 shadow-sm">
-                                        <div className="flex justify-between items-start border-b pb-2">
-                                            < div className="flex items-start gap-2 pb-2 min-w-0" >
-                                                <h4 className="font-semibold text-base text-primary leading-snug whitespace-normal break-words min-w-0 flex-1">
-                                                    {prescription.medName}
-                                                </h4>
-                                            </div>
-                                            <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded">
+                                    <div key={prescription.index} className="bg-white border rounded-lg p-4 shadow-sm overflow-hidden">
+                                        <div className="flex justify-between items-start gap-2 border-b pb-2 min-w-0">
+                                            <h4 className="font-semibold text-base text-primary leading-snug break-words min-w-0 flex-1">
+                                                {prescription.medName}
+                                            </h4>
+                                            <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded shrink-0">
                                                 #{prescription.index + 1}
                                             </span>
                                         </div>
 
-                                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                                            <div>
+                                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mt-3">
+                                            <div className="min-w-0">
                                                 <span className="text-slate-500 text-xs block mb-1">{t("dose")}</span>
-
-                                                <span className="font-medium text-slate-900 leading-snug whitespace-normal break-words min-w-0 flex-1">{prescription.dose || "-"}</span>
+                                                <span className="font-medium text-slate-900 break-words">{prescription.dose || "-"}</span>
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <span className="text-slate-500 text-xs block mb-1">{t("frequency")}</span>
-                                                <span className="font-medium text-slate-900">{prescription.frequency || "-"}</span>
+                                                <span className="font-medium text-slate-900 break-words">{prescription.frequency || "-"}</span>
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <span className="text-slate-500 text-xs block mb-1">{t("duration")}</span>
-                                                <span className="font-medium text-slate-900">{prescription.duration || "-"}</span>
+                                                <span className="font-medium text-slate-900 break-words">{prescription.duration || "-"}</span>
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <span className="text-slate-500 text-xs block mb-1">{t("medicationTiming")}</span>
-                                                <span className="font-medium text-slate-900">
+                                                <span className="font-medium text-slate-900 break-words">
                                                     {prescription.medIntakeTiming
                                                         ? prescription.medIntakeTiming.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
                                                         : "-"}
@@ -154,9 +151,9 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                                         </div>
 
                                         {prescription.instructions && (
-                                            <div className="pt-2 border-t mt-1">
+                                            <div className="pt-2 border-t mt-3">
                                                 <span className="text-slate-500 text-xs block mb-1">{t("instructions")}</span>
-                                                <p className="text-sm text-slate-700 bg-slate-50 p-2 rounded border border-slate-100">
+                                                <p className="text-sm text-slate-700 bg-slate-50 p-2 rounded border border-slate-100 break-words">
                                                     {prescription.instructions}
                                                 </p>
                                             </div>

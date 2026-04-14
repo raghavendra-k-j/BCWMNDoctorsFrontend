@@ -8,10 +8,43 @@ export interface DateInputProps {
     disabled?: boolean;
     fromYear?: number;
     toYear?: number;
+    clearable?: boolean;
+    clearText?: string;
+    /** Minimum selectable date as YYYY-MM-DD string */
+    min?: string;
+    /** Maximum selectable date as YYYY-MM-DD string */
+    max?: string;
 }
 
 export const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
-    ({ onDateChange, className, value, disabled, fromYear, toYear }, _ref) => {
+    ({ onDateChange, className, value, disabled, fromYear, toYear, clearable, clearText = "Clear", min, max }, _ref) => {
+        if (clearable) {
+            return (
+                <div className={className}>
+                    <div className="flex justify-end min-h-[1.25rem] mb-0.5">
+                        {value && (
+                            <button
+                                type="button"
+                                onClick={() => onDateChange?.(null)}
+                                className="text-xs text-primary hover:underline font-medium"
+                            >
+                                {clearText}
+                            </button>
+                        )}
+                    </div>
+                    <AriaDatePicker
+                        value={value}
+                        onChange={onDateChange}
+                        disabled={disabled}
+                        fromYear={fromYear}
+                        toYear={toYear}
+                        min={min}
+                        max={max}
+                    />
+                </div>
+            );
+        }
+
         return (
             <AriaDatePicker
                 value={value}
@@ -20,6 +53,8 @@ export const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                 disabled={disabled}
                 fromYear={fromYear}
                 toYear={toYear}
+                min={min}
+                max={max}
             />
         );
     }

@@ -3,14 +3,23 @@ import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-h
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { PageCrumb, PageCrumbSeparator, PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { type RecordingNavigationController, useRecordingAwareTabSwitch } from "@/features/shared/components/recording-navigation";
+import { useRecordingAwareTabSwitch, type RecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { baseNamespace, gynecologyNamespace } from "@/i18n/namespaces";
+import { baseNamespace, gynecologyNamespace, medHistoryNamespace } from "@/i18n/namespaces";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/ui/components/alert-dialog/alert-dialog";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
 import dayjs from "dayjs";
-import { Activity, Calendar, ClipboardList, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { Activity, AlertCircle, Calendar, ClipboardList, FileText, Hash, Printer, Stethoscope } from "lucide-react";
 import { observer, Observer } from "mobx-react-lite";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +30,9 @@ import "../details/styles.css";
 import { useSessionStore } from "@/features/session/context";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { canCreateGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { NoDataAnswer } from "../medical-history/shared-tab/store";
+import { UnresolvedVoiceBlockerDialog } from "../medical-history/guards/unresolved-voice-blocker-dialog";
+import type { MedicalHistoryEditable } from "../medical-history/medical-history-editable";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
@@ -153,7 +165,8 @@ function AddEditTabs({
   hopiContent,
   examinationContent,
   managementContent,
-  error
+  error,
+  recordingController,
 }: {
   activeTab: string;
   setActiveTab: (val: string) => void;
@@ -163,6 +176,7 @@ function AddEditTabs({
   examinationContent?: ReactNode;
   managementContent?: ReactNode;
   error?: ReactNode;
+  recordingController: RecordingNavigationController;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   const store = usegyaneStore();
@@ -212,6 +226,7 @@ function AddEditTabs({
           <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
             <MedicalHistoryView
               dataStore={store.medicalHistoryStore}
+              recordingController={recordingController}
             />
           </form>
         </SquareTabContent>
@@ -263,7 +278,6 @@ interface AddEditHeaderProps {
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
-  /** Called when the user confirms "Stop & Switch" — parent should stop the recording */
 }
 
 // Main header component for add/edit visit pages
@@ -283,11 +297,32 @@ export function AddEditHeader({
   error,
   recordingController,
 }: AddEditHeaderProps) {
-  const { t } = useTranslation([gynecologyNamespace, baseNamespace]);
+  const { t } = useTranslation([gynecologyNamespace, baseNamespace, medHistoryNamespace]);
+  const [pendingEmptySelectionTab, setPendingEmptySelectionTab] = useState<string | null>(null);
+  const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
   const [activeTab, setActiveTab] = useState("hopi");
+  const store = usegyaneStore();
+  const handleTabCommit = async (nextTab: string) => {
+    const isLeavingMedicalHistory = activeTab === "medical-history" && nextTab !== "medical-history";
+    const activeSharedStore = isLeavingMedicalHistory
+      ? store.medicalHistoryStore.getActiveSharedStore()
+      : null;
+
+    if (activeSharedStore?.hasBlockingUnresolvedVoice) {
+      setUnresolvedVoiceItems(activeSharedStore.unresolvedVoiceItems);
+      return;
+    }
+
+    if (activeSharedStore?.requiresSelectionBeforeLeave) {
+      setPendingEmptySelectionTab(nextTab);
+      return;
+    }
+
+    setActiveTab(nextTab);
+  };
   const recordingTabGuard = useRecordingAwareTabSwitch({
     currentValue: activeTab,
-    onCommit: setActiveTab,
+    onCommit: handleTabCommit,
     recordingController,
   });
   const getTabLabel = (tab: string) => {
@@ -309,9 +344,6 @@ export function AddEditHeader({
     recordingTabGuard.requestTabChange(newTab, getTabLabel(newTab));
   };
 
-  // "Stop & Switch" — stop recording, then switch tab
-
-  // "Keep Recording" — dismiss dialog, stay on current tab
 
   return (
     <>
@@ -347,9 +379,96 @@ export function AddEditHeader({
         examinationContent={examinationContent}
         managementContent={managementContent}
         error={error}
+        recordingController={recordingController}
       />
 
       {recordingTabGuard.dialog}
+      <UnresolvedVoiceBlockerDialog
+          items={unresolvedVoiceItems}
+          onClose={() => setUnresolvedVoiceItems([])}
+      />
+
+      <AlertDialog
+          open={pendingEmptySelectionTab !== null}
+          onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
+      >
+          <AlertDialogContent
+              className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+              style={{ borderRadius: "var(--dialog-border-radius)" }}
+          >
+              <div className="flex-1 min-h-0 overflow-y-auto">
+                  <div className="px-5 pt-6 pb-5">
+                      <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                          <AlertDialogMedia
+                              className="relative"
+                              style={{
+                                  width: "var(--dialog-status-icon-size)",
+                                  height: "var(--dialog-status-icon-size)",
+                                  borderRadius: "var(--dialog-status-icon-radius)",
+                                  backgroundColor: "var(--color-warning-100)",
+                              }}
+                          >
+                              <AlertCircle
+                                  className="relative"
+                                  style={{
+                                      color: "var(--color-warning-600)",
+                                      width: "var(--dialog-status-icon-inner-size)",
+                                      height: "var(--dialog-status-icon-inner-size)",
+                                  }}
+                              />
+                          </AlertDialogMedia>
+
+                          <AlertDialogTitle
+                              style={{
+                                  fontSize: "var(--dialog-title-font-size)",
+                                  fontWeight: "var(--dialog-title-font-weight)",
+                                  lineHeight: "var(--dialog-title-line-height)",
+                              }}
+                          >
+                              {t("categoryYesNoItemsDialog.title", { ns: medHistoryNamespace })}
+                          </AlertDialogTitle>
+
+                          <AlertDialogDescription
+                              className="text-secondary"
+                              style={{
+                                  fontSize: "var(--dialog-body-font-size)",
+                                  lineHeight: "var(--dialog-body-line-height)",
+                              }}
+                          >
+                              {t("categoryYesNoItemsDialog.description", { ns: medHistoryNamespace })}
+                          </AlertDialogDescription>
+                      </AlertDialogHeader>
+                  </div>
+              </div>
+
+              <AlertDialogFooter
+                  className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+                  style={{ backgroundColor: "var(--dialog-footer-bg)" }}
+              >
+                  <Button
+                      variant="outline"
+                      onClick={() => setPendingEmptySelectionTab(null)}
+                  >
+                      {t("categoryYesNoItemsDialog.primaryAction", { ns: medHistoryNamespace })}
+                  </Button>
+                  <Button
+                      variant="destructive"
+                      onClick={() => {
+                          const activeSharedStore = store.medicalHistoryStore.getActiveSharedStore();
+                          if (activeSharedStore) {
+                              activeSharedStore.setNoDataAnswer(NoDataAnswer.NO);
+                          }
+                          if (pendingEmptySelectionTab) {
+                              setActiveTab(pendingEmptySelectionTab);
+                          }
+                          setPendingEmptySelectionTab(null);
+                      }}
+                  >
+                      {t("categoryYesNoItemsDialog.secondaryAction", { ns: medHistoryNamespace })}
+                  </Button>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
@@ -389,7 +508,7 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
         {isAdminMode && <CreateVisitButton />}
       </div>
 
-      {/* Mobile Layout — w-full wraps to new line */}
+      {/* Mobile Layout â€” w-full wraps to new line */}
       <div className="flex sm:hidden items-center gap-2 w-full">
         <SearchInput
           className="flex-1"

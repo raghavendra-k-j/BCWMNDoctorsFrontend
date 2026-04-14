@@ -90,6 +90,7 @@ function PasswordSetupFormFields() {
                             placeholder={t("fields.newPassword.placeholder", { ns: authNamespace })}
                             field={store.newPasswordField}
                             required
+                            maxLength={PASSWORD_MAX_LENGTH}
                         />
                         <PasswordRequirementsChecklist
                             password={store.newPasswordField.value}
@@ -103,6 +104,7 @@ function PasswordSetupFormFields() {
                             placeholder={t("fields.confirmPassword.placeholder", { ns: authNamespace })}
                             field={store.confirmPasswordField}
                             required
+                            maxLength={PASSWORD_MAX_LENGTH}
                         />
                     </div>
 

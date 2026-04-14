@@ -45,5 +45,6 @@ export default [
 
     // Independent Web App Routes
     ...independentRoutes,
+
   ]),
 ] satisfies RouteConfig;

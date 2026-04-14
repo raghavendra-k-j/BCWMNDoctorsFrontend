@@ -104,6 +104,28 @@ export class MedicalHistoryDataStore {
         });
     }
 
+    getSharedStoreForTab(tab: MedicalHistoryTab): SharedMedicalHistoryStore | null {
+        switch (tab) {
+            case MedicalHistoryTab.PAST_MEDICAL_HISTORY:
+                return this.pastMedicalHistoryStore;
+            case MedicalHistoryTab.SURGICAL_HISTORY:
+                return this.surgicalHistoryStore;
+            case MedicalHistoryTab.FAMILY_HISTORY:
+                return this.familyHistoryStore;
+            case MedicalHistoryTab.PERSONAL_HISTORY:
+                return this.personalHistoryStore;
+            case MedicalHistoryTab.DRUG_ALLERGIES:
+                return this.drugAllergiesStore;
+            case MedicalHistoryTab.CURRENT_MEDICATIONS:
+            default:
+                return null;
+        }
+    }
+
+    getActiveSharedStore(): SharedMedicalHistoryStore | null {
+        return this.getSharedStoreForTab(this.activeTab);
+    }
+
     setDataProvider(dataProvider: AllMedicalHistoryDataProvider) {
         this.pastMedicalHistoryStore.setDataProvider(dataProvider.pastHistoryProvider);
         this.surgicalHistoryStore.setDataProvider(dataProvider.surgicalHistoryProvider);
@@ -124,6 +146,32 @@ export class MedicalHistoryDataStore {
             || this.personalHistoryStore.hasUnsavedChanges
             || this.drugAllergiesStore.hasUnsavedChanges
             || this.prescriptionStore.hasUnsavedChanges;
+    }
+
+    getEmptySelectionCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.requiresSelectionBeforeLeave)
+            .map(s => s.category.label);
+    }
+
+    getUnresolvedVoiceCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.hasBlockingUnresolvedVoice)
+            .map(s => s.category.label);
     }
 
     getData({ 

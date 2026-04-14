@@ -4,7 +4,7 @@ import { Field, FieldDescription, FieldError, FieldLabel, FieldReqMark } from "@
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef, useCallback, useRef } from "react"
+import { forwardRef, useCallback, useEffect, useRef } from "react"
 
 
 //#region Types
@@ -53,6 +53,16 @@ const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
     // Default separator position is in the middle
     const sepPos = separatorPosition ?? Math.floor(maxLength / 2);
 
+    // Track if we've auto-submitted to prevent multiple submissions on edit
+    const hasAutoSubmitted = useRef(false);
+
+    // Reset auto-submit flag when field is cleared externally
+    useEffect(() => {
+        if (!field.value) {
+            hasAutoSubmitted.current = false;
+        }
+    }, [field.value]);
+
     // Create refs for each input
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -66,7 +76,13 @@ const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
     const updateValue = useCallback((digits: string[]) => {
         const newValue = digits.join("");
         field.set(newValue);
-        if (newValue.length === maxLength && onComplete) {
+        
+        if (newValue.length === 0) {
+            hasAutoSubmitted.current = false;
+        }
+
+        if (newValue.length === maxLength && !hasAutoSubmitted.current && onComplete) {
+            hasAutoSubmitted.current = true;
             onComplete(newValue);
         }
     }, [field, maxLength, onComplete]);

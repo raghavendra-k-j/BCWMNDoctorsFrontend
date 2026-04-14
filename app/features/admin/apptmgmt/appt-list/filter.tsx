@@ -280,7 +280,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     });
                                                     syncDateFilterRange('apptDate');
                                                 }}
-                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -313,7 +313,7 @@ export function ApptAdvancedFilterDrawer() {
                                                     });
                                                     syncDateFilterRange('apptDate');
                                                 }}
-                                            //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
@@ -389,7 +389,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 });
                                                 syncDateFilterRange('created');
                                             }}
-                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
@@ -422,7 +422,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 });
                                                 syncDateFilterRange('created');
                                             }}
-                                        //placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput

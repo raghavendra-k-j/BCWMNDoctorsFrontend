@@ -302,18 +302,22 @@ export class PatientFormStore {
         });
 
         // Husband Details
-        this.husbandName = this.form.field<string>("husbandName", "", {
-            validator: buildFullNameValidator({
-                label: this.t('field_husband_name_label', { ns: patientManagementNamespace }),
-                required: () => false
-            }),
-        });
         this.husbandOccupation = this.form.field<string>("husbandOccupation", "", {
             validator: buildOccupationValidator({
                 label: this.t('field_husband_occupation_label', { ns: patientManagementNamespace }),
             }),
         });
         this.husbandBloodType = this.form.field<BloodType | null>("husbandBloodGroup", null);
+
+        this.husbandName = this.form.field<string>("husbandName", "", {
+            validator: (val) => {
+                const isMandatory = !!this.husbandOccupation.value?.trim() || !!this.husbandBloodType.value;
+                return buildFullNameValidator({
+                    label: this.t('field_husband_name_label', { ns: patientManagementNamespace }),
+                    required: () => isMandatory
+                })(val);
+            },
+        });
 
         // Medical Fields
         this.bloodType = this.form.field<BloodType | null>("bloodGroup", null);
@@ -495,6 +499,29 @@ export class PatientFormStore {
                 }
             }
         );
+
+        // Re-validate husbandName when occupation or blood group changes
+        reaction(
+            () => ({
+                occupation: this.husbandOccupation.value,
+                bloodType: this.husbandBloodType.value
+            }),
+            () => {
+                this.husbandName.validate();
+            }
+        );
+
+        // Re-validate emergency contact group when any of its fields change
+        reaction(
+            () => ({
+                name: this.emergencyContactName.value,
+                relationship: this.emergencyContactRelationship.value,
+                phone: this.emergencyContactPhone.value
+            }),
+            () => {
+                this.parentStore.validateEmergencyContactGroup();
+            }
+        );
     }
     //endregion
 
@@ -656,6 +683,11 @@ export class PatientFormStore {
         }
         if (!this.phone.value?.trim()) {
             emptyFields.push(t('field_primary_phone_label', { ns: patientManagementNamespace, defaultValue: 'Phone Number' }));
+        }
+
+        const isHusbandNameMandatory = !!this.husbandOccupation.value?.trim() || !!this.husbandBloodType.value;
+        if (isHusbandNameMandatory && !this.husbandName.value?.trim()) {
+            emptyFields.push(t('field_husband_name_label', { ns: patientManagementNamespace, defaultValue: 'Husband/Partner Name' }));
         }
 
         // Address

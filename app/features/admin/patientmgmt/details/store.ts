@@ -127,18 +127,7 @@ export class PatientDetailsStore {
             const currentPregnancy = pregnancyResult.isData() ? pregnancyResult.data : null;
             const obsSummary = obsSummaryResult.isData() ? obsSummaryResult.data : null;
 
-            // Fetch drug allergies only if there's an active pregnancy episode
-            let drugAllergies: string[] | null = null;
-            const pregnancyEpisodeId = currentPregnancy?.patientPregId;
-            if (pregnancyEpisodeId != null) {
-                const drugAllergiesResult = await getDrugAllergies(this.patientId, pregnancyEpisodeId);
-                if (drugAllergiesResult.isData()) {
-                    drugAllergies = drugAllergiesResult.getData();
-                } else {
-                    logger.warn("Unable to load drug allergies", drugAllergiesResult.getError());
-                }
-            }
-            logger.debug("Drug Allergies: ", drugAllergies);
+            const drugAllergies = await this.fetchDrugAllergiesSummary();
 
             runInAction(() => {
                 this._patientDetails = patientDetails;
@@ -158,6 +147,17 @@ export class PatientDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.error(appError);
             });
+        }
+    }
+
+    async refreshDrugAllergiesSummary() {
+        try {
+            const drugAllergies = await this.fetchDrugAllergiesSummary();
+            runInAction(() => {
+                this._drugAllergies = drugAllergies;
+            });
+        } catch (error) {
+            logger.warn("Unable to refresh drug allergies summary", error);
         }
     }
 
@@ -197,5 +197,15 @@ export class PatientDetailsStore {
         });
     }
     //#endregion
+
+    private async fetchDrugAllergiesSummary(): Promise<string[] | null> {
+        const drugAllergiesResult = await getDrugAllergies(this.patientId);
+        if (drugAllergiesResult.isData()) {
+            return drugAllergiesResult.getData();
+        }
+
+        logger.warn("Unable to load drug allergies", drugAllergiesResult.getError());
+        return null;
+    }
 
 }

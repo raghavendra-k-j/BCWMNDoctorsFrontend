@@ -1,5 +1,3 @@
-
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { SessionStore } from "@/features/session/store";
@@ -7,8 +5,7 @@ import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-categ
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import i18n from "@/i18n/i18n";
-import { gynecologyNamespace } from "@/i18n/namespaces";
-import { toast } from "sonner";
+import { gynecologyNamespace, medHistoryNamespace } from "@/i18n/namespaces";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
@@ -59,6 +56,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  isSavedSuccessfully: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -88,6 +86,7 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      isSavedSuccessfully: observable,
       clearSubmitError: action,
       submit: action,
       resetForm: action,
@@ -184,7 +183,7 @@ export class GynacAddStore {
     });
   }
 
-  async submit(onSuccess: () => void) {
+  async submit(onSuccess: () => void | Promise<void>) {
     logger.debug("Submitting gynac visit");
     this.clearSubmitError();
     const isFormValid = this.form.validateForm();
@@ -224,6 +223,25 @@ export class GynacAddStore {
       errorMessages.push(...this.prescriptionStore.getPrescriptionErrorMessages());
     }
 
+    const emptyCategories = this.medicalHistoryStore.getEmptySelectionCategories();
+    const unresolvedVoiceCategories = this.medicalHistoryStore.getUnresolvedVoiceCategories();
+    if (unresolvedVoiceCategories.length > 0) {
+      unresolvedVoiceCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("unresolvedVoiceToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
+    }
+
+    const filteredEmptyCategories = emptyCategories.filter(name => !unresolvedVoiceCategories.includes(name));
+    if (filteredEmptyCategories.length > 0) {
+      filteredEmptyCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("categoryYesNoItemsToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
+    }
+
     if (errorMessages.length > 0) {
       validationErrorToast(errorMessages);
       return;
@@ -249,7 +267,7 @@ export class GynacAddStore {
       });
       successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
-      onSuccess();
+      await onSuccess();
     } catch (error) {
       logger.error("Error submitting gynac visit:", error);
       const appError = toAppError(error);
@@ -273,10 +291,13 @@ export class GynacAddStore {
   resetForm() { this.formStore.resetForm(); }
   markAsSaved() {
     this.form.captureInitialState();
+    runInAction(() => {
+        this.isSavedSuccessfully = true;
+    });
   }
   get hasUnsavedChanges() {
-    if (this.isSubmitting) return false;
-    return this.form.hasChanges;
+    if (this.isSubmitting || this.isSavedSuccessfully) return false;
+    return this.form.hasChanges || this.medicalHistoryStore.hasUnsavedChanges;
   }
   private setupChangeTracking() { reaction(() => this.formStore.stateForChanges, () => { }); }
   //endregion
@@ -289,10 +310,12 @@ export class GynacAddStore {
 
   setupMedicalHistoryDataProvider() {
     const visitHeaderId = this.isEdit ? this.visitHeaderId!.toString() : null;
+    const previousVisitHeaderId = this.previousVisitData?.visitHeaderEntity?.visitHeaderId?.toString() ?? null;
     const dataProviders = buildDataProviders({
       patientId: this.currentPatientId,
       visitCategory: VisitInternalCategory.GYNAE,
       visitHeaderId: visitHeaderId,
+      previousVisitHeaderId: previousVisitHeaderId,
       visitId: this.currentVisitId?.toString() ?? null,
       pregnancyEpisodeId: null,
     });

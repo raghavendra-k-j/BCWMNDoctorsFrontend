@@ -180,10 +180,14 @@ function MethodSelection() {
                 Change Number
             </Button>
 
-            <AuthCardHeader
-                title={t("forgotPassword.unified.selectMethodTitle")}
-                description={t("forgotPassword.unified.selectMethodDescription")}
-            />
+            <Observer>
+                {() => (
+                    <AuthCardHeader
+                        title={t("forgotPassword.unified.selectMethodTitle")}
+                        description={t("forgotPassword.unified.selectMethodDescription", { identifier: store.maskedIdentifier || store.identifierField.value })}
+                    />
+                )}
+            </Observer>
 
             <div className="space-y-3 mt-4">
                 <Button
@@ -247,7 +251,7 @@ function OtpInput() {
                 {/* Resend countdown */}
                 <Observer>
                     {() => (
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
                             <span className="text-sm text-muted-foreground">Didn't receive code?</span>
                             {store.maxResendAttemptsReached ? (
                                 <span className="text-sm text-destructive">

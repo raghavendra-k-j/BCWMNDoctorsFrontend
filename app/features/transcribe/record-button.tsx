@@ -62,14 +62,14 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
                 onCompletionChange: props.onCompletionChange,
                 onMaxDurationReached: () => {
                     warningToast(
-                        t("recording.notifications.maxDurationReached.message"),
-                        { description: t("recording.notifications.maxDurationReached.description") }
+                        t("recording.errors.maxDurationReached.message"),
+                        { description: t("recording.errors.maxDurationReached.description") }
                     );
                 },
                 onResumeBlocked: () => {
                     warningToast(
-                        t("recording.notifications.resumeBlocked.message"),
-                        { description: t("recording.notifications.resumeBlocked.description") }
+                        t("recording.errors.resumeBlocked.message"),
+                        { description: t("recording.errors.resumeBlocked.description") }
                     );
                 },
             }
@@ -143,13 +143,12 @@ function IdleButton() {
                                 onClick={store.start}
                                 disabled={store.isProcessing}
                                 className={`${styles.coreButton} ${styles.startButton}`}
-                                aria-label={t("recording.actions.start")}
                             >
                                 <Mic size={14} className={styles.micIcon} />
                             </button>
                         </div>
                     }
-                    content={t("recording.tooltips.startRecording")}
+                    content={t("recording.actions.startRecording")}
                     contentProps={{ variant: "dark" }}
                 />
             )}
@@ -180,12 +179,11 @@ function ActiveControls() {
                         type="button"
                         onClick={store.cancel}
                         className={`${styles.iconButton} ${styles.discardButton}`}
-                        aria-label={t("recording.actions.discard")}
                     >
                         <Trash2 size={14} />
                     </button>
                 )}
-                content={t("recording.tooltips.discardRecording")}
+                content={t("recording.actions.discardRecording")}
                 contentProps={{ variant: "dark" }}
             />
 
@@ -196,12 +194,11 @@ function ActiveControls() {
                         type="button"
                         onClick={store.stop}
                         className={`${styles.iconButton} ${styles.doneButton}`}
-                        aria-label={t("recording.actions.stop")}
                     >
                         <Check size={14} />
                     </button>
                 )}
-                content={t("recording.tooltips.stopAndTranscribe")}
+                content={t("recording.actions.stopAndTranscribe")}
                 contentProps={{ variant: "dark" }}
             />
         </div>
@@ -239,8 +236,8 @@ function WhisperOrb() {
                 ].filter(Boolean).join(" ");
 
                 const tooltipContent = isRecording
-                    ? t("recording.tooltips.pauseRecording")
-                    : t("recording.tooltips.resumeRecording");
+                    ? t("recording.actions.pauseRecording")
+                    : t("recording.actions.resumeRecording");
 
                 return (
                     <TooltipView
@@ -257,7 +254,6 @@ function WhisperOrb() {
                                 onClick={handleClick}
                                 role="button"
                                 tabIndex={0}
-                                aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
                             >
                                 {/* Pulse rings */}
                                 <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
@@ -377,7 +373,6 @@ function ErrorOverlay() {
                             type="button"
                             onClick={store.retry}
                             className={`${styles.iconButton} ${styles.retryButton}`}
-                            aria-label={t("recording.actions.retry")}
                         >
                             <RotateCcw size={14} />
                         </button>
@@ -386,13 +381,13 @@ function ErrorOverlay() {
                         <div className={styles.errorTooltip}>
                             <div className={styles.errorTooltipHeader}>
                                 <AlertCircle size={12} />
-                                <span>{store.error?.message ?? t("recording.status.error")}</span>
+                                <span>{store.error?.message ?? t("recording.errors.couldntFillFallback.message")}</span>
                             </div>
                             {store.error?.description && (
                                 <p className={styles.errorTooltipDesc}>{store.error.description}</p>
                             )}
                             <div className={styles.errorTooltipFooter}>
-                                <button type="button" className={styles.errorTooltipRetry} onClick={store.retry}>{t("recording.actions.retry")}</button>
+                                <button type="button" className={styles.errorTooltipRetry} onClick={store.retry}>{t("recording.actions.retryTranscription")}</button>
                             </div>
                         </div>
                     }
@@ -404,12 +399,11 @@ function ErrorOverlay() {
                             type="button"
                             onClick={store.discard}
                             className={`${styles.iconButton} ${styles.discardButton}`}
-                            aria-label={t("recording.actions.discard")}
                         >
                             <Trash2 size={14} />
                         </button>
                     }
-                    content={t("recording.tooltips.discardRecording")}
+                    content={t("recording.actions.discardRecording")}
                     contentProps={{ variant: "dark" }}
                 />
             </div>
@@ -417,10 +411,4 @@ function ErrorOverlay() {
     );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Re-exports for convenience
-// ─────────────────────────────────────────────────────────────────────────────
-
-export type { RecordButtonProps, RecordButtonRef } from "./record-button.types";
-export type { Transcriber, TranscribeResult } from "./transcriber";
 

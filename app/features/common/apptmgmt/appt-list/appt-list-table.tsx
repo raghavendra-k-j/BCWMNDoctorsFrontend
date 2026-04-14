@@ -15,6 +15,7 @@ import { DoctorCell } from '@/features/shared/components/table-cells/doctor-cell
 import { apptBaseNamespace, apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import { ArrowDownAZ, ArrowDownZA, Edit, RotateCcw, UploadCloud, X } from "lucide-react";
@@ -169,15 +170,15 @@ export function ApptListTable(props: ApptListTableProps) {
                     />
                 ),
                 cellRenderFn: (appt) => (
-                    <div className="flex flex-row gap-2 items-center">
+                    <div className="flex flex-row gap-2 items-center min-w-0">
                         <Avatar
                             id={appt.patientId}
                             name={appt.patientName}
                             className="shrink-0"
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
-                        <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{formatFullName(appt.patientName, null, appt.patientSalutation)}</span>
+                        <div className="flex flex-col gap-0.5 justify-center min-w-0">
+                            <OverflowText text={formatFullName(appt.patientName, null, appt.patientSalutation)} className="text-[length:var(--data-tabe-font-size-default)] font-medium" />
                             <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatHashedId(appt.patientId)}</span>
                         </div>
                     </div>

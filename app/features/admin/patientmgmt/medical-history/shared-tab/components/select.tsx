@@ -1,8 +1,8 @@
 "use client";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
-import { Check, ChevronDown } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, X } from "lucide-react";
 import * as React from "react";
 
 interface SelectProps<T = string> {
@@ -16,6 +16,8 @@ interface SelectProps<T = string> {
     multiple?: boolean;
     clearOptionLabel?: string | null;
     clearOptionPosition?: "TOP" | "BOTTOM";
+    warningMessage?: string | null;
+    onDismissWarning?: () => void;
 }
 
 interface SelectContextValue<T> {
@@ -44,14 +46,17 @@ interface SelectTriggerProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     className?: string;
+    warningMessage?: string | null;
+    onDismissWarning?: () => void;
 }
 
-function SelectTrigger({ children, disabled, open, onOpenChange, className }: SelectTriggerProps) {
+function SelectTrigger({ children, disabled, open, onOpenChange, className, warningMessage, onDismissWarning }: SelectTriggerProps) {
     return (
         <PopoverTrigger asChild>
             <div
                 className={cn(
-                    "w-auto max-w-full text-sm border border-default text-default bg-surface",
+                    "w-auto max-w-full text-sm border text-default bg-surface",
+                    warningMessage ? "border-amber-400" : "border-default",
                     "focus-within:outline-none focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1",
                     "transition-colors",
                     !disabled && "cursor-pointer",
@@ -63,20 +68,34 @@ function SelectTrigger({ children, disabled, open, onOpenChange, className }: Se
                 <div
                     className={cn(
                         "flex items-center justify-between gap-1 min-w-[100px]",
-                        "min-h-[32px] px-2 py-1"
+                        "min-h-[32px] pl-2 pr-1.5 py-1"
                     )}
                     onClick={() => !disabled && onOpenChange(!open)}
                 >
-                    {children}
-                    <ChevronDown
-                        size={13}
-                        className={cn(
-                            "shrink-0 transition-transform duration-200",
-                            disabled && "text-neutral-400",
-                            !disabled && "text-muted-foreground",
-                            open && !disabled && "rotate-180"
+                    <div className="flex-1 min-w-0">
+                        <div className="truncate min-h-[1.25rem] flex items-center">
+                            {children}
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        {warningMessage && (
+                            <div onClick={(e) => e.stopPropagation()}>
+                                <WarningIndicator
+                                    message={warningMessage}
+                                    onDismiss={onDismissWarning}
+                                />
+                            </div>
                         )}
-                    />
+                        <ChevronDown
+                            size={14}
+                            className={cn(
+                                "transition-transform duration-200",
+                                disabled && "text-neutral-400",
+                                !disabled && "text-muted-foreground",
+                                open && !disabled && "rotate-180"
+                            )}
+                        />
+                    </div>
                 </div>
             </div>
         </PopoverTrigger>
@@ -259,7 +278,7 @@ function ClearOptionButton({ label, hasValue, onClick }: { label: string; hasVal
 //#endregion
 
 //#region Main Select Component
-export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false, clearOptionLabel, clearOptionPosition = "BOTTOM" }: SelectProps<T>) {
+export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false, clearOptionLabel, clearOptionPosition = "BOTTOM", warningMessage, onDismissWarning }: SelectProps<T>) {
     const [open, setOpen] = React.useState(false);
 
     const handleSelectOption = React.useCallback((option: T) => {
@@ -315,7 +334,7 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
     return (
         <SelectContext.Provider value={contextValue}>
             <Popover open={open} onOpenChange={setOpen}>
-                <SelectTrigger disabled={disabled} open={open} onOpenChange={setOpen}>
+                <SelectTrigger disabled={disabled} open={open} onOpenChange={setOpen} warningMessage={warningMessage} onDismissWarning={onDismissWarning}>
                     <SelectValue
                         options={options}
                         placeholder={placeholder}
@@ -350,4 +369,83 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
 }
 
 export { SelectContent, SelectItem, SelectRadioItem, SelectTrigger, SelectValue };
+
+//#region WarningIndicator
+function WarningIndicator({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <button
+                    type="button"
+                    className="flex shrink-0 text-amber-500 hover:text-amber-600 transition-colors p-0.5 rounded-sm outline-none focus:ring-1 focus:ring-amber-400 focus:ring-offset-1 bg-amber-50 border border-amber-200 cursor-pointer"
+                    onMouseEnter={() => setOpen(true)}
+                    // onMouseLeave={() => setOpen(false)} // Intentionally omitted to let users hover into the popover and click X
+                >
+                    <AlertTriangle size={14} />
+                </button>
+            </PopoverTrigger>
+            <PopoverContent
+                side="bottom"
+                align="end"
+                sideOffset={4}
+                className="w-[280px] p-0"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+                <WarningPopoverCard
+                    message={message}
+                    onDismiss={() => {
+                        setOpen(false);
+                        onDismiss?.();
+                    }}
+                />
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+function WarningPopoverCard({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+    return (
+        <div className="bg-amber-50 border border-amber-200 rounded-md shadow-lg">
+            <div className="flex items-start gap-2 p-3">
+                <AlertTriangle size={16} className="shrink-0 text-amber-500 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-xs text-amber-800 leading-relaxed">
+                        {renderHighlightedWarningMessage(message)}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onDismiss();
+                    }}
+                    className="shrink-0 p-0.5 rounded hover:bg-amber-200/50 transition-colors cursor-pointer"
+                >
+                    <X size={14} className="text-amber-600" />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Renders a warning message string, replacing '\"quoted\"' substrings with
+ * highlighted `<strong>` tags for visual emphasis in the popover.
+ */
+function renderHighlightedWarningMessage(message: string): React.ReactNode {
+    const parts = message.split(/("[^"]*")/);
+    return parts.map((part, i) => {
+        if (part.startsWith('"') && part.endsWith('"')) {
+            return (
+                <strong key={i} className="font-semibold text-amber-900">
+                    {part}
+                </strong>
+            );
+        }
+        return part;
+    });
+}
+//#endregion
 

@@ -5,7 +5,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { PageCrumb } from "@/features/common/app-layout";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
+import { RecordingPageNavigationGuard, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { canUpsertAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
 import { baseNamespace, medHistoryNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -16,6 +16,7 @@ import { useParams } from "react-router";
 import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/store";
 import { MedicalHistoryView } from "../../medical-history/view";
 import { PregnancyMedicalHistoryContext, PregnancyMedicalHistoryStore, usePregnancyMedicalHistoryStore } from "./store";
+import { useOptPatientDetailsStore } from "@/features/common/profile-view/context";
 
 export default function PregnancyMedicalHistory() {
     const params = useParams<{ patientId: string }>();
@@ -57,40 +58,53 @@ export default function PregnancyMedicalHistory() {
 
 function PageInner() {
     const store = usePregnancyMedicalHistoryStore();
+    const recordingController = useRecordingNavigationController();
     const { t } = useTranslation([medHistoryNamespace, baseNamespace]);
+    const patientDetailsStore = useOptPatientDetailsStore();
+
+    const handleSave = async () => {
+        const success = await store.saveAll();
+        if (success) {
+            await patientDetailsStore?.refreshDrugAllergiesSummary();
+        }
+    };
+
     return (
-        <UnsavedChangesGuard hasUnsavedChanges={() => store.medicalHistoryDataStore.hasUnsavedChanges}>
-            <AdminContainer scrollable={false}>
+        <AdminContainer scrollable={false}>
+            <RecordingPageNavigationGuard
+                recordingController={recordingController}
+                hasUnsavedChanges={() => store.medicalHistoryDataStore.hasUnsavedChanges}
+            />
 
-                {/* Header */}
-                <AdminPageHeaderBar>
-                    <AdminTitleGroup>
-                        <PageCrumb title={t("page.title", { ns: medHistoryNamespace })} />
-                    </AdminTitleGroup>
-                    <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+            {/* Header */}
+            <AdminPageHeaderBar>
+                <AdminTitleGroup>
+                    <PageCrumb title={t("page.title", { ns: medHistoryNamespace })} />
+                </AdminTitleGroup>
+                <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
 
-                        {/* Save Button: Shown When the user has edit permission */}
-                        {!store.medicalHistoryDataStore.readOnly && <Observer>
-                            {() => (<Button
-                                onClick={() => store.saveAll()}
-                                disabled={store.saveState.isLoading}
-                                loading={store.saveState.isLoading}
-                            >
-                                {store.saveState.isLoading
-                                    ? t("actions.saving", { ns: baseNamespace })
-                                    : t("actions.save", { ns: baseNamespace })}
-                            </Button>)}
-                        </Observer>}
-                        
-                    </AdminActionsGroup>
-                </AdminPageHeaderBar>
+                    {/* Save Button: Shown When the user has edit permission */}
+                    {!store.medicalHistoryDataStore.readOnly && <Observer>
+                        {() => (<Button
+                            onClick={handleSave}
+                            disabled={store.saveState.isLoading}
+                            loading={store.saveState.isLoading}
+                        >
+                            {store.saveState.isLoading
+                                ? t("actions.saving", { ns: baseNamespace })
+                                : t("actions.save", { ns: baseNamespace })}
+                        </Button>)}
+                    </Observer>}
 
-                {/* Content */}
-                <MedicalHistoryView
-                    dataStore={store.medicalHistoryDataStore}
-                />
-            </AdminContainer>
-        </UnsavedChangesGuard>
+                </AdminActionsGroup>
+            </AdminPageHeaderBar>
+
+            {/* Content */}
+            <MedicalHistoryView
+                dataStore={store.medicalHistoryDataStore}
+                recordingController={recordingController}
+            />
+        </AdminContainer>
     );
 }
 

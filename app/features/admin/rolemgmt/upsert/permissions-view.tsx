@@ -1,9 +1,10 @@
 import { Bool3 } from "@/core/utils/bool3";
 import type { Permission, PermissionGroup } from "@/domain/common/models/permission";
 import { PageError } from "@/features/common/shared/components/page-error";
-import { roleMgmtNamespace } from "@/i18n/namespaces";
+import { baseNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
 import { Skeleton } from "@/ui/components/skeleton";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { PermissionCheckbox } from "./permission-checkbox";
@@ -19,7 +20,7 @@ import {
 import { Button } from "@/ui/components/button/button";
 
 export function PermissionsContainer() {
-    const { t } = useTranslation(roleMgmtNamespace);
+    const { t } = useTranslation([roleMgmtNamespace, baseNamespace]);
     const store = useRoleUpsertStore();
     return (
         <div className="border border-strong rounded-(--input-radius) shadow-(--input-shadow)">
@@ -102,6 +103,38 @@ export function PermissionsContainer() {
                                 </ActionDialogFooter>
                             </ActionDialogContent>
                         </ActionDialog>
+                    );
+                }}
+            </Observer>
+
+            {/* Uncheck Dependency Confirmation Dialog */}
+            <Observer>
+                {() => {
+                    const { dependencyDialogOpen, affectedPermissions } = store.permissionsStore;
+                    return (
+                        <ConfirmationDialog
+                            open={dependencyDialogOpen}
+                            onOpenChange={(open) => {
+                                if (!open) store.permissionsStore.cancelUncheckPermission();
+                            }}
+                            title={t("upsert.permissions.dependencyDialog.title", "Confirm Uncheck")}
+                            description={
+                                <div className="space-y-3 mt-2">
+                                    <p className="text-sm text-foreground">
+                                        {t("upsert.permissions.dependencyDialog.description", "Unchecking this will also remove the following dependent permissions:")}
+                                    </p>
+                                    <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                                        {affectedPermissions.map(p => (
+                                            <li key={p.permissionId}>{p.name}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            }
+                            confirmLabel={t("actions.confirm", "Confirm")}
+                            cancelLabel={t("actions.cancel", { ns: baseNamespace })}
+                            onConfirm={() => store.permissionsStore.confirmUncheckPermission()}
+                            variant="destructive"
+                        />
                     );
                 }}
             </Observer>
