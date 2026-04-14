@@ -99,7 +99,7 @@ export class TranscriptionService {
             if (appError instanceof ApiError && appError.statusCode === 0) {
                 return ResEither.error(new ApiError({
                     message: "No Internet Connection",
-                    description: "Your device couldn't reach the server, and your internet connection may be offline. Please check your connection and try again.",
+                    description: "No internet connection. Please check your connection and try again.",
                     statusCode: 0,
                 }));
             }
