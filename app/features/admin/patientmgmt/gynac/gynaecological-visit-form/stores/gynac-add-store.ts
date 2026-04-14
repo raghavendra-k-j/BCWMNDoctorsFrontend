@@ -227,7 +227,7 @@ export class GynacAddStore {
     const emptyCategories = this.medicalHistoryStore.getEmptySelectionCategories();
     if (emptyCategories.length > 0) {
       errorMessages.push(
-        `Select items or change your answer in: ${emptyCategories.join(", ")}`
+        `No items selected in: ${emptyCategories.join(", ")}. Select items or change your answer to "No".`
       );
     }
 

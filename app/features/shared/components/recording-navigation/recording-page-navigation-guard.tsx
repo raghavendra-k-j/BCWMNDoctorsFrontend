@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import { useTranslation } from "react-i18next";
+import { baseNamespace } from "@/i18n/namespaces";
 import { RecordingTabSwitchDialog } from "./recording-tab-switch-dialog";
 import type { RecordingNavigationController } from "./use-recording-navigation-controller";
 
@@ -22,6 +24,7 @@ export function RecordingPageNavigationGuard({
     hasUnsavedChanges = () => false,
     onDiscardUnsavedChanges,
 }: RecordingPageNavigationGuardProps) {
+    const { t } = useTranslation(baseNamespace);
     const [mode, setMode] = useState<GuardMode>(null);
     const [isCompleting, setIsCompleting] = useState(false);
     const [lastHandledCompletionId, setLastHandledCompletionId] = useState(0);
@@ -124,8 +127,6 @@ export function RecordingPageNavigationGuard({
                 }}
             />
 
-            {/* TODO: i18n — the strings below are hardcoded English and should be
-                 moved to the appropriate translation namespace once keys are defined. */}
             <ConfirmationDialog
                 open={mode === "unsaved"}
                 onOpenChange={(open) => {
@@ -133,10 +134,10 @@ export function RecordingPageNavigationGuard({
                         resetPendingNavigation();
                     }
                 }}
-                title="Leave without saving?" // TODO: i18n
-                description="Your unsaved changes will be lost. Are you sure you want to leave?" // TODO: i18n
-                confirmLabel="Leave without Saving" // TODO: i18n
-                cancelLabel="Stay on Page" // TODO: i18n
+                title={t("unsavedChangesDialog.title")}
+                description={t("unsavedChangesDialog.description")}
+                confirmLabel={t("unsavedChangesDialog.confirm")}
+                cancelLabel={t("unsavedChangesDialog.cancel")}
                 variant="destructive"
                 onConfirm={() => {
                     onDiscardUnsavedChanges?.();

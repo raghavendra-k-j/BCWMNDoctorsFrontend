@@ -1,7 +1,7 @@
 import i18n from "@/i18n/i18n";
 import { transcribeNamespace } from "@/i18n/namespaces";
 import { errorToast, infoToast, warningToast } from "@/ui/components/toast";
-import { TranscriptionFeedbackKeys } from "./translation-keys";
+import { TranscriberErrorKeys } from "./translation-keys";
 
 export function showApplyTranscriptionError(e: unknown, { message = "Failed to apply transcription" }: { message?: string } = {}) {
     errorToast(message);
@@ -13,9 +13,9 @@ export function showApplyTranscriptionSuccess({ message = "Transcription applied
 
 export function showNoChangeTranscriptionWarning() {
     warningToast(
-        i18n.t(TranscriptionFeedbackKeys.noChange.title, { ns: transcribeNamespace }),
+        i18n.t(TranscriberErrorKeys.noChange.message, { ns: transcribeNamespace }),
         {
-            description: i18n.t(TranscriptionFeedbackKeys.noChange.description, { ns: transcribeNamespace }),
+            description: i18n.t(TranscriberErrorKeys.noChange.description, { ns: transcribeNamespace }),
             duration: 5000,
         }
     );
@@ -23,9 +23,9 @@ export function showNoChangeTranscriptionWarning() {
 
 export function showNoVoiceDetectedWarning() {
     warningToast(
-        i18n.t(TranscriptionFeedbackKeys.noVoice.title, { ns: transcribeNamespace }),
+        i18n.t(TranscriberErrorKeys.noVoice.message, { ns: transcribeNamespace }),
         {
-            description: i18n.t(TranscriptionFeedbackKeys.noVoice.description, { ns: transcribeNamespace }),
+            description: i18n.t(TranscriberErrorKeys.noVoice.description, { ns: transcribeNamespace }),
             duration: 5000,
         }
     );
@@ -33,9 +33,9 @@ export function showNoVoiceDetectedWarning() {
 
 export function showContentMismatchWarning() {
     warningToast(
-        i18n.t(TranscriptionFeedbackKeys.contentMismatch.title, { ns: transcribeNamespace }),
+        i18n.t(TranscriberErrorKeys.contentMismatch.message, { ns: transcribeNamespace }),
         {
-            description: i18n.t(TranscriptionFeedbackKeys.contentMismatch.description, { ns: transcribeNamespace }),
+            description: i18n.t(TranscriberErrorKeys.contentMismatch.description, { ns: transcribeNamespace }),
             duration: 5000,
         }
     );

@@ -145,7 +145,7 @@ function ActiveContent({
     const description =
         isCompleting && status === "processing"
             ? t("recordingTabSwitch.waiting")
-            : t(`recordingTabSwitch.description.${status}`);
+            : t(`recordingTabSwitch.status.${status}.description`);
 
     return (
         <div className="flex flex-col items-center gap-4 px-5 py-6 text-center border-b border-neutral-100">
@@ -190,7 +190,7 @@ function ActiveContent({
                         lineHeight: "var(--dialog-title-line-height)",
                     }}
                 >
-                    {t(`recordingTabSwitch.status.${status}`)}
+                    {t(`recordingTabSwitch.status.${status}.title`)}
                 </p>
                 {description && (
                     <AlertDialogDescription
@@ -249,7 +249,7 @@ function ErrorContent({
                         lineHeight: "var(--dialog-title-line-height)",
                     }}
                 >
-                    {t("recordingTabSwitch.status.error")}
+                    {t("recordingTabSwitch.status.error.title")}
                 </p>
                 <AlertDialogDescription
                     className="text-secondary self-start"
@@ -258,7 +258,7 @@ function ErrorContent({
                         lineHeight: "var(--dialog-body-line-height)",
                     }}
                 >
-                    {t("recordingTabSwitch.description.error")}
+                    {t("recordingTabSwitch.status.error.description")}
                 </AlertDialogDescription>
             </div>
 

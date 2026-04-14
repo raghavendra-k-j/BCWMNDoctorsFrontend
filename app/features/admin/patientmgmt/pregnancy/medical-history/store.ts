@@ -58,7 +58,7 @@ export class PregnancyMedicalHistoryStore {
         const emptyCategories = this.medicalHistoryDataStore.getEmptySelectionCategories();
         if (emptyCategories.length > 0) {
             warningToast(
-                `You selected "Yes" but did not choose any items in: ${emptyCategories.join(", ")}. Please select items or change your answer.`
+                `No items selected in: ${emptyCategories.join(", ")}. Select items or change your answer to "No".`
             );
             return false;
         }
