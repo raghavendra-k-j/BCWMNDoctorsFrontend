@@ -9,6 +9,7 @@ import {
     buildPregnancyNoValidator,
     buildPregnancyYearValidator,
     buildGestationalAgeTextValidator,
+    buildPregnancyOutcomeValidator,
     buildRisksValidator,
     buildRemarksValidator,
     buildNumberOfFetusValidator,
@@ -116,7 +117,9 @@ export class ObstetricHistoryFormStore {
                 this.fetusDetails = this.fetusDetails.slice(0, targetCount);
             } else if (targetCount > this.fetusDetails.length) {
                 for (let i = this.fetusDetails.length; i < targetCount; i++) {
-                    const outcome = this.form.field<string | null>(`fetus_${i}_outcome`, null);
+                    const outcome = this.form.field<string | null>(`fetus_${i}_outcome`, null, {
+                        validator: buildPregnancyOutcomeValidator(true)
+                    });
                     const deliveryMode = this.form.field<string | null>(`fetus_${i}_deliveryMode`, null);
                     const gender = this.form.field<Gender | null>(`fetus_${i}_gender`, null);
                     const weight = this.form.field<string>(`fetus_${i}_weight`, "", {
@@ -210,7 +213,7 @@ export class ObstetricHistoryFormStore {
         });
         this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
         this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "1", {
-            validator: buildNumberOfFetusValidator(false),
+            validator: buildNumberOfFetusValidator(true),
         });
         this.modalFields.outcomeField = this.form.field<string | null>("outcomeField", null);
         this.modalFields.gestationalAgeField = this.form.field<string>("gestationalAgeField", "", {

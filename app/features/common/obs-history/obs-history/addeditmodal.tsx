@@ -444,6 +444,7 @@ export function AddObstetricHistoryDrawer({
                         placeholder={t("fields.number_of_fetus.placeholder")}
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading || isReadonly}
+                        required={true}
                         inputFormatters={[
                           digitsOnlyFormatter(),
                           lengthLimitingFormatter(2)
@@ -518,7 +519,7 @@ export function AddObstetricHistoryDrawer({
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="text-xs font-semibold">{t("drawer.hash")}</div>
-                                  <div className="col-span-2 text-xs font-semibold">{t("fields.outcome.label")}</div>
+                                  <div className="col-span-2 text-xs font-semibold">{t("fields.outcome.label")} <span className="text-red-500">*</span></div>
                                   <div className="col-span-4 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
                                   <div className="col-span-2 text-xs font-semibold">{t("fields.baby_gender.label")}</div>
                                   <div className="col-span-3 text-xs font-semibold">{t("fields.baby_weight.label")}</div>
@@ -545,6 +546,7 @@ export function AddObstetricHistoryDrawer({
                                             optionLabel={(option: string) => option}
                                             disabled={store.modalSaveState.isLoading || !canFillRow(index)}
                                             label=""
+
                                           />
                                         </div>
                                         <div className="col-span-4">

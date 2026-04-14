@@ -344,9 +344,13 @@ export function buildPregnancyOutcomeValidator(isRequired: boolean = false) {
   if (isRequired) {
     rules.push(required('Pregnancy outcome is required'));
   }
-  rules.push(min(OUTCOME_MIN_LENGTH, `Outcome must be at least ${OUTCOME_MIN_LENGTH} characters`));
-  rules.push(max(OUTCOME_MAX_LENGTH, `Outcome must be at most ${OUTCOME_MAX_LENGTH} characters`));
-  return composeRules<string>(rules);
+  rules.push((value: string | null) => {
+    if (value === null || value === '') return null;
+    if (value.length < OUTCOME_MIN_LENGTH) return `Outcome must be at least ${OUTCOME_MIN_LENGTH} characters`;
+    if (value.length > OUTCOME_MAX_LENGTH) return `Outcome must be at most ${OUTCOME_MAX_LENGTH} characters`;
+    return null;
+  });
+  return composeRules<string | null>(rules);
 }
 
 /**

@@ -7,6 +7,7 @@ import { TruncatedCell } from "@/features/shared/components/datatable/tablemodal
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "../context";
 import type { ObstetricHistoryRow } from "./store";
+import { BabyWeightDisplay } from "./components/baby-weight-display";
 
 interface UseObstetricHistoryColumnsProps {
   onEdit: (index: number, row: ObstetricHistoryRow) => void;
@@ -112,7 +113,6 @@ export function useObstetricHistoryColumns({
           return (
             <div className="flex flex-col gap-1 py-1">
               {Array.from({ length: count }).map((_, i) => {
-                // If all three for this index are empty, skip (unless it's the only one and we want to show it exists but empty)
                 if (!outcomes[i] && !genders[i] && !weights[i]) return null;
 
                 return (
@@ -126,9 +126,7 @@ export function useObstetricHistoryColumns({
                       {genders[i] || "-"}
                     </span>
                     <span className="mx-1 text-tertiary">|</span>
-                    <span className="text-on-surface/80">
-                      {weights[i] ? `${weights[i]}g` : "-"}
-                    </span>
+                    <BabyWeightDisplay weight={weights[i]} />
                   </div>
                 );
               })}
