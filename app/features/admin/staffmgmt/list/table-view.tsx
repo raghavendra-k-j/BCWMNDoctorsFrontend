@@ -9,6 +9,7 @@ import { ActiveStatusBadge } from "@/features/shared/components/badges/active-st
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";
 import { Badge } from "@/ui/components/badge";
@@ -85,13 +86,13 @@ export function StaffTableView() {
             {
                 id: "email",
                 headerRenderFn: () => t('listTable.email', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.email}</span>,
+                cellRenderFn: (user) => <OverflowCell text={user.email || "-"} />,
                 width: { kind: "flex", min: 240 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('listTable.phone', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.phone}</span>,
+                cellRenderFn: (user) => <OverflowCell text={user.phone || "-"} />,
                 width: { kind: "flex", min: 160 },
             },
             {
@@ -122,10 +123,10 @@ export function StaffTableView() {
                 headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
                 headerTrailing: makeSortTrailing(store, "roleName", () => store.roleSort),
                 cellRenderFn: (user) => (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center min-w-0 gap-2">
                         {user.isSuperAdmin
-                            ? <Badge variant="primaryTonal">{user.roleName}</Badge>
-                            : <span className="text-[length:var(--data-tabe-font-size-default)]">{user.roleName}</span>
+                            ? <Badge variant="primaryTonal" className="shrink-0">{user.roleName}</Badge>
+                            : <OverflowCell text={user.roleName || "-"} />
                         }
                     </div>
                 ),
@@ -137,22 +138,22 @@ export function StaffTableView() {
             {
                 id: "qualification",
                 headerRenderFn: () => t('listTable.qualification', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.qualification}</span>,
-                width: { kind: "flex", min: 200 },
+                cellRenderFn: (user) => <OverflowCell text={user.qualification || "-"} />,
+                width: { kind: "flex", min: 200, max: 280 },
             },
             {
                 id: "speciality",
                 headerRenderFn: () => t('listTable.speciality', { ns: staffMgmtNamespace }),
                 headerTrailing: makeSortTrailing(store, "speciality", () => store.specialitySort),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.speciality}</span>,
-                width: { kind: "flex", min: 200 },
+                cellRenderFn: (user) => <OverflowCell text={user.speciality || "-"} />,
+                width: { kind: "flex", min: 200, max: 260 },
             },
             {
                 id: "registrationNo",
                 headerRenderFn: () => t('listTable.registration', { ns: staffMgmtNamespace }),
                 headerTrailing: makeSortTrailing(store, "registrationNo", () => store.registrationNoSort),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.registrationNo}</span>,
-                width: { kind: "flex", min: 200 },
+                cellRenderFn: (user) => <OverflowCell text={user.registrationNo || "-"} />,
+                width: { kind: "flex", min: 200, max: 260 },
             },
             {
                 id: "experience",
