@@ -381,6 +381,7 @@ export class GynacDataLoader {
                                 duration: p.duration || "",
                                 instructions: p.instructions || "",
                                 medIntakeTiming: p.medIntakeTiming || "",
+                                routeOfAdministration: p.routeOfAdministration || "",
                                 isCurrentMedication: false
                             };
                         });

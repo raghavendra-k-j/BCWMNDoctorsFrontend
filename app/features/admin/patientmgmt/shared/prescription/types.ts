@@ -25,7 +25,7 @@ export interface PrescriptionData {
     frequency: string;
     duration: string;
     instructions: string;
-    routeOfAdministration?: string;
+    routeOfAdministration?: string | null;
     isCurrentMedication?: boolean;
     visitType?: string;
     noteId?: number;
@@ -41,6 +41,6 @@ export interface QueuedPrescription {
     frequency: string
     duration: string
     instructions: string
-    routeOfAdministration?: string
+    routeOfAdministration?: string | null
     source: 'voice' | 'manual'
 }

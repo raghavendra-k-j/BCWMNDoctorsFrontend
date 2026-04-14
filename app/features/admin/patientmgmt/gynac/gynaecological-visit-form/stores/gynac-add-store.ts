@@ -292,7 +292,7 @@ export class GynacAddStore {
   markAsSaved() {
     this.form.captureInitialState();
     runInAction(() => {
-        this.isSavedSuccessfully = true;
+      this.isSavedSuccessfully = true;
     });
   }
   get hasUnsavedChanges() {
@@ -369,6 +369,7 @@ export class GynacAddStore {
         instructions: p.instructions.value,
         url: "",
         medIntakeTiming: p.medIntakeTiming.value,
+        routeOfAdministration: p.routeOfAdministration.value.trim() || null,
       }));
 
     // 2. Get current medications from medical history store

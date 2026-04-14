@@ -311,7 +311,7 @@ export class PrescriptionStore {
                 frequency: p.frequency.value.trim(),
                 duration: p.duration.value.trim(),
                 instructions: p.instructions.value.trim(),
-                routeOfAdministration: p.routeOfAdministration.value.trim(),
+                routeOfAdministration: p.routeOfAdministration.value.trim() || null,
                 isCurrentMedication: false
             }));
     }
