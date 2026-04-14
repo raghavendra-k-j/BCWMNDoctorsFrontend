@@ -146,7 +146,7 @@ export function Header() {
                 {isOnProfileTab && canEdit && (
                     <Observer>
                         {() => profileStore.profileViewMode === ProfileViewMode.VIEW ? (
-                            <Button variant="outline" size="sm" onClick={() => profileStore.enterEditMode()}>
+                            <Button variant="outline" size="default" onClick={() => profileStore.enterEditMode()}>
                                 {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
                             </Button>
                         ) : null}
