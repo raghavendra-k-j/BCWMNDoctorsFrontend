@@ -119,7 +119,17 @@ export class GynacFormStore {
         makeObservable(this, {
             resetForm: action,
             populateForm: action,
-            menarcheAgeWarning: computed
+            menarcheAgeWarning: computed,
+            autoFillHOPI: action,
+            autoFillCervicalScreening: action,
+            autoFillMenstrualDetails: action,
+            autoFillOtherDetails: action,
+            autoFillAll: action,
+            clearHOPI: action,
+            clearCervicalScreening: action,
+            clearMenstrualDetails: action,
+            clearOtherDetails: action,
+            clearAll: action
         });
     }
 
@@ -434,6 +444,116 @@ export class GynacFormStore {
         }
 
         this.form.captureInitialState();
+    }
+
+    autoFillHOPI() {
+        const prev = this.parentStore.previousVisitData;
+        if (!prev || !prev.gynaecologyEntity) return;
+        const gyn = prev.gynaecologyEntity;
+        const head = prev.visitHeaderEntity;
+        this.complaints.set(gyn.presentComplaints || "");
+        this.doctorPrivateNotes.set(head?.doctorPrivateNotes || "");
+    }
+
+    autoFillCervicalScreening() {
+        const prev = this.parentStore.previousVisitData;
+        if (!prev || !prev.gynaecologyEntity) return;
+        const gyn = prev.gynaecologyEntity;
+        this.cervicalScreeningDone.set(gyn.cervicalScreeningDone || "");
+        this.cervicalScreeningType.set(gyn.cervicalScreeningType || "");
+        const screeningDate = gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null;
+        this.cervicalScreeningLastDate.set(screeningDate ? screeningDate.getFullYear().toString() : "");
+        this.cervicalScreeningResult.set(gyn.cervicalScreeningResult || "");
+        this.cervicalScreeningComments.set(gyn.cervicalScreeningComments || "");
+    }
+
+    autoFillMenstrualDetails() {
+        const prev = this.parentStore.previousVisitData;
+        if (!prev || !prev.gynaecologyEntity) return;
+        const gyn = prev.gynaecologyEntity;
+        this.menstrualStatus.set(gyn.menstrualStatus || "");
+        this.lmp.set(gyn.lmp || "");
+        this.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
+        this.para.set(gyn.para?.toString() || "");
+        this.contraception.set(gyn.contraception || "");
+        this.menstrualPattern.set(gyn.menstrualPattern || "");
+        this.menarcheAge.set(gyn.menarche?.toString() || "");
+        this.flow.set(gyn.flow || "");
+        this.cycleLength.set(gyn.cycleLength ?? "");
+        this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
+        this.painWithPeriods.set(gyn.painWithPeriods || "");
+        this.durationOfPain.set(gyn.painDuration || []);
+        this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
+        this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
+        this.menstrualComments.set(gyn.menstrualComments || "");
+    }
+
+    autoFillOtherDetails() {
+        const prev = this.parentStore.previousVisitData;
+        if (!prev || !prev.gynaecologyEntity) return;
+        const gyn = prev.gynaecologyEntity;
+        this.micturition.set(gyn.micturition || []);
+        this.micturitionComments.set(gyn.micturitionComments || "");
+        this.bowels.set(gyn.bowels || null);
+        this.bowelsComments.set(gyn.bowelsComments || "");
+        this.recentWeightChange.set(gyn.weightChanges || "");
+        this.recentWeightChangeComments.set(gyn.weightChangeComments || "");
+        this.coitalHistory.set(gyn.coitalHistory || "");
+    }
+
+    autoFillAll() {
+        this.autoFillHOPI();
+        this.autoFillCervicalScreening();
+        this.autoFillMenstrualDetails();
+        this.autoFillOtherDetails();
+    }
+
+    clearHOPI() {
+        this.complaints.set("");
+        this.doctorPrivateNotes.set("");
+    }
+
+    clearCervicalScreening() {
+        this.cervicalScreeningDone.set(null);
+        this.cervicalScreeningType.set(null);
+        this.cervicalScreeningLastDate.set("");
+        this.cervicalScreeningResult.set(null);
+        this.cervicalScreeningComments.set("");
+    }
+
+    clearMenstrualDetails() {
+        this.menstrualStatus.set(null);
+        this.lmp.set("");
+        this.menopauseAttainedYear.set("");
+        this.para.set("");
+        this.contraception.set(null);
+        this.menstrualPattern.set(null);
+        this.menarcheAge.set("");
+        this.flow.set(null);
+        this.cycleLength.set("");
+        this.bleedingDuration.set("");
+        this.painWithPeriods.set(null);
+        this.durationOfPain.set([]);
+        this.interMenstrualBleeding.set("");
+        this.postCoitalBleeding.set("");
+        this.menstrualComments.set("");
+    }
+
+    clearOtherDetails() {
+        this.micturition.set([]);
+        this.micturitionComments.set("");
+        this.bowels.set(null);
+        this.bowelsComments.set("");
+        this.recentWeightChange.set("");
+        this.recentWeightChangeComments.set("");
+        this.coitalHistory.set("");
+    }
+
+    clearAll() {
+        this.clearHOPI();
+        this.clearCervicalScreening();
+        this.clearMenstrualDetails();
+        this.clearOtherDetails();
     }
     //endregion
 

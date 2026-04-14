@@ -29,17 +29,47 @@ import {
     COMMENTS_MAX_LENGTH
 } from "@/domain/common/const/addanc-const";
 import { MAX_15 } from "@/domain/common/const/textarea-const";
+import { Button } from "@/ui/components/button";
+import { XCircle } from "lucide-react";
 
 export function HOPiFormContent() {
+    const store = usegyaneStore();
     return (
-        <>
+        <div className="flex flex-col gap-0">
+            <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="text-rose-600 border-rose-200 hover:bg-rose-50 gap-2 h-8"
+                    onClick={() => store.formStore.clearAll()}
+                >
+                    <XCircle className="size-4" />
+                    <span className="font-semibold uppercase tracking-wider text-xs">Clear All Section Data</span>
+                </Button>
+            </div>
             <VisitDetailsSection />
             <PresentComplaintSection />
             <CervicalScreeningSection />
             <MenstrualDetailsSection />
             <BleedingSection />
             <OtherDetailsSection />
-        </>
+        </div>
+    );
+}
+
+function ClearSectionButton({ onClick, label = "Clear Section" }: { onClick: () => void, label?: string }) {
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 gap-1.5"
+            onClick={onClick}
+        >
+            <XCircle className="size-3.5" />
+            <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
+        </Button>
     );
 }
 
@@ -185,6 +215,10 @@ function PresentComplaintSection() {
     return (
 
         <FormCardSection>
+            <FormSectionHeader className="flex items-center justify-between">
+                <FormSectionTitle>{t("present.complaint.title")}</FormSectionTitle>
+                <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+            </FormSectionHeader>
             <FormSectionContent className="@container/pc">
                 <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
                     <TextareaFormField
@@ -223,8 +257,9 @@ function CervicalScreeningSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex items-center justify-between">
                 <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
+                <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
             </FormSectionHeader>
             <FormSectionContent className="@container/cs">
                 <Observer>
@@ -310,8 +345,9 @@ function MenstrualDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex items-center justify-between">
                 <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
+                <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
             </FormSectionHeader>
             <FormSectionContent className="@container/md">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/md:p-6">
@@ -565,8 +601,9 @@ function OtherDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex items-center justify-between">
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
+                <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
             </FormSectionHeader>
             <FormSectionContent className="p-6">
                 <div className="grid grid-cols-12 gap-6">

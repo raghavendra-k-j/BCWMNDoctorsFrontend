@@ -506,6 +506,19 @@ export class GynacDataLoader {
                     this.store.diagnosisStore.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
                 }
 
+                // Auto-fill logic based on visit category
+                if (!this.store.isEdit) {
+                    const category = this.store.formStore.visitCategory.value;
+                    if (category === "Follow-up") {
+                        // For Follow-up: Automatically fill all fields
+                        this.store.formStore.autoFillAll();
+                    } else {
+                        // For New or others: Auto-fill HOPI and Cervical Screening by default
+                        this.store.formStore.autoFillHOPI();
+                        this.store.formStore.autoFillCervicalScreening();
+                    }
+                }
+
             } else {
                 this.store.previousVisitData = null;
                 this.store.previousVisitLoadState = DataState.init();
