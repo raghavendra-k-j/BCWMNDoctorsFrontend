@@ -205,8 +205,8 @@
     },
     "unsavedChangesDialog": {
         "title": "You have unsaved changes",
-        "description": "Your changes haven't been saved yet. If you leave, they will be lost.",
-        "confirm": "Leave",
-        "cancel": "Stay Here"
+        "description": "Your changes haven't been saved yet. If you leave now, they will be lost.",
+        "primaryAction": "Stay here",
+        "secondaryAction": "Leave without saving"
     }
 }

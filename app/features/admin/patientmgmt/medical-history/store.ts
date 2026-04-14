@@ -161,6 +161,19 @@ export class MedicalHistoryDataStore {
             .map(s => s.category.label);
     }
 
+    getUnresolvedVoiceCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.hasBlockingUnresolvedVoice)
+            .map(s => s.category.label);
+    }
+
     getData({ 
         patientId, 
         visitType, 

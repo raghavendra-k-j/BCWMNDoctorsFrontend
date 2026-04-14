@@ -4,11 +4,23 @@ import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models
 import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
-import { useConfirmDialog } from "@/ui/components/alert-dialog";
+import { medHistoryNamespace } from "@/i18n/namespaces";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogMedia,
+    AlertDialogTitle,
+} from "@/ui/components/alert-dialog/alert-dialog";
+import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
+import { AlertTriangle } from "lucide-react";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, type MutableRefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
@@ -136,19 +148,14 @@ function ToggleButton({
 
 function NoDataToggle() {
     const store = useSharedMedicalHistoryStore();
-    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+    const { t } = useTranslation(medHistoryNamespace);
+    const [showConfirm, setShowConfirm] = useState(false);
 
-    const handleNoClick = async () => {
+    const handleNoClick = () => {
         if (store.readOnly) return;
         if (store.noDataAnswer === NoDataAnswer.YES && store.selectedCount > 0) {
-            const confirmed = await confirm({
-                title: "Clear all entered data?",
-                description: `You have ${store.selectedCount} ${store.selectedCount === 1 ? "item" : "items"} filled in. Selecting "No" will clear all entered data. Are you sure you want to continue?`,
-                confirmLabel: "Yes, clear data",
-                cancelLabel: "Cancel",
-                variant: "destructive",
-            });
-            if (!confirmed) return;
+            setShowConfirm(true);
+            return;
         }
         store.setNoDataAnswer(NoDataAnswer.NO);
     };
@@ -177,7 +184,76 @@ function NoDataToggle() {
                     </div>
                 )}
             </Observer>
-            <ConfirmDialogComponent />
+
+            <AlertDialog open={showConfirm} onOpenChange={(open) => !open && setShowConfirm(false)}>
+                <AlertDialogContent
+                    className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+                    style={{ borderRadius: "var(--dialog-border-radius)" }}
+                >
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                        <div className="px-5 pt-6 pb-5">
+                            <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                                <AlertDialogMedia
+                                    className="relative"
+                                    style={{
+                                        width: "var(--dialog-status-icon-size)",
+                                        height: "var(--dialog-status-icon-size)",
+                                        borderRadius: "var(--dialog-status-icon-radius)",
+                                        backgroundColor: "var(--color-warning-100)",
+                                    }}
+                                >
+                                    <AlertTriangle
+                                        className="relative"
+                                        style={{
+                                            color: "var(--color-warning-600)",
+                                            width: "var(--dialog-status-icon-inner-size)",
+                                            height: "var(--dialog-status-icon-inner-size)",
+                                        }}
+                                    />
+                                </AlertDialogMedia>
+
+                                <AlertDialogTitle
+                                    style={{
+                                        fontSize: "var(--dialog-title-font-size)",
+                                        fontWeight: "var(--dialog-title-font-weight)",
+                                        lineHeight: "var(--dialog-title-line-height)",
+                                    }}
+                                >
+                                    {t("clearDataDialog.title")}
+                                </AlertDialogTitle>
+
+                                <AlertDialogDescription
+                                    className="text-secondary"
+                                    style={{
+                                        fontSize: "var(--dialog-body-font-size)",
+                                        lineHeight: "var(--dialog-body-line-height)",
+                                    }}
+                                >
+                                    {t("clearDataDialog.description", { count: store.selectedCount })}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                        </div>
+                    </div>
+
+                    <AlertDialogFooter
+                        className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+                        style={{ backgroundColor: "var(--dialog-footer-bg)" }}
+                    >
+                        <Button variant="outline" onClick={() => setShowConfirm(false)}>
+                            {t("clearDataDialog.cancel")}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                store.setNoDataAnswer(NoDataAnswer.NO);
+                                setShowConfirm(false);
+                            }}
+                        >
+                            {t("clearDataDialog.confirm")}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
     );
 }

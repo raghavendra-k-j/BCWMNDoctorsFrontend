@@ -216,12 +216,14 @@
   --dialog-status-icon-inner-size: 22px;
   --dialog-status-icon-radius: 14px;
 
-  --dialog-title-font-size: 15px;
+  --dialog-title-font-size: var(--text-base);
   --dialog-title-font-weight: 600;
   --dialog-title-line-height: 1.3;
-  --dialog-body-font-size: 13px;
+  --dialog-body-font-size: var(--text-sm);
   --dialog-body-font-weight: 400;
   --dialog-body-line-height: 1.6;
+  
+  --dialog-footer-bg: var(--color-neutral-50);
 
 
   /* Popovers & Dropdowns */

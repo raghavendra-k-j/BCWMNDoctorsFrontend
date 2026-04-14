@@ -1,8 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import { useBlocker } from "react-router-dom";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import { useTranslation } from "react-i18next";
 import { baseNamespace } from "@/i18n/namespaces";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogMedia,
+    AlertDialogTitle,
+} from "@/ui/components/alert-dialog/alert-dialog";
+import { Button } from "@/ui/components/button";
+import { AlertCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useBlocker } from "react-router-dom";
 import { RecordingTabSwitchDialog } from "./recording-tab-switch-dialog";
 import type { RecordingNavigationController } from "./use-recording-navigation-controller";
 
@@ -127,24 +137,82 @@ export function RecordingPageNavigationGuard({
                 }}
             />
 
-            <ConfirmationDialog
+            <AlertDialog
                 open={mode === "unsaved"}
                 onOpenChange={(open) => {
                     if (!open && mode === "unsaved") {
                         resetPendingNavigation();
                     }
                 }}
-                title={t("unsavedChangesDialog.title")}
-                description={t("unsavedChangesDialog.description")}
-                confirmLabel={t("unsavedChangesDialog.confirm")}
-                cancelLabel={t("unsavedChangesDialog.cancel")}
-                variant="destructive"
-                onConfirm={() => {
-                    onDiscardUnsavedChanges?.();
-                    proceedPendingNavigation();
-                }}
-                onCancel={resetPendingNavigation}
-            />
+            >
+                <AlertDialogContent
+                    className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+                    style={{ borderRadius: "var(--dialog-border-radius)" }}
+                >
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                        <div className="px-5 pt-6 pb-5">
+                            <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                                <AlertDialogMedia
+                                    className="relative"
+                                    style={{
+                                        width: "var(--dialog-status-icon-size)",
+                                        height: "var(--dialog-status-icon-size)",
+                                        borderRadius: "var(--dialog-status-icon-radius)",
+                                        backgroundColor: "var(--color-warning-100)",
+                                    }}
+                                >
+                                    <AlertCircle
+                                        className="relative"
+                                        style={{
+                                            color: "var(--color-warning-600)",
+                                            width: "var(--dialog-status-icon-inner-size)",
+                                            height: "var(--dialog-status-icon-inner-size)",
+                                        }}
+                                    />
+                                </AlertDialogMedia>
+
+                                <AlertDialogTitle
+                                    style={{
+                                        fontSize: "var(--dialog-title-font-size)",
+                                        fontWeight: "var(--dialog-title-font-weight)",
+                                        lineHeight: "var(--dialog-title-line-height)",
+                                    }}
+                                >
+                                    {t("unsavedChangesDialog.title")}
+                                </AlertDialogTitle>
+
+                                <AlertDialogDescription
+                                    className="text-secondary"
+                                    style={{
+                                        fontSize: "var(--dialog-body-font-size)",
+                                        lineHeight: "var(--dialog-body-line-height)",
+                                    }}
+                                >
+                                    {t("unsavedChangesDialog.description")}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                        </div>
+                    </div>
+
+                    <AlertDialogFooter
+                        className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+                        style={{ backgroundColor: "var(--dialog-footer-bg)" }}
+                    >
+                        <Button variant="outline" onClick={resetPendingNavigation}>
+                            {t("unsavedChangesDialog.primaryAction")}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                onDiscardUnsavedChanges?.();
+                                proceedPendingNavigation();
+                            }}
+                        >
+                            {t("unsavedChangesDialog.secondaryAction")}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
     );
 }

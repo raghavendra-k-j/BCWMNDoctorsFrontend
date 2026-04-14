@@ -1,5 +1,3 @@
-
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { SessionStore } from "@/features/session/store";
@@ -7,8 +5,7 @@ import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-categ
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import i18n from "@/i18n/i18n";
-import { gynecologyNamespace } from "@/i18n/namespaces";
-import { toast } from "sonner";
+import { gynecologyNamespace, medHistoryNamespace } from "@/i18n/namespaces";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
@@ -59,6 +56,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  isSavedSuccessfully: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -88,6 +86,7 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      isSavedSuccessfully: observable,
       clearSubmitError: action,
       submit: action,
       resetForm: action,
@@ -225,10 +224,22 @@ export class GynacAddStore {
     }
 
     const emptyCategories = this.medicalHistoryStore.getEmptySelectionCategories();
-    if (emptyCategories.length > 0) {
-      errorMessages.push(
-        `No items selected in: ${emptyCategories.join(", ")}. Select items or change your answer to "No".`
-      );
+    const unresolvedVoiceCategories = this.medicalHistoryStore.getUnresolvedVoiceCategories();
+    if (unresolvedVoiceCategories.length > 0) {
+      unresolvedVoiceCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("unresolvedVoiceToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
+    }
+
+    const filteredEmptyCategories = emptyCategories.filter(name => !unresolvedVoiceCategories.includes(name));
+    if (filteredEmptyCategories.length > 0) {
+      filteredEmptyCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("categoryYesNoItemsToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
     }
 
     if (errorMessages.length > 0) {
@@ -280,9 +291,12 @@ export class GynacAddStore {
   resetForm() { this.formStore.resetForm(); }
   markAsSaved() {
     this.form.captureInitialState();
+    runInAction(() => {
+        this.isSavedSuccessfully = true;
+    });
   }
   get hasUnsavedChanges() {
-    if (this.isSubmitting) return false;
+    if (this.isSubmitting || this.isSavedSuccessfully) return false;
     return this.form.hasChanges || this.medicalHistoryStore.hasUnsavedChanges;
   }
   private setupChangeTracking() { reaction(() => this.formStore.stateForChanges, () => { }); }

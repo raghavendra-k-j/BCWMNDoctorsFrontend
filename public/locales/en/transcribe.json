@@ -6,8 +6,7 @@
             "resumeRecording": "Continue recording",
             "stopAndTranscribe": "Finish and fill the form",
             "discardRecording": "Delete this recording",
-            "retryTranscription": "Try again",
-            "errorInfo": "See error details"
+            "retryTranscription": "Try again"
         },
         "timer": {
             "separator": "/"
@@ -64,34 +63,28 @@
         }
     },
     "recordingTabSwitch": {
-        "title": "Recording active",
-        "waiting": "Applying your recording to this section — this will only take a moment.",
-        "status": {
-            "idle": {
-                 "title": "No active recording",
-                 "description": "There is nothing to resolve."
-            },
-            "recording": {
-                 "title": "Recording is active",
-                 "description": "Finish your recording before switching sections. Leaving now will discard the audio you have captured."
-            },
-            "paused": {
-                 "title": "Recording is paused",
-                 "description": "Your recording is paused. Finish it before switching sections to keep the audio you have captured."
-            },
-            "processing": {
-                 "title": "Applying recording…",
-                 "description": "Your recording is being applied to this section. Switching now may cause it to be lost."
-            },
-            "error": {
-                 "title": "Recording could not be applied",
-                 "description": "The recording could not be applied to this section. You can retry or discard it and switch tabs."
-            }
+        "recording": {
+            "title": "Recording still in progress",
+            "description": "You're actively recording right now. Finish to fill the form before leaving.",
+            "primaryAction": "Finish and fill the form",
+            "secondaryAction": "Keep Recording"
         },
-        "actions": {
-            "stayHere": "Stay here",
-            "completeRecording": "Finish & apply",
-            "retry": "Retry recording"
+        "paused": {
+            "title": "You have a paused recording",
+            "description": "Your recording is paused and hasn't been applied to the form yet. Finish to fill the form before leaving.",
+            "primaryAction": "Finish and fill the form",
+            "secondaryAction": "Close"
+        },
+        "processing": {
+            "title": "Filling your form…",
+            "description": "Your recording is being processed and the form is being filled right now. This will only take a moment.",
+            "primaryAction": "Got it"
+        },
+        "error": {
+            "title": "Recording couldn't be processed",
+            "description": "Something went wrong and your recording couldn't be applied to the form. Try again or close this and fill the form manually.",
+            "primaryAction": "Try Again",
+            "secondaryAction": "Close"
         }
     }
 }
