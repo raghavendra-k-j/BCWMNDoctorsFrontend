@@ -15,6 +15,7 @@ import { VisitHeaderReqSchema } from "../../../api/models/gynac-models/visit-hea
 import type { GynacAddStore } from "./gynac-add-store";
 import { logger } from "@/core/utils/logger";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
+import { setupMultiSelectSorting } from "@/ui/forms/field-sorting";
 
 export class GynacFormStore {
     form = new FieldsController();
@@ -250,7 +251,11 @@ export class GynacFormStore {
         this.setupBmiCalculation();
         this.setupMenstrualReset();
         this.setupScreeningReset();
+        setupMultiSelectSorting(this.durationOfPain);
+        setupMultiSelectSorting(this.micturition);
     }
+
+
 
     private setupMenstrualReset() {
         reaction(
