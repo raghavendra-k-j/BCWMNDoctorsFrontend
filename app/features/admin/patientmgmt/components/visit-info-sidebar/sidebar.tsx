@@ -103,7 +103,6 @@ export function VISPrimarySection({
     children,
     className,
     defaultOpen = false,
-    headerAction,
     icon: Icon,
     headerBg = "bg-neutral-50",
     headerFg = "text-default",
@@ -116,7 +115,6 @@ export function VISPrimarySection({
     children: React.ReactNode;
     className?: string;
     defaultOpen?: boolean;
-    headerAction?: React.ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
     headerBg?: string;
     headerFg?: string;
@@ -188,11 +186,6 @@ export function VISPrimarySection({
                     </span>
 
                     <div className="flex items-center gap-2">
-                        {headerAction && isOpen && (
-                            <div onClick={(e) => e.stopPropagation()}>
-                                {headerAction}
-                            </div>
-                        )}
                         {expandCollapseAll && isOpen && (
                             <TooltipView
                                 trigger={
@@ -248,7 +241,6 @@ export function VISSecondarySection({
     headerBg = "bg-neutral-50/50",
     headerFg = "text-secondary",
     borderLeft = "border-primary",
-    headerAction,
 }: {
     title: string;
     children: React.ReactNode;
@@ -258,7 +250,6 @@ export function VISSecondarySection({
     headerBg?: string;
     headerFg?: string;
     borderLeft?: string;
-    headerAction?: React.ReactNode;
 }) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
     const expandContext = useVISSecondaryExpand();
@@ -278,7 +269,9 @@ export function VISSecondarySection({
 
     return (
         <div className={cn("border-b border-default last:border-0 shadow-xs")}>
-            <div
+            <button
+                type="button"
+                onClick={handleClick}
                 className={cn(
                     "w-full flex items-center justify-between pl-4 pr-4 py-3 text-left group transition-colors select-none cursor-pointer",
                     headerBg,
@@ -287,22 +280,13 @@ export function VISSecondarySection({
                     borderLeft,
                     className,
                 )}
-                onClick={handleClick}
             >
-                <span className="text-xs font-bold tracking-wide flex items-center gap-2 flex-1">
+                <span className="text-xs font-bold tracking-wide flex items-center gap-2">
                     {Icon && <Icon className="size-4" />}
                     {title}
                 </span>
-
-                <div className="flex items-center gap-2">
-                    {headerAction && (
-                        <div onClick={(e) => e.stopPropagation()}>
-                            {headerAction}
-                        </div>
-                    )}
-                    <ChevronDown className={cn("size-4 opacity-60 transition-transform duration-200", isOpen && "rotate-180")} strokeWidth={2.5} />
-                </div>
-            </div>
+                <ChevronDown className={cn("size-4 opacity-60 transition-transform duration-200", isOpen && "rotate-180")} strokeWidth={2.5} />
+            </button>
             <div className={cn(
                 "grid transition-all duration-200 ease-in-out bg-surface",
                 isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"

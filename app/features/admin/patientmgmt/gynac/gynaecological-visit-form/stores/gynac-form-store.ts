@@ -6,13 +6,14 @@ import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models
 import type { SharedMedicalHistoryStore } from "@/features/admin/patientmgmt/medical-history/shared-tab/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import dayjs from "dayjs";
-import { action, computed, makeObservable, reaction, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 
 import { ExaminationReqSchema } from "../../../api/models/gynac-models/examination-req";
 import { GynaecologyReqSchema } from "../../../api/models/gynac-models/gynaecology-req";
 import type { VisitDetailsResponse } from "../../../api/models/gynac-models/visit-details-response";
 import { VisitHeaderReqSchema } from "../../../api/models/gynac-models/visit-header-req";
 import type { GynacAddStore } from "./gynac-add-store";
+import { GynacFormActions } from "./gynac-form-actions";
 import { logger } from "@/core/utils/logger";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import { setupMultiSelectSorting } from "@/ui/forms/field-sorting";
@@ -20,6 +21,14 @@ import { setupMultiSelectSorting } from "@/ui/forms/field-sorting";
 export class GynacFormStore {
     form = new FieldsController();
     parentStore: GynacAddStore;
+    actions: GynacFormActions;
+
+    //region Switch States for Auto-fill
+    hopiAutoFill = false;
+    cervicalAutoFill = false;
+    menstrualAutoFill = false;
+    otherAutoFill = false;
+    //endregion
 
     //region Visit Details Fields
     visitType!: FieldState<string>;
@@ -115,8 +124,13 @@ export class GynacFormStore {
     constructor(parentStore: GynacAddStore) {
         this.parentStore = parentStore;
         this.initFields();
+        this.actions = new GynacFormActions(this);
         this.setupReactions();
         makeObservable(this, {
+            hopiAutoFill: observable,
+            cervicalAutoFill: observable,
+            menstrualAutoFill: observable,
+            otherAutoFill: observable,
             resetForm: action,
             populateForm: action,
             menarcheAgeWarning: computed,
@@ -129,7 +143,11 @@ export class GynacFormStore {
             clearCervicalScreening: action,
             clearMenstrualDetails: action,
             clearOtherDetails: action,
-            clearAll: action
+            clearAll: action,
+            toggleHopiAutoFill: action,
+            toggleCervicalAutoFill: action,
+            toggleMenstrualAutoFill: action,
+            toggleOtherAutoFill: action
         });
     }
 
@@ -446,114 +464,68 @@ export class GynacFormStore {
         this.form.captureInitialState();
     }
 
+    toggleHopiAutoFill(val: boolean) {
+        this.hopiAutoFill = val;
+        if (val) this.actions.autoFillHOPI();
+        else this.actions.clearHOPI();
+    }
+
+    toggleCervicalAutoFill(val: boolean) {
+        this.cervicalAutoFill = val;
+        if (val) this.actions.autoFillCervicalScreening();
+        else this.actions.clearCervicalScreening();
+    }
+
+    toggleMenstrualAutoFill(val: boolean) {
+        this.menstrualAutoFill = val;
+        if (val) this.actions.autoFillMenstrualDetails();
+        else this.actions.clearMenstrualDetails();
+    }
+
+    toggleOtherAutoFill(val: boolean) {
+        this.otherAutoFill = val;
+        if (val) this.actions.autoFillOtherDetails();
+        else this.actions.clearOtherDetails();
+    }
+
     autoFillHOPI() {
-        const prev = this.parentStore.previousVisitData;
-        if (!prev || !prev.gynaecologyEntity) return;
-        const gyn = prev.gynaecologyEntity;
-        const head = prev.visitHeaderEntity;
-        this.complaints.set(gyn.presentComplaints || "");
-        this.doctorPrivateNotes.set(head?.doctorPrivateNotes || "");
+        this.actions.autoFillHOPI();
     }
 
     autoFillCervicalScreening() {
-        const prev = this.parentStore.previousVisitData;
-        if (!prev || !prev.gynaecologyEntity) return;
-        const gyn = prev.gynaecologyEntity;
-        this.cervicalScreeningDone.set(gyn.cervicalScreeningDone || "");
-        this.cervicalScreeningType.set(gyn.cervicalScreeningType || "");
-        const screeningDate = gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null;
-        this.cervicalScreeningLastDate.set(screeningDate ? screeningDate.getFullYear().toString() : "");
-        this.cervicalScreeningResult.set(gyn.cervicalScreeningResult || "");
-        this.cervicalScreeningComments.set(gyn.cervicalScreeningComments || "");
+        this.actions.autoFillCervicalScreening();
     }
 
     autoFillMenstrualDetails() {
-        const prev = this.parentStore.previousVisitData;
-        if (!prev || !prev.gynaecologyEntity) return;
-        const gyn = prev.gynaecologyEntity;
-        this.menstrualStatus.set(gyn.menstrualStatus || "");
-        this.lmp.set(gyn.lmp || "");
-        this.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
-        this.para.set(gyn.para?.toString() || "");
-        this.contraception.set(gyn.contraception || "");
-        this.menstrualPattern.set(gyn.menstrualPattern || "");
-        this.menarcheAge.set(gyn.menarche?.toString() || "");
-        this.flow.set(gyn.flow || "");
-        this.cycleLength.set(gyn.cycleLength ?? "");
-        this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
-        this.painWithPeriods.set(gyn.painWithPeriods || "");
-        this.durationOfPain.set(gyn.painDuration || []);
-        this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
-        this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
-        this.menstrualComments.set(gyn.menstrualComments || "");
+        this.actions.autoFillMenstrualDetails();
     }
 
     autoFillOtherDetails() {
-        const prev = this.parentStore.previousVisitData;
-        if (!prev || !prev.gynaecologyEntity) return;
-        const gyn = prev.gynaecologyEntity;
-        this.micturition.set(gyn.micturition || []);
-        this.micturitionComments.set(gyn.micturitionComments || "");
-        this.bowels.set(gyn.bowels || null);
-        this.bowelsComments.set(gyn.bowelsComments || "");
-        this.recentWeightChange.set(gyn.weightChanges || "");
-        this.recentWeightChangeComments.set(gyn.weightChangeComments || "");
-        this.coitalHistory.set(gyn.coitalHistory || "");
+        this.actions.autoFillOtherDetails();
     }
 
     autoFillAll() {
-        this.autoFillHOPI();
-        this.autoFillCervicalScreening();
-        this.autoFillMenstrualDetails();
-        this.autoFillOtherDetails();
+        this.actions.autoFillAll();
     }
 
     clearHOPI() {
-        this.complaints.set("");
-        this.doctorPrivateNotes.set("");
+        this.actions.clearHOPI();
     }
 
     clearCervicalScreening() {
-        this.cervicalScreeningDone.set(null);
-        this.cervicalScreeningType.set(null);
-        this.cervicalScreeningLastDate.set("");
-        this.cervicalScreeningResult.set(null);
-        this.cervicalScreeningComments.set("");
+        this.actions.clearCervicalScreening();
     }
 
     clearMenstrualDetails() {
-        this.menstrualStatus.set(null);
-        this.lmp.set("");
-        this.menopauseAttainedYear.set("");
-        this.para.set("");
-        this.contraception.set(null);
-        this.menstrualPattern.set(null);
-        this.menarcheAge.set("");
-        this.flow.set(null);
-        this.cycleLength.set("");
-        this.bleedingDuration.set("");
-        this.painWithPeriods.set(null);
-        this.durationOfPain.set([]);
-        this.interMenstrualBleeding.set("");
-        this.postCoitalBleeding.set("");
-        this.menstrualComments.set("");
+        this.actions.clearMenstrualDetails();
     }
 
     clearOtherDetails() {
-        this.micturition.set([]);
-        this.micturitionComments.set("");
-        this.bowels.set(null);
-        this.bowelsComments.set("");
-        this.recentWeightChange.set("");
-        this.recentWeightChangeComments.set("");
-        this.coitalHistory.set("");
+        this.actions.clearOtherDetails();
     }
 
     clearAll() {
-        this.clearHOPI();
-        this.clearCervicalScreening();
-        this.clearMenstrualDetails();
-        this.clearOtherDetails();
+        this.actions.clearAll();
     }
     //endregion
 

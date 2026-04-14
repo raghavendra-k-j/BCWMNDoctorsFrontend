@@ -511,11 +511,14 @@ export class GynacDataLoader {
                     const category = this.store.formStore.visitCategory.value;
                     if (category === "Follow-up") {
                         // For Follow-up: Automatically fill all fields
-                        this.store.formStore.autoFillAll();
+                        this.store.formStore.toggleHopiAutoFill(true);
+                        this.store.formStore.toggleCervicalAutoFill(true);
+                        this.store.formStore.toggleMenstrualAutoFill(true);
+                        this.store.formStore.toggleOtherAutoFill(true);
                     } else {
                         // For New or others: Auto-fill HOPI and Cervical Screening by default
-                        this.store.formStore.autoFillHOPI();
-                        this.store.formStore.autoFillCervicalScreening();
+                        this.store.formStore.toggleHopiAutoFill(true);
+                        this.store.formStore.toggleCervicalAutoFill(true);
                     }
                 }
 

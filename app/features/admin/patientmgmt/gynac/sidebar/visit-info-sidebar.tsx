@@ -1,5 +1,5 @@
 
-import { Clock, Microscope, Pill, CheckCircle2, Copy } from "lucide-react";
+import { Clock, Microscope, Pill } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ApptDetails } from "../../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../../components/visit-info-sidebar/sidebar";
@@ -10,8 +10,6 @@ import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import type { VisitDetailsResponse } from "../../api/index/gynac-model-schema";
 import { gynecologyNamespace, visitHistoryNamespace } from "@/i18n/namespaces";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/ui/components/button";
-import { TooltipView } from "@/ui/components/tooltip/tooltip";
 //#region Helper Components
 
 // Displays a loading spinner with a message
@@ -26,25 +24,6 @@ function LoadingState() {
     );
 }
 
-function AutoFillButton({ onClick, title = "Auto-fill from previous visit" }: { onClick: () => void, title?: string }) {
-    return (
-        <TooltipView
-            trigger={
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 text-primary hover:text-primary hover:bg-primary-50"
-                    onClick={onClick}
-                >
-                    <Copy className="size-3.5" />
-                </Button>
-            }
-            content={title}
-        />
-    );
-}
-
 //#endregion
 
 //#region Sub-Components for Each Section
@@ -54,7 +33,7 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
 
     const header = data.visitHeaderEntity;
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
 
     return (
         <div className="flex flex-col gap-3 py-4">
@@ -114,7 +93,7 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 // Cervical Cancer Screening Section
 function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
     const screeningDone = gynae?.cervicalScreeningDone === "Yes";
     const hasScreeningType = !!gynae?.cervicalScreeningType;
 
@@ -155,7 +134,7 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
 // Menstrual Details Section
 function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
     const menstrualStatus = gynae?.menstrualStatus;
 
     // Determine which fields to show based on menstrual status
@@ -263,7 +242,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
 // Other Details Section
 function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
 
     return (
         <div className="flex flex-col gap-3 py-4">
@@ -415,20 +394,6 @@ function LastVisitInformation() {
                         headerIconBg="bg-purple-100"
                         headerFg="text-purple-700"
                         borderLeft="border-purple-300"
-                        headerAction={
-                            !store.isEdit && store.formStore.visitCategory.value !== "Follow-up" && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 px-2 text-purple-700 border-purple-200 hover:bg-purple-100/50 gap-1.5 bg-white"
-                                    onClick={() => store.formStore.autoFillAll()}
-                                >
-                                    <Copy className="size-3.5" />
-                                    <span className="text-[10px] font-bold uppercase tracking-wider">Fetch All</span>
-                                </Button>
-                            )
-                        }
                     >
                         <VISSecondarySection
                             title={t("visit.details.title")}
@@ -437,7 +402,6 @@ function LastVisitInformation() {
                             headerBg="bg-blue-50/50"
                             headerFg="text-sky-700"
                             borderLeft="border-sky-300"
-                            headerAction={<AutoFillButton onClick={() => store.formStore.autoFillHOPI()} title="Auto-fill Complaints from previous visit" />}
                         >
                             <VisitDetailsSection data={prevData} />
                         </VISSecondarySection>
@@ -449,7 +413,6 @@ function LastVisitInformation() {
                             headerBg="bg-pink-50/50"
                             headerFg="text-pink-700"
                             borderLeft="border-pink-300"
-                            headerAction={<AutoFillButton onClick={() => store.formStore.autoFillCervicalScreening()} title="Auto-fill Screening details from previous visit" />}
                         >
                             <CervicalScreeningSection data={prevData} />
                         </VISSecondarySection>
@@ -461,7 +424,6 @@ function LastVisitInformation() {
                             headerBg="bg-indigo-50/50"
                             headerFg="text-indigo-700"
                             borderLeft="border-indigo-300"
-                            headerAction={<AutoFillButton onClick={() => store.formStore.autoFillMenstrualDetails()} title="Auto-fill Menstrual details from previous visit" />}
                         >
                             <MenstrualDetailsSection data={prevData} />
                         </VISSecondarySection>
@@ -473,7 +435,6 @@ function LastVisitInformation() {
                             headerBg="bg-emerald-50/50"
                             headerFg="text-emerald-700"
                             borderLeft="border-emerald-300"
-                            headerAction={<AutoFillButton onClick={() => store.formStore.autoFillOtherDetails()} title="Auto-fill Other details from previous visit" />}
                         >
                             <OtherDetailsSection data={prevData} />
                         </VISSecondarySection>
