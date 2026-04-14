@@ -436,7 +436,7 @@ function MenstrualDetailsSection() {
                                         className="col-span-6 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.bleeding.duration")}
                                         required
-                                        inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                        inputFormatters={[alphanumericFormatter(), lengthLimitingFormatter(15)]}
                                         field={store.formStore.bleedingDuration}
                                         placeholder="Days of bleeding"
 

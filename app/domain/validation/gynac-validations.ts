@@ -301,7 +301,7 @@ export function buildCycleLengthValidator({ label = "Cycle Length", isRequired =
 export function buildBleedingDurationValidator({ label = "Bleeding Duration", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
   return composeRules<string>([
     (value) => isRequired() && !value ? `${label} is required` : null,
-    buildNumberRangeValidator({ label, min: 1, max: 15, required: () => false })
+    // buildNumberRangeValidator({ label, min: 1, max: 15, required: () => false })
   ]);
 }
 
