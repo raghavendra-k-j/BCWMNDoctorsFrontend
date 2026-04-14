@@ -22,7 +22,7 @@ export class PermissionsStore {
     private initialPermissionIds = new Set<string>();
 
     dependencyDialogOpen = false;
-    pendingPermissionId: string | null = null;
+    pendingAction: (() => void) | null = null;
     affectedPermissions: Permission[] = [];
 
     // State for implicit permission clicked dialog
@@ -38,7 +38,7 @@ export class PermissionsStore {
             permissionById: observable.shallow,
             groupsById: observable.shallow,
             dependencyDialogOpen: observable,
-            pendingPermissionId: observable,
+            pendingAction: observable,
             affectedPermissions: observable.shallow,
             implicitPermissionDialogOpen: observable,
             implicitPermissionInfo: observable.ref,
@@ -198,15 +198,34 @@ export class PermissionsStore {
         const state = this.groupSelectionState(groupId);
 
         if (state.isTrue) {
-            const sorted = [...group.permissions].sort((a, b) => {
-                const aHasDeps = (a.implicitIds?.length ?? 0) > 0 ? 0 : 1;
-                const bHasDeps = (b.implicitIds?.length ?? 0) > 0 ? 0 : 1;
-                return aHasDeps - bHasDeps;
-            });
-            for (const permission of sorted) {
+            const externalAffected = new Set<Permission>();
+            const groupPermissionIds = new Set(group.permissions.map(p => p.permissionId));
+            
+            for (const permission of group.permissions) {
                 if (this.selectedPermissionIds.has(permission.permissionId)) {
-                    this.handleUncheck(permission.permissionId);
+                    const affected = this.getAffectedPermissionsIfUnchecked(permission.permissionId);
+                    for (const a of affected) {
+                        if (!groupPermissionIds.has(a.permissionId)) {
+                            externalAffected.add(a);
+                        }
+                    }
                 }
+            }
+
+            const uncheckGroup = () => {
+                for (const permission of group.permissions) {
+                    if (this.selectedPermissionIds.has(permission.permissionId)) {
+                        this.uncheckPermission(permission.permissionId);
+                    }
+                }
+            };
+
+            if (externalAffected.size > 0) {
+                this.pendingAction = uncheckGroup;
+                this.affectedPermissions = Array.from(externalAffected);
+                this.dependencyDialogOpen = true;
+            } else {
+                uncheckGroup();
             }
         } else {
             for (const permission of group.permissions) {
@@ -232,8 +251,8 @@ export class PermissionsStore {
 
     //region Dependency Dialog
     confirmUncheckPermission(): void {
-        if (this.pendingPermissionId) {
-            this.uncheckPermission(this.pendingPermissionId);
+        if (this.pendingAction) {
+            this.pendingAction();
         }
         this.closeDependencyDialog();
     }
@@ -244,7 +263,7 @@ export class PermissionsStore {
 
     private closeDependencyDialog(): void {
         this.dependencyDialogOpen = false;
-        this.pendingPermissionId = null;
+        this.pendingAction = null;
         this.affectedPermissions = [];
     }
     //endregion
@@ -284,7 +303,7 @@ export class PermissionsStore {
         const affected = this.getAffectedPermissionsIfUnchecked(permissionId);
 
         if (affected.length > 0) {
-            this.pendingPermissionId = permissionId;
+            this.pendingAction = () => this.uncheckPermission(permissionId);
             this.affectedPermissions = affected;
             this.dependencyDialogOpen = true;
         } else {
