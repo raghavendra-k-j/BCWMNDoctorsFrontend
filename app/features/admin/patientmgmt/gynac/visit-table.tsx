@@ -28,8 +28,21 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 
 import { TableModalProvider, TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
+import { Lock } from "lucide-react";
 
 type VisitSortField = "visit_number" | "visit_date" | "seen_by" | "follow_up_date";
+
+function isVisitEditable(visitDate: string, visitTime?: string): boolean {
+    if (!visitDate) return false;
+    const dateTimeStr = visitTime ? `${visitDate}T${visitTime}` : visitDate;
+    const visitDateTime = dayjs(dateTimeStr);
+    if (!visitDateTime.isValid()) return false;
+    
+    const now = dayjs();
+    const hoursDiff = now.diff(visitDateTime, 'hour');
+    return hoursDiff < 24;
+}
 
 function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
     if (dir === "ASC") return AscDescSortValue.ASC;
@@ -253,21 +266,34 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     headerRenderFn: () => "",
                     cellRenderFn: (anc) => (
                         <Observer>
-                            {() => (
-                                <ActionCell
-                                    actions={[
-                                        ...(mode === "admin" && onEdit && canEdit ? [{
-                                            label: t("actions.edit"),
-                                            icon: Edit,
-                                            onClick: () => onEdit(anc.id),
-                                            disabled: store.selectedItems.size > 0,
-                                        }] : []),
-                                        ...(mode === "patient" ? [{
-                                            label: t("actions.view"),
-                                            icon: Eye,
-                                            onClick: () => store.viewVisit(anc.id),
-                                            disabled: store.selectedItems.size > 0,
-                                        }] : []),
+                            {() => {
+                                const editable = isVisitEditable(anc.visit_date, anc.visit_time);
+                                return (
+                                    <ActionCell
+                                         actions={[
+                                             ...(mode === "admin" && onEdit && canEdit ? [{
+                                                 id: "edit-view",
+                                                 icon: editable ? Edit : Eye,
+                                                 onClick: () => onEdit(anc.id),
+                                                 disabled: store.selectedItems.size > 0,
+                                                 children: (
+                                                     <div className="flex items-center justify-between w-full gap-2">
+                                                         <span>{editable ? t("actions.edit") : t("actions.view")}</span>
+                                                         {!editable && (
+                                                             <TooltipView
+                                                                 trigger={<Lock className="size-3 text-slate-400" />}
+                                                                 content="Edit restricted after 24 hours"
+                                                             />
+                                                         )}
+                                                     </div>
+                                                 )
+                                             }] : []),
+                                             ...(mode === "patient" ? [{
+                                                 label: t("actions.view"),
+                                                 icon: Eye,
+                                                 onClick: () => store.viewVisit(anc.id),
+                                                 disabled: store.selectedItems.size > 0,
+                                             }] : []),
                                         ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
                                             label: t("actions.print"),
                                             icon: Printer,
@@ -288,7 +314,8 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         }] : []),
                                     ]}
                                 />
-                            )}
+                                );
+                            }}
                         </Observer>
                     ),
                 });

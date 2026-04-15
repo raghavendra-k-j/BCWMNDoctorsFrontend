@@ -84,7 +84,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             focus:ring-2
                             focus:ring-(--input-ring-color)
                             focus:ring-offset-(--input-ring-offset-color)
-                            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
+                            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled) disabled:pointer-events-none
                             min-h-10 text-left font-normal h-auto transition-colors cursor-pointer`,
                             className
                         )}

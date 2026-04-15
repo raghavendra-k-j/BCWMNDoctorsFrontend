@@ -38,17 +38,18 @@ export function HOPiFormContent() {
     const store = usegyaneStore();
     return (
         <div className="flex flex-col gap-0">
-            <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
-                <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"   
-                    onClick={() => store.formStore.clearAll()}
-                >
-                    <XCircle className="size-4" />
-                  Clear All Section Data
-                </Button>
-            </div>
+            {!store.isReadOnly && (
+                <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => store.formStore.clearAll()}
+                    >
+                        <XCircle className="size-4" />
+                      Clear All Section Data
+                    </Button>
+                </div>
+            )}
             <VisitDetailsSection />
             <PresentComplaintSection />
             <CervicalScreeningSection />
@@ -112,27 +113,29 @@ function VisitDetailsSection() {
 
     return (
         <FormCardSection>
-         <FormSectionHeader className="flex items-center justify-between">
-    <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
+            <FormSectionHeader className="flex items-center justify-between w-full pr-4">
+                <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
 
-    <div className="flex items-center gap-2">
-        <Observer>
-            {() => {
-                const hasPrev = !!store.previousVisitData;
-                const isEdit = store.isEdit;
+                {!store.isReadOnly && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
 
-                return !isEdit && hasPrev ? (
-                    <AutoFillSwitch
-                        checked={store.formStore.hopiAutoFill}
-                        onChange={(val) => store.formStore.toggleHopiAutoFill(val)}
-                    />
-                ) : null;
-            }}
-        </Observer>
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch
+                                        checked={store.formStore.hopiAutoFill}
+                                        onChange={(val) => store.formStore.toggleHopiAutoFill(val)}
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
 
-        <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
-    </div>
-</FormSectionHeader>
+                        <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+                    </div>
+                )}
+            </FormSectionHeader>
             <FormSectionContent className="@container/vd">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/vd:p-6">
                     <TextFormField
@@ -291,23 +294,25 @@ function CervicalScreeningSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader className="flex items-center justify-between">
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
-                <div className="flex items-center gap-2">
-                    <Observer>
-                        {() => {
-                            const hasPrev = !!store.previousVisitData;
-                            const isEdit = store.isEdit;
-                            return !isEdit && hasPrev ? (
-                                <AutoFillSwitch 
-                                    checked={store.formStore.cervicalAutoFill} 
-                                    onChange={(val) => store.formStore.toggleCervicalAutoFill(val)} 
-                                />
-                            ) : null;
-                        }}
-                    </Observer>
-                    <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
-                </div>
+                {!store.isReadOnly && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch 
+                                        checked={store.formStore.cervicalAutoFill} 
+                                        onChange={(val) => store.formStore.toggleCervicalAutoFill(val)} 
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+                        <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="@container/cs">
                 <Observer>
@@ -393,23 +398,25 @@ function MenstrualDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader className="flex items-center justify-between">
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
-                <div className="flex items-center gap-2">
-                    <Observer>
-                        {() => {
-                            const hasPrev = !!store.previousVisitData;
-                            const isEdit = store.isEdit;
-                            return !isEdit && hasPrev ? (
-                                <AutoFillSwitch 
-                                    checked={store.formStore.menstrualAutoFill} 
-                                    onChange={(val) => store.formStore.toggleMenstrualAutoFill(val)} 
-                                />
-                            ) : null;
-                        }}
-                    </Observer>
-                    <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
-                </div>
+                {!store.isReadOnly && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch 
+                                        checked={store.formStore.menstrualAutoFill} 
+                                        onChange={(val) => store.formStore.toggleMenstrualAutoFill(val)} 
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+                        <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="@container/md">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/md:p-6">
@@ -663,23 +670,25 @@ function OtherDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader className="flex items-center justify-between">
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
-                <div className="flex items-center gap-2">
-                    <Observer>
-                        {() => {
-                            const hasPrev = !!store.previousVisitData;
-                            const isEdit = store.isEdit;
-                            return !isEdit && hasPrev ? (
-                                <AutoFillSwitch 
-                                    checked={store.formStore.otherAutoFill} 
-                                    onChange={(val) => store.formStore.toggleOtherAutoFill(val)} 
-                                />
-                            ) : null;
-                        }}
-                    </Observer>
-                    <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
-                </div>
+                {!store.isReadOnly && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch 
+                                        checked={store.formStore.otherAutoFill} 
+                                        onChange={(val) => store.formStore.toggleOtherAutoFill(val)} 
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+                        <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="p-6">
                 <div className="grid grid-cols-12 gap-6">

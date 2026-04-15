@@ -25,6 +25,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 
+import { cn } from "@/ui/utils/cn";
 import "../details/styles.css";
 
 import { useSessionStore } from "@/features/session/context";
@@ -124,12 +125,14 @@ function AddEditBreadcrumbs({
   mode,
   patientId,
   to,
-  onBackClick
+  onBackClick,
+  isReadOnly
 }: {
   mode: "add" | "edit" | "view";
   patientId: string;
   to?: string;
   onBackClick?: () => void;
+  isReadOnly?: boolean;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   return (
@@ -144,7 +147,7 @@ function AddEditBreadcrumbs({
         />
         <PageCrumbSeparator />
         <PageCrumb
-          title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
+          title={isReadOnly ? t("actions.view") : (mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view"))}
           variant="active"
           icon={Calendar}
         />
@@ -167,6 +170,7 @@ function AddEditTabs({
   managementContent,
   error,
   recordingController,
+  isReadOnly
 }: {
   activeTab: string;
   setActiveTab: (val: string) => void;
@@ -177,6 +181,7 @@ function AddEditTabs({
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
+  isReadOnly?: boolean;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   const store = usegyaneStore();
@@ -216,25 +221,30 @@ function AddEditTabs({
 
         <SquareTabContent value="hopi" className="mt-0">
           <div className="h-[calc(100vh-180px)] overflow-hidden">
-            <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
-              {hopiContent}
+            <form id={formId} onSubmit={onSubmit} className={cn("h-full flex flex-col", isReadOnly && "opacity-90")}>
+              <fieldset disabled={isReadOnly} className="contents">
+                {hopiContent}
+              </fieldset>
             </form>
           </div>
         </SquareTabContent>
 
         <SquareTabContent value="medical-history" className="mt-0">
-          <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
-            <MedicalHistoryView
-              dataStore={store.medicalHistoryStore}
-              recordingController={recordingController}
-            />
+          <form id={formId} onSubmit={onSubmit} className={cn("h-[calc(100vh-180px)] overflow-hidden flex flex-col", isReadOnly && "opacity-90")}>
+            <fieldset disabled={isReadOnly} className="contents">
+              <MedicalHistoryView
+                dataStore={store.medicalHistoryStore}
+              />
+            </fieldset>
           </form>
         </SquareTabContent>
 
         <SquareTabContent value="examination" className="mt-0">
           <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-            <form id={formId} onSubmit={onSubmit} className="space-y-8">
-              {examinationContent}
+            <form id={formId} onSubmit={onSubmit} className={cn("space-y-8", isReadOnly && "opacity-90")}>
+              <fieldset disabled={isReadOnly} className="contents">
+                {examinationContent}
+              </fieldset>
             </form>
           </div>
         </SquareTabContent>
@@ -248,7 +258,7 @@ function AddEditTabs({
                 </div>
               </div>
             ) : (
-              <div className="p-6">
+              <div className={cn("p-6", isReadOnly && "opacity-90")}>
                 <form id={formId} onSubmit={onSubmit} className="space-y-8">
                   {managementContent}
                 </form>
@@ -278,6 +288,7 @@ interface AddEditHeaderProps {
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
+  isReadOnly?: boolean;
 }
 
 // Main header component for add/edit visit pages
@@ -296,6 +307,7 @@ export function AddEditHeader({
   managementContent,
   error,
   recordingController,
+  isReadOnly
 }: AddEditHeaderProps) {
   const { t } = useTranslation([gynecologyNamespace, baseNamespace, medHistoryNamespace]);
   const [pendingEmptySelectionTab, setPendingEmptySelectionTab] = useState<string | null>(null);
@@ -353,19 +365,22 @@ export function AddEditHeader({
           patientId={patientId}
           to={to}
           onBackClick={onBackClick}
+          isReadOnly={isReadOnly}
         />
 
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
-          {!error && headerActions}
+          {!error && !isReadOnly && mode !== "view" && headerActions}
 
-          <SaveButton
-            text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-            type="submit"
-            form={formId}
-            loading={isLoading}
-            disabled={isLoading || !!error}
-          />
+          {!isReadOnly && mode !== "view" && (
+            <SaveButton
+              text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
+              type="submit"
+              form={formId}
+              loading={isLoading}
+              disabled={isLoading || !!error}
+            />
+          )}
 
         </div>
       </AdminPageHeaderBar>
@@ -380,6 +395,7 @@ export function AddEditHeader({
         managementContent={managementContent}
         error={error}
         recordingController={recordingController}
+        isReadOnly={isReadOnly || mode === "view"}
       />
 
       {recordingTabGuard.dialog}

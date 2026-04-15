@@ -29,7 +29,7 @@ const SelectTrigger = forwardRef<
       focus:ring-2
       focus:ring-(--input-ring-color)
       focus:ring-offset-(--input-ring-offset-color)
-      disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled) disabled:pointer-events-none
       cursor-pointer
       [&>span]:line-clamp-1`,
       className
