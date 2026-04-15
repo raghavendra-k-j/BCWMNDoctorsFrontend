@@ -1,6 +1,7 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
+import { formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import {
     AscDescSort,
@@ -35,12 +36,20 @@ type VisitSortField = "visit_number" | "visit_date" | "seen_by" | "follow_up_dat
 
 function isVisitEditable(visitDate: string, visitTime?: string): boolean {
     if (!visitDate) return false;
-    const dateTimeStr = visitTime ? `${visitDate}T${visitTime}` : visitDate;
-    const visitDateTime = dayjs(dateTimeStr);
+
+    // When visitTime is available, use precise date+time comparison.
+    // When visitTime is NOT available (list API doesn't return it),
+    // fall back to end-of-day (23:59:59) so visits from yesterday are
+    // treated as potentially editable. The backend enforces the real
+    // 24-hour restriction on save.
+    const visitDateTimeStr = visitTime
+        ? `${visitDate}T${visitTime}`
+        : `${visitDate}T23:59:59`;
+    const visitDateTime = dayjs(visitDateTimeStr);
     if (!visitDateTime.isValid()) return false;
-    
-    const now = dayjs();
-    const hoursDiff = now.diff(visitDateTime, 'hour');
+
+    const nowLocal = dayjs(formatLocalDateTimeIso(new Date()));
+    const hoursDiff = nowLocal.diff(visitDateTime, 'hour', true);
     return hoursDiff < 24;
 }
 

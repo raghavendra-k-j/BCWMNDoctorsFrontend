@@ -25,15 +25,12 @@ export default function VisitFormTab() {
     );
 }
 
-
-
-
 function VisitInformationSection() {
     const store = useConsultationFormStore();
     const { t } = useTranslation("visithistory");
 
     return (
-        <>
+        <fieldset disabled={store.isReadOnly} className="contents">
             <FormSectionHeader>
                 <FormSectionTitle>{t("visit.info")}</FormSectionTitle>
             </FormSectionHeader>
@@ -116,7 +113,7 @@ function VisitInformationSection() {
                                                         store.visitForm.branchName.set(val);
                                                     });
                                                 }}
-                                                disabled={store.branchStore.isLoading}
+                                                disabled={store.branchStore.isLoading || store.isReadOnly}
                                             />
                                         );
                                     }}
@@ -130,6 +127,7 @@ function VisitInformationSection() {
                                     optionValue={(value) => value}
                                     optionLabel={(value) => ConsultationMode.values.find(m => m.value === value)?.label || value}
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                    disabled={store.isReadOnly}
                                     onValueChange={() => {
                                         runInAction(() => {
                                             store.visitForm.branch.set(null);
@@ -157,6 +155,7 @@ function VisitInformationSection() {
                                     optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
                                     required
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                    disabled={store.isReadOnly}
                                 />
 
                                 {(store.visitForm.visitCategory.value || "").toLowerCase() !== "others" && (
@@ -180,17 +179,14 @@ function VisitInformationSection() {
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                    disabled={store.isReadOnly}
                                 />
-
-
-
-
                             </>
                         )}
                     </Observer>
                 </div>
             </FormSectionContent>
-        </>
+        </fieldset>
     );
 }
 
@@ -200,7 +196,7 @@ function PatientComplaintsSection() {
     const { t } = useTranslation("visithistory");
 
     return (
-        <>
+        <fieldset disabled={store.isReadOnly} className="contents">
             <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("complaints.and.symptoms")}</FormSectionTitle>
@@ -238,7 +234,7 @@ function PatientComplaintsSection() {
                     </Observer>
                 </div>
             </FormSectionContent>
-        </>
+        </fieldset>
     );
 }
 
@@ -249,66 +245,68 @@ function ClinicalAssessmentSection() {
 
     return (
         <FormCardSection>
-            <FormSectionSeparator />
-            <FormSectionHeader>
-                <FormSectionTitle>{t("clinical.assessment")}</FormSectionTitle>
-            </FormSectionHeader>
+            <fieldset disabled={store.isReadOnly} className="contents">
+                <FormSectionSeparator />
+                <FormSectionHeader>
+                    <FormSectionTitle>{t("clinical.assessment")}</FormSectionTitle>
+                </FormSectionHeader>
 
-            <FormSectionContent className="p-4 lg:p-6 @container">
-                <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
-                    <Observer>
-                        {() => (
-                            <>
-                                <TextareaFormField
-                                    id="input-diagnosis"
-                                    label={t("diagnosis")}
-                                    placeholder={t("enter.diagnosis")}
-                                    field={store.visitForm.diagnosis}
-                                    rows={4}
-                                    className="@2xl:col-span-6"
-                                    showCharacterCount={true}
-                                    maxLength={MAX_500}
-                                />
-
-                                <TextareaFormField
-                                    id="input-risks"
-                                    label={t("risks")}
-                                    placeholder={t("enter.risks")}
-                                    field={store.visitForm.risks}
-                                    rows={4}
-                                    className="@2xl:col-span-6"
-                                    showCharacterCount={true}
-                                    maxLength={MAX_500}
-                                />
-
-                                <TextareaFormField
-                                    id="input-plan-of-management"
-                                    label={t("plan.of.management.label")}
-                                    placeholder={t("enter.plan.of.management")}
-                                    field={store.visitForm.planOfManagement}
-                                    rows={4}
-                                    className="@2xl:col-span-6"
-                                    showCharacterCount={true}
-                                    maxLength={MAX_500}
-                                />
-
-                                <div className="@2xl:col-span-6 space-y-2">
+                <FormSectionContent className="p-4 lg:p-6 @container">
+                    <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
+                        <Observer>
+                            {() => (
+                                <>
                                     <TextareaFormField
-                                        id="input-doctor-notes"
-                                        label={t("doctor.private.notes")}
-                                        placeholder={t("enter.additional.observations")}
-                                        field={store.visitForm.doctorNotes}
+                                        id="input-diagnosis"
+                                        label={t("diagnosis")}
+                                        placeholder={t("enter.diagnosis")}
+                                        field={store.visitForm.diagnosis}
                                         rows={4}
+                                        className="@2xl:col-span-6"
                                         showCharacterCount={true}
                                         maxLength={MAX_500}
                                     />
-                                    <label>{t("private.notes.warning")}</label>
-                                </div>
-                            </>
-                        )}
-                    </Observer>
-                </div>
-            </FormSectionContent>
+
+                                    <TextareaFormField
+                                        id="input-risks"
+                                        label={t("risks")}
+                                        placeholder={t("enter.risks")}
+                                        field={store.visitForm.risks}
+                                        rows={4}
+                                        className="@2xl:col-span-6"
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
+                                    />
+
+                                    <TextareaFormField
+                                        id="input-plan-of-management"
+                                        label={t("plan.of.management.label")}
+                                        placeholder={t("enter.plan.of.management")}
+                                        field={store.visitForm.planOfManagement}
+                                        rows={4}
+                                        className="@2xl:col-span-6"
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
+                                    />
+
+                                    <div className="@2xl:col-span-6 space-y-2">
+                                        <TextareaFormField
+                                            id="input-doctor-notes"
+                                            label={t("doctor.private.notes")}
+                                            placeholder={t("enter.additional.observations")}
+                                            field={store.visitForm.doctorNotes}
+                                            rows={4}
+                                            showCharacterCount={true}
+                                            maxLength={MAX_500}
+                                        />
+                                        <label>{t("private.notes.warning")}</label>
+                                    </div>
+                                </>
+                            )}
+                        </Observer>
+                    </div>
+                </FormSectionContent>
+            </fieldset>
         </FormCardSection>
     );
 }

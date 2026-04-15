@@ -13,41 +13,43 @@ export default function TestsScansSection() {
 
     return (
         <FormCardSection>
-            <FormSectionHeader>
-                <FormSectionTitle>{t("tests.scans")}</FormSectionTitle>
-            </FormSectionHeader>
+            <fieldset disabled={store.isReadOnly} className="contents">
+                <FormSectionHeader>
+                    <FormSectionTitle>{t("tests.scans")}</FormSectionTitle>
+                </FormSectionHeader>
 
-            <FormSectionContent className="p-4 lg:p-6 @container">
-                <div className="grid grid-cols-1 gap-4 @md:grid-cols-12 @2xl:gap-6">
-                    <Observer>
-                        {() => (
-                            <>
-                                <TextareaFormField
-                                    id="input-lab-tests"
-                                    label={t("lab.tests")}
-                                    placeholder={t("enter.lab.tests.prescribed")}
-                                    field={store.labsScans.labTests}
-                                    rows={4}
-                                    showCharacterCount={true}
-                                    maxLength={MAX_500}
-                                    className="@md:col-span-6"
-                                />
+                <FormSectionContent className="p-4 lg:p-6 @container">
+                    <div className="grid grid-cols-1 gap-4 @md:grid-cols-12 @2xl:gap-6">
+                        <Observer>
+                            {() => (
+                                <>
+                                    <TextareaFormField
+                                        id="input-lab-tests"
+                                        label={t("lab.tests")}
+                                        placeholder={t("enter.lab.tests.prescribed")}
+                                        field={store.labsScans.labTests}
+                                        rows={4}
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
+                                        className="@md:col-span-6"
+                                    />
 
-                                <TextareaFormField
-                                    id="input-scans-imaging"
-                                    label={t("scans.imaging")}
-                                    placeholder={t("enter.scans.imaging")}
-                                    field={store.labsScans.scansImaging}
-                                    rows={4}
-                                    showCharacterCount={true}
-                                    maxLength={MAX_500}
-                                    className="@md:col-span-6"
-                                />
-                            </>
-                        )}
-                    </Observer>
-                </div>
-            </FormSectionContent>
+                                    <TextareaFormField
+                                        id="input-scans-imaging"
+                                        label={t("scans.imaging")}
+                                        placeholder={t("enter.scans.imaging")}
+                                        field={store.labsScans.scansImaging}
+                                        rows={4}
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
+                                        className="@md:col-span-6"
+                                    />
+                                </>
+                            )}
+                        </Observer>
+                    </div>
+                </FormSectionContent>
+            </fieldset>
         </FormCardSection>
     );
 }

@@ -1,4 +1,3 @@
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
@@ -367,7 +366,7 @@ export class VisitListStore {
 
     // Print using iframe
     printWithIframe(htmlContent, () => {
-        toast.success("Saved successfully! Check your downloads.");
+      toast.success("Saved successfully! Check your downloads.");
     });
   }
 
@@ -410,22 +409,35 @@ export class VisitListStore {
       runInAction(() => {
         this.totalElements = response.totalElements;
       });
-      const data: VisitItem[] = response.content.map(apiItem => ({
-        id: apiItem.visitId,
-        visit_type: apiItem.visitType || "Gynae Checkup",
-        visit_date: apiItem.visitDate,
-        weight: apiItem.weight || 0,
-        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "-",
-        seen_by: apiItem.seenBy || "-",
-        complaints: apiItem.presentComplaints || apiItem.complaints || "-",
-        follow_up_date: apiItem.followUpDate || undefined,
-        visit_time: "00:00",
-        risks: "-",
-        labs: apiItem.labs || [],
-        scans: apiItem.scans || [],
-        consultation_mode: apiItem.consultationMode || undefined,
-        visit_category: apiItem.visitCategory || undefined,
-      } as VisitItem));
+      const data: VisitItem[] = response.content.map(apiItem => {
+        // visitDate from API may be a full ISO datetime (e.g. "2026-04-14T13:44:00")
+        // or just a date string (e.g. "2026-04-14").
+        // Extract date and time parts accordingly.
+        const parsedDate = dayjs(apiItem.visitDate);
+        const dateOnly = parsedDate.isValid() ? parsedDate.format("YYYY-MM-DD") : apiItem.visitDate;
+        // Use explicit visitTime if available, otherwise extract from visitDate if it includes time
+        const timeOnly = apiItem.visitTime
+          || (apiItem.visitDate && apiItem.visitDate.includes("T")
+            ? parsedDate.format("HH:mm")
+            : undefined);
+
+        return {
+          id: apiItem.visitId,
+          visit_type: apiItem.visitType || "Gynae Checkup",
+          visit_date: dateOnly,
+          weight: apiItem.weight || 0,
+          bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "-",
+          seen_by: apiItem.seenBy || "-",
+          complaints: apiItem.presentComplaints || apiItem.complaints || "-",
+          follow_up_date: apiItem.followUpDate || undefined,
+          visit_time: timeOnly,
+          risks: "-",
+          labs: apiItem.labs || [],
+          scans: apiItem.scans || [],
+          consultation_mode: apiItem.consultationMode || undefined,
+          visit_category: apiItem.visitCategory || undefined,
+        } as VisitItem;
+      });
 
       runInAction(() => {
         this.appointmentsState = DataState.data(data);

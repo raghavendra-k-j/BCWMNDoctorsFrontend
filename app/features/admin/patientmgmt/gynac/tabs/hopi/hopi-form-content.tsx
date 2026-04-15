@@ -21,9 +21,9 @@ import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
-import { formatInputDateString } from "@/core/utils/date-input-format";
+import dayjs from "dayjs";
 import {
     COMPLAINTS_MAX_LENGTH,
     COMMENTS_MAX_LENGTH
@@ -46,7 +46,7 @@ export function HOPiFormContent() {
                         onClick={() => store.formStore.clearAll()}
                     >
                         <XCircle className="size-4" />
-                      Clear All Section Data
+                        Clear All Section Data
                     </Button>
                 </div>
             )}
@@ -75,19 +75,35 @@ function ClearSectionButton({ onClick, label = "Clear Section" }: { onClick: () 
     );
 }
 
-function AutoFillSwitch({ checked, onChange, label = "Auto-fill from previous visit" }: { checked: boolean, onChange: (val: boolean) => void, label?: string }) {
+function AutoFillSwitch({
+    checked,
+    onChange,
+    label = "Auto-fill from previous visit",
+    tooltipContent
+}: {
+    checked: boolean,
+    onChange: (val: boolean) => void,
+    label?: string,
+    tooltipContent?: string
+}) {
+    const uid = useId();
+    const checkboxId = `autofill-switch-${uid}`;
+
     return (
         <div className="flex items-center gap-2 px-3 py-1   border-primary-100 transition-colors ">
             <CheckboxItem
-                id={`autofill-switch-${Math.random().toString(36).substr(2, 9)}`}
+                id={checkboxId}
                 checked={checked}
                 onCheckedChange={onChange}
-               label={<span className="text-[10px] font-bold uppercase  text-primary">{label}</span>}
-
+                label={
+                    <span className="text-[10px] font-bold uppercase text-primary">
+                        {label}
+                    </span>
+                }
             />
             <TooltipView
                 trigger={<Info className="size-3 text-primary/60 cursor-help" />}
-                content="Fetch data from previous visit if available"
+                content={tooltipContent || "Fetch data from previous visit if available"}
             />
         </div>
     );
@@ -127,6 +143,9 @@ function VisitDetailsSection() {
                                     <AutoFillSwitch
                                         checked={store.formStore.hopiAutoFill}
                                         onChange={(val) => store.formStore.toggleHopiAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
                                     />
                                 ) : null;
                             }}
@@ -255,7 +274,7 @@ function PresentComplaintSection() {
     return (
 
         <FormCardSection>
-          
+
             <FormSectionContent className="@container/pc">
                 <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
                     <TextareaFormField
@@ -303,9 +322,12 @@ function CervicalScreeningSection() {
                                 const hasPrev = !!store.previousVisitData;
                                 const isEdit = store.isEdit;
                                 return !isEdit && hasPrev ? (
-                                    <AutoFillSwitch 
-                                        checked={store.formStore.cervicalAutoFill} 
-                                        onChange={(val) => store.formStore.toggleCervicalAutoFill(val)} 
+                                    <AutoFillSwitch
+                                        checked={store.formStore.cervicalAutoFill}
+                                        onChange={(val) => store.formStore.toggleCervicalAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
                                     />
                                 ) : null;
                             }}
@@ -407,9 +429,12 @@ function MenstrualDetailsSection() {
                                 const hasPrev = !!store.previousVisitData;
                                 const isEdit = store.isEdit;
                                 return !isEdit && hasPrev ? (
-                                    <AutoFillSwitch 
-                                        checked={store.formStore.menstrualAutoFill} 
-                                        onChange={(val) => store.formStore.toggleMenstrualAutoFill(val)} 
+                                    <AutoFillSwitch
+                                        checked={store.formStore.menstrualAutoFill}
+                                        onChange={(val) => store.formStore.toggleMenstrualAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
                                     />
                                 ) : null;
                             }}
@@ -679,9 +704,12 @@ function OtherDetailsSection() {
                                 const hasPrev = !!store.previousVisitData;
                                 const isEdit = store.isEdit;
                                 return !isEdit && hasPrev ? (
-                                    <AutoFillSwitch 
-                                        checked={store.formStore.otherAutoFill} 
-                                        onChange={(val) => store.formStore.toggleOtherAutoFill(val)} 
+                                    <AutoFillSwitch
+                                        checked={store.formStore.otherAutoFill}
+                                        onChange={(val) => store.formStore.toggleOtherAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
                                     />
                                 ) : null;
                             }}

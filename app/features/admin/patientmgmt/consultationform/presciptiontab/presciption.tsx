@@ -61,7 +61,7 @@ export function PrescriptionSection() {
           <FormSectionTitle>Prescriptions</FormSectionTitle>
           <div className="flex items-center gap-2">
             <Observer>
-              {() => (
+              {() => !store.isReadOnly ? (
                 <Button
                   variant="default"
                   type="button"
@@ -70,7 +70,7 @@ export function PrescriptionSection() {
                 >
                   Add Prescription
                 </Button>
-              )}
+              ) : null}
             </Observer>
           </div>
 

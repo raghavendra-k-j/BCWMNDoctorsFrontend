@@ -12,6 +12,7 @@ import { canEditAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permi
 import { TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
 import { AscDescSort, AscDescSortValue } from "@/features/shared/components/datatable";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
+import dayjs from "dayjs";
 
 export type ConsultationSortField = "visitId" | "visitDate" | "followUpDate" | "doctorName";
 
@@ -25,6 +26,18 @@ function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
   if (value === AscDescSortValue.ASC) return "ASC";
   if (value === AscDescSortValue.DESC) return "DESC";
   return null;
+}
+
+function isVisitEditable(visitDate: string, visitTime?: string): boolean {
+  if (!visitDate) return false;
+  // ANC backend returns visitDate as string, visitTime as string (HH:mm)
+  const dateTimeStr = visitTime ? `${visitDate}T${visitTime}` : visitDate;
+  const visitDateTime = dayjs(dateTimeStr);
+  if (!visitDateTime.isValid()) return false;
+
+  const now = dayjs();
+  const hoursDiff = now.diff(visitDateTime, "hour");
+  return hoursDiff < 24;
 }
 
 interface UseConsultationColumnsProps {
@@ -309,13 +322,14 @@ export function useConsultationColumns({
           cellRenderFn: (row: ConsultationRecord) => {
             // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
             const recordId = row.visitHistoryId || row.visitId;
+            const editable = isVisitEditable(row.visitDate || "", row.visitTime);
 
             return (
               <ActionCell
                 actions={[
                   ...((!isPatientContext && canEdit) || isPatientContext ? [{
-                    label: isPatientContext ? t("view.details") : t("edit.visit"),
-                    icon: isPatientContext ? Eye : Edit,
+                    label: isPatientContext ? t("view.details") : (editable ? t("edit.visit") : t("view.visit")),
+                    icon: (isPatientContext || !editable) ? Eye : Edit,
                     onClick: () => {
                       // For patient context, onEdit is mapped to handleViewDetail
                       onEdit(String(recordId));

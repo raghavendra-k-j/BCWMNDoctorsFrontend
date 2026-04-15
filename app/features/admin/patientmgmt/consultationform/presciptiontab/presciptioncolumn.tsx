@@ -62,9 +62,19 @@ export function usePrescriptionColumns({
         cellRenderFn: (row: PrescriptionRow) =>
           row.instructions.value ? <OverflowText text={row.instructions.value} maxWidth="200px" /> : "-"
       },
+    ],
+    [store, onEdit, onDelete]
+  );
+
+  const finalColumns = useMemo(() => {
+    if (store.isReadOnly) {
+      return columns;
+    }
+    return [
+      ...columns,
       {
         id: "actions",
-        sticky: "right",
+        sticky: "right" as const,
         headerRenderFn: () => "",
         cellRenderFn: (row: PrescriptionRow) => (
           <ActionCell
@@ -83,9 +93,8 @@ export function usePrescriptionColumns({
           />
         )
       }
-    ],
-    [store, onEdit, onDelete]
-  );
+    ];
+  }, [columns, store.isReadOnly, onEdit, store.prescriptionStore.prescriptionsList]);
 
-  return columns;
+  return finalColumns;
 }

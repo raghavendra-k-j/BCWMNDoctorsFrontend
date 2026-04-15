@@ -13,7 +13,7 @@ import { GynaecologyReqSchema } from "../../../api/models/gynac-models/gynaecolo
 import type { VisitDetailsResponse } from "../../../api/models/gynac-models/visit-details-response";
 import { VisitHeaderReqSchema } from "../../../api/models/gynac-models/visit-header-req";
 import type { GynacAddStore } from "./gynac-add-store";
-import { GynacFormActions } from "./gynac-form-actions";
+import { GynacAutoFillStore } from "./gynac-autofill-store";
 import { logger } from "@/core/utils/logger";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import { setupMultiSelectSorting } from "@/ui/forms/field-sorting";
@@ -21,14 +21,7 @@ import { setupMultiSelectSorting } from "@/ui/forms/field-sorting";
 export class GynacFormStore {
     form = new FieldsController();
     parentStore: GynacAddStore;
-    actions: GynacFormActions;
-
-    //region Switch States for Auto-fill
-    hopiAutoFill = false;
-    cervicalAutoFill = false;
-    menstrualAutoFill = false;
-    otherAutoFill = false;
-    //endregion
+    autoFillStore: GynacAutoFillStore;
 
     //region Visit Details Fields
     visitType!: FieldState<string>;
@@ -124,15 +117,9 @@ export class GynacFormStore {
     constructor(parentStore: GynacAddStore) {
         this.parentStore = parentStore;
         this.initFields();
-        this.actions = new GynacFormActions(this);
+        this.autoFillStore = new GynacAutoFillStore(this);
         this.setupReactions();
         makeObservable(this, {
-            hopiAutoFill: observable,
-            cervicalAutoFill: observable,
-            menstrualAutoFill: observable,
-            otherAutoFill: observable,
-            resetForm: action,
-            populateForm: action,
             menarcheAgeWarning: computed,
             autoFillHOPI: action,
             autoFillCervicalScreening: action,
@@ -460,73 +447,76 @@ export class GynacFormStore {
             this.uterus.set(ex.uterus || "");
             this.adnexa.set(ex.adnexa || "");
         }
-
         this.form.captureInitialState();
     }
 
     toggleHopiAutoFill(val: boolean) {
-        this.hopiAutoFill = val;
-        if (val) this.actions.autoFillHOPI();
-        else this.actions.clearHOPI();
+        this.autoFillStore.toggleHopiAutoFill(val);
     }
 
     toggleCervicalAutoFill(val: boolean) {
-        this.cervicalAutoFill = val;
-        if (val) this.actions.autoFillCervicalScreening();
-        else this.actions.clearCervicalScreening();
+        this.autoFillStore.toggleCervicalAutoFill(val);
     }
 
     toggleMenstrualAutoFill(val: boolean) {
-        this.menstrualAutoFill = val;
-        if (val) this.actions.autoFillMenstrualDetails();
-        else this.actions.clearMenstrualDetails();
+        this.autoFillStore.toggleMenstrualAutoFill(val);
     }
 
     toggleOtherAutoFill(val: boolean) {
-        this.otherAutoFill = val;
-        if (val) this.actions.autoFillOtherDetails();
-        else this.actions.clearOtherDetails();
+        this.autoFillStore.toggleOtherAutoFill(val);
     }
 
     autoFillHOPI() {
-        this.actions.autoFillHOPI();
+        this.autoFillStore.autoFillHOPI();
     }
 
     autoFillCervicalScreening() {
-        this.actions.autoFillCervicalScreening();
+        this.autoFillStore.autoFillCervicalScreening();
     }
 
     autoFillMenstrualDetails() {
-        this.actions.autoFillMenstrualDetails();
+        this.autoFillStore.autoFillMenstrualDetails();
     }
 
     autoFillOtherDetails() {
-        this.actions.autoFillOtherDetails();
+        this.autoFillStore.autoFillOtherDetails();
     }
 
     autoFillAll() {
-        this.actions.autoFillAll();
+        this.autoFillStore.autoFillAll();
     }
 
     clearHOPI() {
-        this.actions.clearHOPI();
+        this.autoFillStore.hopiAutoFill = false;
+        this.autoFillStore.clearHOPI();
     }
 
     clearCervicalScreening() {
-        this.actions.clearCervicalScreening();
+        this.autoFillStore.cervicalAutoFill = false;
+        this.autoFillStore.clearCervicalScreening();
     }
 
     clearMenstrualDetails() {
-        this.actions.clearMenstrualDetails();
+        this.autoFillStore.menstrualAutoFill = false;
+        this.autoFillStore.clearMenstrualDetails();
     }
 
     clearOtherDetails() {
-        this.actions.clearOtherDetails();
+        this.autoFillStore.otherAutoFill = false;
+        this.autoFillStore.clearOtherDetails();
     }
 
     clearAll() {
-        this.actions.clearAll();
+        this.autoFillStore.resetFlags();
+        this.autoFillStore.clearAll();
     }
+
+    //region Getters for Auto-fill states
+    get hopiAutoFill() { return this.autoFillStore.hopiAutoFill; }
+    get cervicalAutoFill() { return this.autoFillStore.cervicalAutoFill; }
+    get menstrualAutoFill() { return this.autoFillStore.menstrualAutoFill; }
+    get otherAutoFill() { return this.autoFillStore.otherAutoFill; }
+    //endregion
     //endregion
 
     //region Payload Builders

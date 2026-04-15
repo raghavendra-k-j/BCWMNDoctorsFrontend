@@ -114,8 +114,8 @@ export class GynacAddStore {
     if (!visitDateTime.isValid()) return false;
 
     const now = dayjs();
-    const hoursDiff = now.diff(visitDateTime, 'hour');
-    return hoursDiff >= 24;
+    const diff = now.diff(visitDateTime, 'hour', true);
+    return diff >= 24;
   }
   get branchOptions() { return this.branchStore.branchOptions; }
   get diagnosisRows() { return this.diagnosisStore.diagnosisRows; }

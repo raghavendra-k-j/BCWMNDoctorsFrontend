@@ -1,33 +1,79 @@
-import { action, makeObservable } from "mobx";
+import { action, makeObservable, observable } from "mobx";
 import type { GynacFormStore } from "./gynac-form-store";
 
 /**
- * Handles all form-related actions like auto-filling from previous visit data
- * and clearing specific sections of the gynaecology visit form.
- * 
+ * Handles all form-related autofill state and logic.
  * This class keeps the main store clean and focuses on business logic for data migration
  * between visits.
  */
-export class GynacFormActions {
+export class GynacAutoFillStore {
     private store: GynacFormStore;
+
+    //region Switch States for Auto-fill
+    hopiAutoFill = false;
+    cervicalAutoFill = false;
+    menstrualAutoFill = false;
+    otherAutoFill = false;
+    //endregion
 
     constructor(store: GynacFormStore) {
         this.store = store;
         makeObservable(this, {
+            hopiAutoFill: observable,
+            cervicalAutoFill: observable,
+            menstrualAutoFill: observable,
+            otherAutoFill: observable,
+
+            toggleHopiAutoFill: action,
+            toggleCervicalAutoFill: action,
+            toggleMenstrualAutoFill: action,
+            toggleOtherAutoFill: action,
+
             autoFillHOPI: action,
             autoFillCervicalScreening: action,
             autoFillMenstrualDetails: action,
             autoFillOtherDetails: action,
             autoFillAll: action,
+
             clearHOPI: action,
             clearCervicalScreening: action,
             clearMenstrualDetails: action,
             clearOtherDetails: action,
-            clearAll: action
+            clearAll: action,
+
+            resetFlags: action
         });
     }
 
-    //#region Auto-fill Logic
+    //#region Toggle Logic
+
+    toggleHopiAutoFill(val: boolean) {
+        this.hopiAutoFill = val;
+        if (val) this.autoFillHOPI();
+        else this.store.clearHOPI();
+    }
+
+    toggleCervicalAutoFill(val: boolean) {
+        this.cervicalAutoFill = val;
+        if (val) this.autoFillCervicalScreening();
+        else this.store.clearCervicalScreening();
+    }
+
+    toggleMenstrualAutoFill(val: boolean) {
+        this.menstrualAutoFill = val;
+        if (val) this.autoFillMenstrualDetails();
+        else this.store.clearMenstrualDetails();
+    }
+
+    toggleOtherAutoFill(val: boolean) {
+        this.otherAutoFill = val;
+        if (val) this.autoFillOtherDetails();
+        else this.store.clearOtherDetails();
+    }
+
+    //#endregion
+
+    //#region Auto-fill Actions
 
     /**
      * Fills the HOPI (History of Present Illness) section with data from the previous visit.
@@ -113,16 +159,7 @@ export class GynacFormActions {
     /**
      * Performs a complete auto-fill of all sections from the previous visit data.
      */
-    autoFillAll() {
-        this.autoFillHOPI();
-        this.autoFillCervicalScreening();
-        this.autoFillMenstrualDetails();
-        this.autoFillOtherDetails();
-    }
-
-    //#endregion
-
-    //#region Clear Logic
+    //#region Clear Actions
 
     /**
      * Clears the HOPI section.
@@ -185,6 +222,27 @@ export class GynacFormActions {
         this.clearCervicalScreening();
         this.clearMenstrualDetails();
         this.clearOtherDetails();
+    }
+
+    //#endregion
+
+    autoFillAll() {
+        this.hopiAutoFill = true;
+        this.cervicalAutoFill = true;
+        this.menstrualAutoFill = true;
+        this.otherAutoFill = true;
+        
+        this.autoFillHOPI();
+        this.autoFillCervicalScreening();
+        this.autoFillMenstrualDetails();
+        this.autoFillOtherDetails();
+    }
+
+    resetFlags() {
+        this.hopiAutoFill = false;
+        this.cervicalAutoFill = false;
+        this.menstrualAutoFill = false;
+        this.otherAutoFill = false;
     }
 
     //#endregion

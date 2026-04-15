@@ -327,3 +327,11 @@ export interface CreateConsultationRequest {
 export interface UpdateConsultationRequest extends CreateConsultationRequest {
     // Same as create, but requires all IDs to be present
 }
+
+export interface PregnancySummary {
+  lmpDate: string | null;
+  eddDate: string | null;
+  scanEDD: string | null;
+  endDate: string | null;
+  outCome: string | null;
+}
