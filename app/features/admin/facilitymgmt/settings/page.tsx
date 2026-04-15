@@ -2,6 +2,8 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { useSessionStore } from "@/features/session/context";
+import { facilityConfig } from "@/core/config/facility-config";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { PageCrumb } from "@/features/common/app-layout";
@@ -63,7 +65,7 @@ export default function FacilitySettingsPage() {
                     {/* Title Group */}
                     <AdminTitleGroup>
                         <PageCrumb
-                            title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
+                            title={`${store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}/${formatHashedId(facilityConfig.facilityId)}`}
                             icon={Building}
                         />
                     </AdminTitleGroup>
