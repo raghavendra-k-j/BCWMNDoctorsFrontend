@@ -20,8 +20,9 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
 import dayjs from "dayjs";
 import { Activity, AlertCircle, Calendar, ClipboardList, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { formatDateShort, formatTimeFromString } from "@/core/utils/date-fmt";
 import { observer, Observer } from "mobx-react-lite";
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 
@@ -107,10 +108,10 @@ function VisitDetailsDisplay() {
         {() => store.formStore.visitDate.value ? (
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md whitespace-nowrap">
             <span className="text-blue-700">
-              {dayjs(store.formStore.visitDate.value).format('DD/MM/YYYY')}
+              {formatDateShort(store.formStore.visitDate.value)}
             </span>
             <span className="text-orange-700">
-              {dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}
+              {formatTimeFromString(store.formStore.visitTime.value)}
             </span>
           </div>
         ) : null}
@@ -230,12 +231,12 @@ function AddEditTabs({
         </SquareTabContent>
 
         <SquareTabContent value="medical-history" className="mt-0">
-          <form id={formId} onSubmit={onSubmit} className={cn("h-[calc(100vh-180px)] overflow-hidden flex flex-col", isReadOnly && "opacity-90")}>
-            <fieldset disabled={isReadOnly} className="contents">
+          <form id={formId} onSubmit={onSubmit} className={cn("h-[calc(100vh-180px)] overflow-hidden flex flex-col", isReadOnly)}>
+            <div className="contents">
               <MedicalHistoryView
                 dataStore={store.medicalHistoryStore}
               />
-            </fieldset>
+            </div>
           </form>
         </SquareTabContent>
 
@@ -314,6 +315,11 @@ export function AddEditHeader({
   const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
   const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
+
+  useEffect(() => {
+    store.medicalHistoryStore.setReadOnly(!!(isReadOnly || mode === "view"));
+  }, [store.medicalHistoryStore, isReadOnly, mode]);
+
   const handleTabCommit = async (nextTab: string) => {
     const isLeavingMedicalHistory = activeTab === "medical-history" && nextTab !== "medical-history";
     const activeSharedStore = isLeavingMedicalHistory
@@ -400,90 +406,90 @@ export function AddEditHeader({
 
       {recordingTabGuard.dialog}
       <UnresolvedVoiceBlockerDialog
-          items={unresolvedVoiceItems}
-          onClose={() => setUnresolvedVoiceItems([])}
+        items={unresolvedVoiceItems}
+        onClose={() => setUnresolvedVoiceItems([])}
       />
 
       <AlertDialog
-          open={pendingEmptySelectionTab !== null}
-          onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
+        open={pendingEmptySelectionTab !== null}
+        onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
       >
-          <AlertDialogContent
-              className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
-              style={{ borderRadius: "var(--dialog-border-radius)" }}
+        <AlertDialogContent
+          className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+          style={{ borderRadius: "var(--dialog-border-radius)" }}
+        >
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="px-5 pt-6 pb-5">
+              <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                <AlertDialogMedia
+                  className="relative"
+                  style={{
+                    width: "var(--dialog-status-icon-size)",
+                    height: "var(--dialog-status-icon-size)",
+                    borderRadius: "var(--dialog-status-icon-radius)",
+                    backgroundColor: "var(--color-warning-100)",
+                  }}
+                >
+                  <AlertCircle
+                    className="relative"
+                    style={{
+                      color: "var(--color-warning-600)",
+                      width: "var(--dialog-status-icon-inner-size)",
+                      height: "var(--dialog-status-icon-inner-size)",
+                    }}
+                  />
+                </AlertDialogMedia>
+
+                <AlertDialogTitle
+                  style={{
+                    fontSize: "var(--dialog-title-font-size)",
+                    fontWeight: "var(--dialog-title-font-weight)",
+                    lineHeight: "var(--dialog-title-line-height)",
+                  }}
+                >
+                  {t("categoryYesNoItemsDialog.title", { ns: medHistoryNamespace })}
+                </AlertDialogTitle>
+
+                <AlertDialogDescription
+                  className="text-secondary"
+                  style={{
+                    fontSize: "var(--dialog-body-font-size)",
+                    lineHeight: "var(--dialog-body-line-height)",
+                  }}
+                >
+                  {t("categoryYesNoItemsDialog.description", { ns: medHistoryNamespace })}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+            </div>
+          </div>
+
+          <AlertDialogFooter
+            className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+            style={{ backgroundColor: "var(--dialog-footer-bg)" }}
           >
-              <div className="flex-1 min-h-0 overflow-y-auto">
-                  <div className="px-5 pt-6 pb-5">
-                      <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
-                          <AlertDialogMedia
-                              className="relative"
-                              style={{
-                                  width: "var(--dialog-status-icon-size)",
-                                  height: "var(--dialog-status-icon-size)",
-                                  borderRadius: "var(--dialog-status-icon-radius)",
-                                  backgroundColor: "var(--color-warning-100)",
-                              }}
-                          >
-                              <AlertCircle
-                                  className="relative"
-                                  style={{
-                                      color: "var(--color-warning-600)",
-                                      width: "var(--dialog-status-icon-inner-size)",
-                                      height: "var(--dialog-status-icon-inner-size)",
-                                  }}
-                              />
-                          </AlertDialogMedia>
-
-                          <AlertDialogTitle
-                              style={{
-                                  fontSize: "var(--dialog-title-font-size)",
-                                  fontWeight: "var(--dialog-title-font-weight)",
-                                  lineHeight: "var(--dialog-title-line-height)",
-                              }}
-                          >
-                              {t("categoryYesNoItemsDialog.title", { ns: medHistoryNamespace })}
-                          </AlertDialogTitle>
-
-                          <AlertDialogDescription
-                              className="text-secondary"
-                              style={{
-                                  fontSize: "var(--dialog-body-font-size)",
-                                  lineHeight: "var(--dialog-body-line-height)",
-                              }}
-                          >
-                              {t("categoryYesNoItemsDialog.description", { ns: medHistoryNamespace })}
-                          </AlertDialogDescription>
-                      </AlertDialogHeader>
-                  </div>
-              </div>
-
-              <AlertDialogFooter
-                  className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
-                  style={{ backgroundColor: "var(--dialog-footer-bg)" }}
-              >
-                  <Button
-                      variant="outline"
-                      onClick={() => setPendingEmptySelectionTab(null)}
-                  >
-                      {t("categoryYesNoItemsDialog.primaryAction", { ns: medHistoryNamespace })}
-                  </Button>
-                  <Button
-                      variant="destructive"
-                      onClick={() => {
-                          const activeSharedStore = store.medicalHistoryStore.getActiveSharedStore();
-                          if (activeSharedStore) {
-                              activeSharedStore.setNoDataAnswer(NoDataAnswer.NO);
-                          }
-                          if (pendingEmptySelectionTab) {
-                              setActiveTab(pendingEmptySelectionTab);
-                          }
-                          setPendingEmptySelectionTab(null);
-                      }}
-                  >
-                      {t("categoryYesNoItemsDialog.secondaryAction", { ns: medHistoryNamespace })}
-                  </Button>
-              </AlertDialogFooter>
-          </AlertDialogContent>
+            <Button
+              variant="outline"
+              onClick={() => setPendingEmptySelectionTab(null)}
+            >
+              {t("categoryYesNoItemsDialog.primaryAction", { ns: medHistoryNamespace })}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                const activeSharedStore = store.medicalHistoryStore.getActiveSharedStore();
+                if (activeSharedStore) {
+                  activeSharedStore.setNoDataAnswer(NoDataAnswer.NO);
+                }
+                if (pendingEmptySelectionTab) {
+                  setActiveTab(pendingEmptySelectionTab);
+                }
+                setPendingEmptySelectionTab(null);
+              }}
+            >
+              {t("categoryYesNoItemsDialog.secondaryAction", { ns: medHistoryNamespace })}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
       </AlertDialog>
     </>
   );

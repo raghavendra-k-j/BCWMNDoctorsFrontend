@@ -10,6 +10,7 @@ import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-st
 import { GynacService } from "../../../api/services/gynac-services/services";
 import { FieldState } from "@/ui/forms/field-state";
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
+import { formatDateShort } from "@/core/utils/date-fmt";
 export class GynacDataLoader {
     // Store loaded values as reference for status change re-application
     public loadedMenarche: string = "";
@@ -227,7 +228,7 @@ export class GynacDataLoader {
                     const gyn = data.gynaecologyDetails;
                     this.store.formStore.menstrualStatus.set(gyn.menstrualStatus || null);
                     this.store.formStore.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
-                    this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD/MM/YYYY") : "");
+                    this.store.formStore.lmp.set(gyn.lmp ? formatDateShort(new Date(gyn.lmp)) : "");
                     // this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
 
                     this.store.formStore.para.set(gyn.para?.toString() || "");

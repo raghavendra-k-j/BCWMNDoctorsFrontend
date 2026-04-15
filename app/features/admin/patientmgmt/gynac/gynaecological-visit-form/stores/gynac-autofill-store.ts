@@ -1,5 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 import type { GynacFormStore } from "./gynac-form-store";
+import { formatDateShort } from "@/core/utils/date-fmt";
 
 /**
  * Handles all form-related autofill state and logic.
@@ -115,7 +116,7 @@ export class GynacAutoFillStore {
         const gyn = prev.gynaecologyDetails;
 
         this.store.menstrualStatus.set(gyn.menstrualStatus || "");
-        this.store.lmp.set(gyn.lmp || "");
+        this.store.lmp.set(gyn.lmp ? formatDateShort(new Date(gyn.lmp)) : "");
         this.store.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
         this.store.para.set(gyn.para?.toString() || "");
         this.store.contraception.set(gyn.contraception || "");

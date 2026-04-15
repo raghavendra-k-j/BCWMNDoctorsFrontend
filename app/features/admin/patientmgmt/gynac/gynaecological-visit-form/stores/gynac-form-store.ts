@@ -186,13 +186,7 @@ export class GynacFormStore {
         this.cervicalScreeningResult = this.form.field<string | null>("cervicalScreeningResult", null, {
             validator: GynacValidators.buildCervicalScreeningResultValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
-        this.cervicalScreeningComments = this.form.field<string>("cervicalScreeningComments", "", {
-            validator: (val) => {
-                if (this.cervicalScreeningResult.value === "Abnormal" && !val) return "Details are required for abnormal results";
-                if (val && val.length > 500) return "Max 500 characters allowed";
-                return null;
-            }
-        });
+        this.cervicalScreeningComments = this.form.field<string>("cervicalScreeningComments", "");
         this.previousSmear = this.form.field<string>("previousSmear", "");
         this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
 
