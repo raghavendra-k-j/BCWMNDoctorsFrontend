@@ -2,11 +2,11 @@ import { runInAction } from "mobx";
 import { DataState } from "@/ui/utils/data-state";
 import { toAppError } from "@/core/error/app-error-factory";
 import { errorToast, loadingToast, successToast, validationErrorToast } from "@/ui/components/toast";
-import { createConsultation, updateConsultation } from "../services";
+import { createConsultation, updateConsultation } from "../../api/visithistoryapi/services";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 import type { ConsultationFormStore } from "./consultation-form-store";
-import type { CreateConsultationRequest, UpdateConsultationRequest, PrescriptionData, InvestigationData } from "../model";
+import type { CreateConsultationRequest, UpdateConsultationRequest, PrescriptionData, InvestigationData } from "../../api/visithistoryapi/model";
 
 export class ConsultationSubmissionHandler {
   private store: ConsultationFormStore;

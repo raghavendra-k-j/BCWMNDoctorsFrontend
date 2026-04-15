@@ -2,7 +2,7 @@ import { runInAction } from "mobx";
 import { DataState } from "@/ui/utils/data-state";
 import { errorToast } from "@/ui/components/toast";
 import { toAppError } from "@/core/error/app-error-factory";
-import { fetchConsultationByVisitId } from "../services";
+import { fetchConsultationByVisitId } from "../../api/visithistoryapi/services";
 import { GynacService } from "../../api/services/gynac-services/services";
 import { getObstetricSummary } from "@/features/common/obs-history/api/services/services";
 import { generateConsultationPrintHTML } from "../print-utils";

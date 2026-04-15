@@ -366,7 +366,7 @@ export class VisitListStore {
 
     // Print using iframe
     printWithIframe(htmlContent, () => {
-      toast.success("Saved successfully! Check your downloads.");
+      // toast.success("Saved successfully! Check your downloads.");
     });
   }
 

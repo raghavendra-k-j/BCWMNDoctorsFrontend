@@ -9,7 +9,7 @@ import { GynacBranchStore } from "../../gynac/gynaecological-visit-form/stores/g
 import type { VisitApptStore } from "../../components/visit-appt/store";
 import { PrescriptionStore } from "../../shared/prescription/prescription-store";
 import { DataState } from "@/ui/utils/data-state";
-import type { ConsultationRecord, PregnancySummary } from "../model";
+import type { ConsultationRecord, PregnancySummary } from "../../api/visithistoryapi/model";
 import { ConsultationDataLoader } from "./consultation-data-loader";
 import { ConsultationFormActions } from "./consultation-form-actions";
 import { ConsultationSubmissionHandler } from "./consultation-submission-handler";

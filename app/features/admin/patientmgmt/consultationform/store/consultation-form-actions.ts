@@ -1,10 +1,9 @@
 import { action, makeObservable, reaction, runInAction } from "mobx";
 import { errorToast } from "@/ui/components/toast";
-import { logger } from "@/core/utils/logger";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import dayjs from "dayjs";
 import type { ConsultationFormStore } from "./consultation-form-store";
-import type { ConsultationRecord } from "../model";
+import type { ConsultationRecord } from "../../api/visithistoryapi/model";
 
 export class ConsultationFormActions {
   private store: ConsultationFormStore;

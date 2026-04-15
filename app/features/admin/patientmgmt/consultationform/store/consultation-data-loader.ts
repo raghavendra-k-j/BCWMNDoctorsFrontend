@@ -3,7 +3,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { errorToast } from "@/ui/components/toast";
-import { fetchVisitNumber, fetchConsultationByVisitId, fetchAllConsultations } from "../services";
+import { fetchVisitNumber, fetchConsultationByVisitId, fetchAllConsultations } from "../../api/visithistoryapi/services";
 import { getPregnancyByPatientId } from "../../currentpregnancy/service";
 import type { ConsultationFormStore } from "./consultation-form-store";
 

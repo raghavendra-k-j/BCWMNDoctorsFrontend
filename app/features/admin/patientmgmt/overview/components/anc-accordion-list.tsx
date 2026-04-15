@@ -21,7 +21,7 @@ import { MedicalHistorySection, MedicalHistoryRecordCount } from "../medical-his
 // MedicalHistoryCategory import removed to avoid build errors during UI development
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { AncAccordionItem, type AccordionItemConfig } from "./anc-accordion-item";
-import { fetchAllConsultations } from "../../consultationform/services";
+import { fetchAllConsultations } from "../../api/visithistoryapi/services";
 
 interface AncAccordionListProps {
     patientId: string;
