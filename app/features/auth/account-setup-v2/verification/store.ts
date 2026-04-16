@@ -104,8 +104,8 @@ export class VerificationStore {
         const state = this.verificationStepState;
         const otpSessionData = state?.otpSessionData;
 
-        if (state?.maskedIdentifier) {
-            this.identifierField.set(state.maskedIdentifier);
+        if (state?.identifier) {
+            this.identifierField.set(state.identifier);
             this.identifierField.setDisabled(true);
         } else {
             runInAction(() => {
@@ -118,6 +118,7 @@ export class VerificationStore {
                 this.otpSessionId = otpSessionData.otpSessionId;
                 this.nextResendAt = otpSessionData.nextResendAt;
                 this.otpExpiryMinutes = otpSessionData.expiryMinutes;
+                this.selectedChannel = otpSessionData.otpDeliveryChannel ?? this.selectedChannel;
                 this.currentStep = VerificationStep.OTP_INPUT;
             });
             this.startCountdownTimer();
@@ -252,7 +253,10 @@ export class VerificationStore {
             // Only show toast for user-initiated actions, not auto-initiation
             if (!skipToast) {
                 const messageKey = this.isEmailMode ? "emailVerification.messages.otpSent" : "phoneVerification.messages.otpSent";
-                successToast(this.t(messageKey, { ns: authNamespace }));
+                successToast(this.t(messageKey, { 
+                    ns: authNamespace,
+                    channel: this.selectedChannel === OtpDeliveryChannel.WHATSAPP ? "WhatsApp" : "SMS"
+                }));
             }
         }
         catch (error) {
@@ -302,7 +306,10 @@ export class VerificationStore {
 
             this.startCountdownTimer();
             const messageKey = this.isEmailMode ? "emailVerification.messages.otpResent" : "phoneVerification.messages.otpResent";
-            successToast(this.t(messageKey, { ns: authNamespace }));
+            successToast(this.t(messageKey, { 
+                ns: authNamespace,
+                channel: this.selectedChannel === OtpDeliveryChannel.WHATSAPP ? "WhatsApp" : "SMS"
+            }));
         }
         catch (error) {
             logger.error("Error in resendOtp:", error);

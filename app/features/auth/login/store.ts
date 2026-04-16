@@ -2,9 +2,13 @@ import { facilityConfig } from "@/core/config/facility-config";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
-import type { InitiateAccountSetupReq } from "@/domain/auth/models/account-setup-models";
+import type { InitiateAccountSetupReq, InitiateAccountSetupVerificationReq } from "@/domain/auth/models/account-setup-models";
 import type { AuthPreflightReq } from "@/domain/auth/models/login-models";
-import { authPreflight, initiateAccountSetup, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { authPreflight, initiateAccountSetup, initiateAccountSetupVerification, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { AccountSetupStep } from "@/domain/auth/models/account-setup-step";
+import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
+import { VerificationMode } from "@/domain/common/models/verification-mode";
+import { getIdentifierType, type IdentifierType } from "@/core/utils/identifier-util";
 import { TWO_FA_ENABLED } from "@/domain/auth/config/two-fa-config";
 import { initiate2fa } from "@/domain/auth/services/two-fa-service";
 import { UserType } from "@/domain/common/models/user-type";
@@ -78,6 +82,7 @@ export class LoginStore {
     loginFormState: LoginFormState = LoginFormState.INITIAL;
     /** True while the silent (debounced) account check backend request is in progress */
     isSilentCheckInProgress: boolean = false;
+    selectedOtpChannel: OtpDeliveryChannel = OtpDeliveryChannel.SMS;
 
 
     constructor({ sessionStore, navigate, t, userType, prefillIdentifier }: LoginStoreProps) {
@@ -94,8 +99,10 @@ export class LoginStore {
             isInitiatingSetup: observable,
             loginFormState: observable,
             isSilentCheckInProgress: observable,
+            selectedOtpChannel: observable,
             isCheckingAccount: computed,
             isIdentifierEditable: computed,
+            identifierType: computed,
             shouldShowPasswordField: computed,
             isAccountSetupPending: computed,
         });
@@ -130,6 +137,10 @@ export class LoginStore {
 
     get isIdentifierEditable(): boolean {
         return this.loginFormState === LoginFormState.INITIAL;
+    }
+
+    get identifierType(): IdentifierType {
+        return getIdentifierType(this.identifierField.value);
     }
 
     get shouldShowPasswordField(): boolean {
@@ -196,6 +207,12 @@ export class LoginStore {
         });
     }
 
+    setOtpChannel(channel: OtpDeliveryChannel) {
+        runInAction(() => {
+            this.selectedOtpChannel = channel;
+        });
+    }
+
     async goToAccountSetup() {
         if (this.isInitiatingSetup) {
             return;
@@ -210,7 +227,23 @@ export class LoginStore {
                 identifier: identifier,
             };
             const result = (await initiateAccountSetup(req)).getOrThrow();
-            const setupId = result.accountSetupState!.accountSetupId;
+            const state = result.accountSetupState!;
+            const setupId = state.accountSetupId;
+
+            // If current step is PRIMARY_VERIFICATION, dynamically trigger OTP before navigating.
+            if (state.currentStep === AccountSetupStep.PRIMARY_VERIFICATION) {
+                const verificationMode = state.verificationStepState?.verificationMode;
+
+                await initiateAccountSetupVerification({
+                    accountSetupId: setupId,
+                    currentStep: AccountSetupStep.PRIMARY_VERIFICATION,
+                    otpDeliveryChannel:
+                        verificationMode === VerificationMode.PHONE
+                            ? this.selectedOtpChannel
+                            : undefined,
+                });
+            }
+
             this.navigate(buildAccountSetupV2Route(setupId));
         } catch (error) {
             logger.error("Failed to initiate account setup:", error);

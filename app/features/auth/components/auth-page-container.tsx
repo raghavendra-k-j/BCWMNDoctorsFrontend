@@ -119,7 +119,7 @@ export function AuthCenteredContent({ children, className }: BaseProps) {
 export function AuthCard({ children, className }: BaseProps) {
   return (
     <div className={cn(
-      "bg-white backdrop-blur-xl rounded-lg border border-default",
+      "@container/authcard bg-white backdrop-blur-xl rounded-lg border border-default",
       "p-6 lg:p-8 shadow-xl shadow-neutral-200/50",
       className
     )}>

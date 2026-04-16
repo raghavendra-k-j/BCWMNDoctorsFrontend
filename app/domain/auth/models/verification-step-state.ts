@@ -4,7 +4,7 @@ import { OtpSessionDataSchema } from "@/domain/common/models/otp-session-data";
 
 export const VerificationStepStateSchema = z.object({
     verificationMode: VerificationModeSchema,
-    maskedIdentifier: z.string().nullable(),
+    identifier: z.string().nullable(),
     otpSessionData: OtpSessionDataSchema.nullable(),
     mustVerify: z.boolean(),
     canEditIdentifier: z.boolean(),
