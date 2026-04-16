@@ -1,6 +1,6 @@
 {
   "name": "wmn-react",
-  "version": "14-04-2026",
+  "version": "16.04.2026.06.31.27.PM",
   "private": true,
   "type": "module",
   "appConfig": {
@@ -8,7 +8,8 @@
     "port": 3000
   },
   "scripts": {
-    "build": "react-router build",
+    "version": "node scripts/update-version.js",
+    "build": "node scripts/update-version.js && react-router build",
     "dev": "react-router dev",
     "start": "node server.js",
     "start:local": "cross-env NODE_ENV=local node server.js",
