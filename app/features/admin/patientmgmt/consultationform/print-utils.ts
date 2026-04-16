@@ -18,6 +18,7 @@ export interface PatientDetails {
     mobile?: string | null;
     phone?: string | null;
     salutation?: string | null;
+    drugAllergies?: string[] | null;
 }
 
 
@@ -70,6 +71,12 @@ export function generateConsultationPrintHTML(
             obsSummaryString = parts.join(' ');
         }
     }
+
+    // Format drug allergies
+    const drugAllergies = patientDetails?.drugAllergies || [];
+    const drugAllergiesString = drugAllergies.length > 0
+        ? drugAllergies.map(name => name.replace(/:\s*Yes$/i, '')).join(', ')
+        : 'NO';
 
     const visitsHTML = visits.map((visit, index) => {
         const recordId = `#VISIT-${visit.visitId || '000'}`;
@@ -227,6 +234,17 @@ export function generateConsultationPrintHTML(
                                 </td>
                             </tr>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Drug Allergies -->
+                <div class="section mb-4">
+                     <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                        Patient Allergies
+                    </div>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px;">
+                        <span style="font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;margin-right:8px;">Drug Allergies:</span>
+                        <span style="font-size:12px;font-weight:bold;color:#111827;">${drugAllergiesString}</span>
                     </div>
                 </div>
 

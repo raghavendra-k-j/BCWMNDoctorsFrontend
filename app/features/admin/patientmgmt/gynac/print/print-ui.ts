@@ -67,6 +67,7 @@ export const buildVisitPageHTML = (visit: VisitSummaryPrint, index: number, ctx:
             ${buildDiagnosisSection(visit, t)}
             ${buildRemarksSection(visit, t)}
             ${buildInvestigationsSection(visit, t)}
+            ${buildAllergiesSection(visit)}
             ${buildPrescriptionsSection(visit, t, tPresc)}
             ${buildFollowUpSection(visit, t)}
         </div>
@@ -252,6 +253,27 @@ const buildInvestigationsSection = (visit: VisitSummaryPrint, t: any) => {
     `;
 };
 
+const buildAllergiesSection = (visit: VisitSummaryPrint) => {
+    const rawAllergies = (visit as any).drugAllergies;
+    const drugAllergies = Array.isArray(rawAllergies) ? rawAllergies : [];
+    const drugAllergiesString = drugAllergies.length > 0 
+        ? drugAllergies.map((name: string) => typeof name === 'string' ? name.replace(/:\s*Yes$/i, '') : String(name)).join(', ') 
+        : 'NO';
+
+    return `
+    <!-- Drug Allergies -->
+    <div class="section mb-4">
+         <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+            Patient Allergies
+        </div>
+        <div style="border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px;">
+            <span style="font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;margin-right:8px;">Drug Allergies:</span>
+            <span style="font-size:12px;font-weight:bold;color:#111827;">${drugAllergiesString}</span>
+        </div>
+    </div>
+    `;
+};
+
 const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any) => `
     <div class="section mb-4">
         <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
@@ -297,7 +319,7 @@ const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any
             </table>
         </div>
     </div>
-`;
+    `;
 
 const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
     <div class="section mb-6">

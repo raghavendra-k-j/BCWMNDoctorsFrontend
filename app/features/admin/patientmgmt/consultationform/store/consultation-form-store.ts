@@ -36,6 +36,9 @@ export class ConsultationFormStore {
   get selectedItems() { return this.listStore.selectedItems; }
   get currentPage() { return this.listStore.currentPage; }
   get pageSize() { return this.listStore.pageSize; }
+  get hasUnsavedChanges() {
+    return this.form.hasChanges;
+  }
 
   form = new FieldsController();
   sessionStore: SessionStore;

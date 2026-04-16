@@ -19,6 +19,7 @@ export const VisitSummaryPrintSchema = z.object({
     docSignature: z.string().nullish(),
     docQualification: z.string().nullish(),
     docRegistrationNo: z.string().nullish(),
+    drugAllergies: z.array(z.string()).nullish(),
 
     diagnosisEntityList: z.array(z.object({
         visitDiagnosisId: z.coerce.number(),

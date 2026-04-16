@@ -24,6 +24,7 @@ import type { VisitHistoryFilterReq } from "../api/index/gynac-model-schema";
 import { VisitStorage } from "./utils/storage/visit-storage";
 import type { VisitItem } from "./utils/types/visit-types";
 import { GynacService } from "../api/services/gynac-services/services";
+import { getDrugAllergies } from "@/domain/medical-history/services/drug-allergies-service";
 import { logger } from "@/core/utils/logger";
 
 export type { VisitItem };
@@ -274,14 +275,18 @@ export class VisitListStore {
 
 
     try {
-      const [visitResult, patientResult] = await Promise.all([
+      const [visitResult, patientResult, allergiesResult] = await Promise.all([
         GynacService.getVisitSummaryForPrint(this.currentPatientId, id.toString()),
-        GynacService.getPatientDetails(this.currentPatientId)
+        GynacService.getPatientDetails(this.currentPatientId),
+        getDrugAllergies(this.currentPatientId)
       ]);
 
       let visitSummary = null;
       if (visitResult.isData()) {
         visitSummary = visitResult.getData();
+        if (allergiesResult.isData()) {
+          (visitSummary as any).drugAllergies = allergiesResult.getData();
+        }
       } else {
         logger.error("Failed to fetch visit summary for print", visitResult.getError());
         return;
@@ -318,15 +323,22 @@ export class VisitListStore {
 
       const patientPromise = GynacService.getPatientDetails(this.currentPatientId);
 
-      const [results, patientResult] = await Promise.all([
+      const allergiesPromise = getDrugAllergies(this.currentPatientId);
+
+      const [results, patientResult, allergiesResult] = await Promise.all([
         Promise.all(summaryPromises),
-        patientPromise
+        patientPromise,
+        allergiesPromise
       ]);
+
+      const drugAllergies = allergiesResult.isData() ? allergiesResult.getData() : [];
 
       const successfulSummaries: any[] = [];
       for (const res of results) {
         if (res.isData()) {
-          successfulSummaries.push(res.getData());
+          const summary = res.getData();
+          (summary as any).drugAllergies = drugAllergies;
+          successfulSummaries.push(summary);
         }
       }
 
