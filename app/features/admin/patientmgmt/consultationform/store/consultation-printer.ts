@@ -8,6 +8,7 @@ import { getObstetricSummary } from "@/features/common/obs-history/api/services/
 import { generateConsultationPrintHTML } from "../print-utils";
 import { isMobileDevice } from "@/features/meeting/core/device-specs";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import { getDrugAllergies } from "@/domain/medical-history/services/drug-allergies-service";
 import dayjs from "dayjs";
 import type { ConsultationFormStore } from "./consultation-form-store";
 
@@ -45,9 +46,17 @@ export class ConsultationPrinter {
     if (!pRes.isData()) { errorToast("Patient details missing, print failed"); runInAction(() => this.store.loadState = DataState.data(undefined)); return; }
     const obsRes = await getObstetricSummary(this.store.currentPatientId!);
     const obs = obsRes.isData() ? obsRes.getData() : null;
+    const drugAllergiesRes = await getDrugAllergies(this.store.currentPatientId!);
+    const drugAllergies = drugAllergiesRes.isData() ? drugAllergiesRes.getData() : null;
+
+    const patientData = pRes.getData();
+    if (patientData) {
+      (patientData as any).drugAllergies = drugAllergies;
+    }
+
     runInAction(() => this.store.loadState = DataState.data(undefined));
     const now = new Date(), dt = dayjs(now).format('DD-MM-YY, h:mm A'), d = dayjs(now).format('DD-MM-YY');
-    const html = generateConsultationPrintHTML(items, pRes.getData(), obs, dt, d, this.store.sessionStore.currentUser?.fullName || "", this.store.appStore.logoPath, isMobileDevice());
+    const html = generateConsultationPrintHTML(items, patientData, obs, dt, d, this.store.sessionStore.currentUser?.fullName || "", this.store.appStore.logoPath, isMobileDevice());
     if (html) printWithIframe(html);
     else errorToast("Print template generation failed");
   }

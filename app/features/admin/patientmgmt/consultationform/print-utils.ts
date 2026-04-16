@@ -18,6 +18,7 @@ export interface PatientDetails {
     mobile?: string | null;
     phone?: string | null;
     salutation?: string | null;
+    drugAllergies?: string[] | null;
 }
 
 
@@ -70,6 +71,12 @@ export function generateConsultationPrintHTML(
             obsSummaryString = parts.join(' ');
         }
     }
+
+    // Format drug allergies
+    const drugAllergies = patientDetails?.drugAllergies || [];
+    const drugAllergiesString = drugAllergies.length > 0 
+        ? drugAllergies.map(name => name.replace(/:\s*Yes$/i, '')).join(', ') 
+        : 'NO';
 
     const visitsHTML = visits.map((visit, index) => {
         const recordId = `#VISIT-${visit.visitId || '000'}`;
@@ -152,6 +159,10 @@ export function generateConsultationPrintHTML(
                         <div style="font-size:10px;color:black;margin-top:4px;text-align:right;">
                             <span style="font-weight:300;margin-right:4px;">Obs Score:</span>
                             <span style="font-weight:bold;">${obsSummaryString || '-'}</span>
+                        </div>
+                        <div style="font-size:10px;color:black;text-align:right;max-width:200px;overflow-wrap:break-word;margin-top:2px;">
+                             <span style="font-weight:300;margin-right:4px;">Drug Allergies:</span>
+                             <span style="font-weight:bold;color:${drugAllergies.length > 0 ? '#dc2626' : 'black'};">${drugAllergiesString}</span>
                         </div>
                         <div style="font-size:10px;color:black;text-align:right;">
                             ${visit.lmp ? `<span><span style="font-weight:300;margin-right:4px;">LMP:</span> <span style="font-weight:bold;">${formatDateDisplay(visit.lmp)}</span></span>` : ''}

@@ -83,6 +83,10 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
     const pAge = visit.age ? `${visit.age}y` : "-";
     const pId = visit.patientId || "-";
     const pPhone = visit.phone || "-";
+    const drugAllergies = (visit as any).drugAllergies || [];
+    const drugAllergiesString = drugAllergies.length > 0 
+        ? drugAllergies.map((name: string) => name.replace(/:\s*Yes$/i, '')).join(', ') 
+        : 'NO';
 
     return `
     <div class="header-section">
@@ -139,6 +143,10 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
                 <div style="font-size:10px;color:black;">
                     <span style="font-weight:300;margin-right:4px;">Phone:</span>
                     <span style="font-weight:bold;">${pPhone}</span>
+                </div>
+                <div style="font-size:10px;color:black;text-align:right;max-width:200px;overflow-wrap:break-word;margin-top:2px;">
+                    <span style="font-weight:300;margin-right:4px;">Drug Allergies:</span>
+                    <span style="font-weight:bold;color:${drugAllergies.length > 0 ? '#dc2626' : 'black'};">${drugAllergiesString}</span>
                 </div>
             </div>
         </div>
