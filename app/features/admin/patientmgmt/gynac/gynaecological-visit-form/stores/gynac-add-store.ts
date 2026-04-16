@@ -307,16 +307,64 @@ export class GynacAddStore {
 
   resetForm() { this.formStore.resetForm(); }
   markAsSaved() {
-    this.form.captureInitialState();
     runInAction(() => {
       this.isSavedSuccessfully = true;
+      this.form.captureInitialState();
+      this.captureBaselineLists();
     });
   }
+
+  private baselineListsSnapshot: string = "";
+
+  private captureBaselineLists() {
+    this.baselineListsSnapshot = JSON.stringify({
+      prescriptions: this.prescriptionStore.getPrescriptionsForAPI(),
+      diagnoses: this.diagnosisStore.diagnosisRows.map(r => ({
+        diagnosis: r.diagnosis,
+        notes: r.notes.value
+      })),
+      activeDiagnoses: this.diagnosisStore.activeDiagnoses.map(r => ({
+        newNotes: r.newNotes.value,
+        action: r.action
+      }))
+    });
+  }
+
+  private get currentListsSnapshot(): string {
+    return JSON.stringify({
+      prescriptions: this.prescriptionStore.getPrescriptionsForAPI(),
+      diagnoses: this.diagnosisStore.diagnosisRows.map(r => ({
+        diagnosis: r.diagnosis,
+        notes: r.notes.value
+      })),
+      activeDiagnoses: this.diagnosisStore.activeDiagnoses.map(r => ({
+        newNotes: r.newNotes.value,
+        action: r.action
+      }))
+    });
+  }
+
   get hasUnsavedChanges() {
     if (this.isSubmitting || this.isSavedSuccessfully) return false;
-    return this.form.hasChanges || this.medicalHistoryStore.hasUnsavedChanges;
+
+    const listsChanged = this.currentListsSnapshot !== this.baselineListsSnapshot;
+
+    return this.form.hasChanges ||
+      this.medicalHistoryStore.hasUnsavedChanges ||
+      listsChanged;
   }
-  private setupChangeTracking() { reaction(() => this.formStore.stateForChanges, () => { }); }
+  private setupChangeTracking() {
+    reaction(
+      () => this.formStore.stateForChanges,
+      () => {
+        if (this.isSavedSuccessfully) {
+          runInAction(() => {
+            this.isSavedSuccessfully = false;
+          });
+        }
+      }
+    );
+  }
   //endregion
 
   //region Data Loading
