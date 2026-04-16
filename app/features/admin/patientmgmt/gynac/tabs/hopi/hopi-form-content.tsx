@@ -38,7 +38,7 @@ export function HOPiFormContent() {
     const store = usegyaneStore();
     return (
         <div className="flex flex-col gap-0">
-            {!store.isReadOnly && !store.isEdit && (
+            {!store.isReadOnly && !store.isEdit && store.visitNumber.value !== "1" && (
                 <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
                     <Button
                         type="button"
@@ -133,7 +133,7 @@ function VisitDetailsSection() {
             <FormSectionHeader className="flex items-center justify-between w-full pr-4">
                 <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
 
-                {!store.isReadOnly && (
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
                     <div className="flex items-center gap-2">
                         <Observer>
                             {() => {
@@ -318,7 +318,7 @@ function CervicalScreeningSection() {
             <FormSectionSeparator />
             <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
-                {!store.isReadOnly && (
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
                     <div className="flex items-center gap-2">
                         <Observer>
                             {() => {
@@ -428,7 +428,7 @@ function MenstrualDetailsSection() {
             <FormSectionSeparator />
             <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
-                {!store.isReadOnly && (
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
                     <div className="flex items-center gap-2">
                         <Observer>
                             {() => {
@@ -706,7 +706,7 @@ function OtherDetailsSection() {
             <FormSectionSeparator />
             <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
-                {!store.isReadOnly && (
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
                     <div className="flex items-center gap-2">
                         <Observer>
                             {() => {

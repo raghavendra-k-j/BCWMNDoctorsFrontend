@@ -37,6 +37,35 @@ export class GynacOption {
     static getValues(): string[] {
         return (this as any).values?.map((v: GynacOption) => v.value) || [];
     }
+
+    /**
+     * Finds the best matching internal value based on a partial or case-insensitive label match.
+     * Useful for medical transcription and voice input mapping.
+     */
+    static getValueFromPartialMatch(input: string): string | null {
+        if (!input) return null;
+        const normalizedInput = input.trim().toLowerCase();
+        
+        // Exact match (case insensitive)
+        const options = (this as any).values as GynacOption[] | undefined;
+        if (!options) return null;
+
+        let bestMatch: string | null = null;
+        
+        // Priority 1: Exact label match
+        const exactLabel = options.find(o => o.label.toLowerCase() === normalizedInput);
+        if (exactLabel) return exactLabel.value;
+
+        // Priority 2: Contains match
+        const partialLabel = options.find(o => o.label.toLowerCase().includes(normalizedInput) || normalizedInput.includes(o.label.toLowerCase()));
+        if (partialLabel) return partialLabel.value;
+
+        // Priority 3: Value match
+        const exactValue = options.find(o => o.value.toLowerCase() === normalizedInput);
+        if (exactValue) return exactValue.value;
+
+        return null;
+    }
 }
 
 export class YesNo extends GynacOption {

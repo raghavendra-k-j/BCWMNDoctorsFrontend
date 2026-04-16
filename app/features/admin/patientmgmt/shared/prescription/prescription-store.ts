@@ -46,7 +46,7 @@ export class PrescriptionStore {
     }
 
     normalizeDurationUnit(unit: string): string {
-        return unit || DurationUnit.DAYS.value;
+        return DurationUnit.getValueFromPartialMatch(unit) || DurationUnit.DAYS.value;
     }
 
     initializePrescriptionModalFields() {

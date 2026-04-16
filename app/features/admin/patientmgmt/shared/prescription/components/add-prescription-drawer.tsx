@@ -14,7 +14,7 @@ import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
 import type { QueuedPrescription } from '../types'
-import { DurationUnit } from '@/domain/common/models/gyanerecord'
+import { DurationUnit, RouteOfAdministration, MedicineTiming, PrescriptionFrequency } from '@/domain/common/models/gyanerecord'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
@@ -46,9 +46,9 @@ Return ONLY a valid JSON object with EXACTLY these fields:
 - contentMismatch: boolean
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
-- routeOfAdministration: one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"] or ""
-- medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
-- frequency: one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"] or ""
+- routeOfAdministration: one of [${RouteOfAdministration.getValues().join(",")}] or ""
+- medIntakeTiming: one of [${MedicineTiming.getValues().join(",")}] or ""
+- frequency: one of [${PrescriptionFrequency.getValues().join(",")}] or ""
 - duration: string e.g. "5 Day/s" or ""
 - instructions: string or ""
 
@@ -59,7 +59,7 @@ IMPORTANT: Return ONLY the JSON object.`
 export function generateMultiPrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "noVoiceDetected": false, "contentMismatch": false, "prescriptions": [...] }.
 
-Each object must have: medName, dose, routeOfAdministration (one of ["Oral","Sublingual","Intramuscular","Intravenous","Subcutaneous","Vaginal","Intravaginal (gel/cream)","Intracervical","Intrauterine","Rectal","Topical","Intranasal","Inhalation"]), medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
+Each object must have: medName, dose, routeOfAdministration (one of [${RouteOfAdministration.getValues().join(",")}]), medIntakeTiming (one of [${MedicineTiming.getValues().join(",")}]), frequency (one of [${PrescriptionFrequency.getValues().join(",")}]), duration, instructions.
 
 Return ONLY raw JSON. No markdown, no explanation.`
 }
@@ -137,20 +137,14 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (!items.length) { setQueueError('Voice capture could not detect any medicine names.'); return }
         setQueueError(null)
         const normalizeTiming = (timing: string) => {
-            const v = (timing || "").trim().toLowerCase();
-            if (!v) return "";
-            if (v.includes("before meal")) return "Before Meal";
-            if (v.includes("after meal")) return "After Meal";
-            if (v.includes("with meal")) return "With Meal";
-            if (v.includes("empty")) return "Empty Stomach";
-            if (v.includes("anytime") || v.includes("any time")) return "Anytime";
-            return timing;
+            return MedicineTiming.getValueFromPartialMatch(timing) || timing;
         };
         pushBatchToQueue(items.map(d => ({
             medName: String(d.medName).trim(), dose: String(d.dose ?? '').trim(),
-            medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()), frequency: String(d.frequency ?? '').trim(),
+            medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()),
+            frequency: PrescriptionFrequency.getValueFromPartialMatch(String(d.frequency ?? '').trim()) || String(d.frequency ?? '').trim(),
             duration: String(d.duration ?? '').trim(), 
-            routeOfAdministration: String(d.routeOfAdministration ?? '').trim(),
+            routeOfAdministration: RouteOfAdministration.getValueFromPartialMatch(String(d.routeOfAdministration ?? '').trim()) || String(d.routeOfAdministration ?? '').trim(),
             instructions: String(d.instructions ?? '').trim(),
             source: 'voice' as const,
         })))
@@ -162,18 +156,11 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (d.medName) f.medicineName?.set(d.medName)
         if (d.dose) f.dose?.set(d.dose)
         if (d.medIntakeTiming) {
-            const v = String(d.medIntakeTiming ?? '');
-            const normalized =
-                v.toLowerCase().includes("before meal") ? "Before Meal" :
-                    v.toLowerCase().includes("after meal") ? "After Meal" :
-                        v.toLowerCase().includes("with meal") ? "With Meal" :
-                            v.toLowerCase().includes("empty") ? "Empty Stomach" :
-                                v.toLowerCase().includes("any") ? "Anytime" : v;
-            f.medIntakeTiming?.set(normalized);
+            f.medIntakeTiming?.set(MedicineTiming.getValueFromPartialMatch(String(d.medIntakeTiming ?? '')) || String(d.medIntakeTiming ?? ''));
         }
-        if (d.frequency) f.frequency?.set(d.frequency)
+        if (d.frequency) f.frequency?.set(PrescriptionFrequency.getValueFromPartialMatch(String(d.frequency ?? '')) || String(d.frequency ?? ''))
         if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value)) }
-        if (d.routeOfAdministration) f.routeOfAdministration?.set(d.routeOfAdministration)
+        if (d.routeOfAdministration) f.routeOfAdministration?.set(RouteOfAdministration.getValueFromPartialMatch(String(d.routeOfAdministration ?? '')) || String(d.routeOfAdministration ?? ''))
         if (d.instructions) f.instructions?.set(d.instructions)
     }
 
