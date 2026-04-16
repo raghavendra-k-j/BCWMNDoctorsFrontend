@@ -43,14 +43,14 @@ export function OverflowCell({ text, label, className }: OverflowCellProps) {
             <TooltipView
                 trigger={inner}
                 content={
-                    <div className="font-medium text-[length:var(--data-tabe-font-size-default)] max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
+                    <div className="font-medium text-[length:var(--data-tabe-font-size-default)] flex flex-col gap-1">
                         {label && <span className="text-[length:var(--data-tabe-font-size-default)] font-bold">{label}</span>}
                         <span className="text-[length:var(--data-tabe-font-size-default)]">{text}</span>
                     </div>
                 }
                 contentProps={{
                     variant: "light",
-                    className: "max-w-xs "
+                    className: "max-w-sm break-words"
                 }}
             />
         );

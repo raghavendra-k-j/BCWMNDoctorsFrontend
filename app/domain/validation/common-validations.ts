@@ -73,9 +73,23 @@ export function buildPhoneValidator({
     if (isRequired()) {
         rules.push(required(`${label} is Required`));
     }
-    rules.push(phone(defaultCountry, `Enter a valid ${label}`));
+
+    if (defaultCountry === 'IN') {
+        rules.push((value: string) => {
+            const str = value?.trim() || '';
+            if (str.length === 0) return null;
+            if (!/^\d{10}$/.test(str)) {
+                return `${label} must be exactly 10 digits`;
+            }
+            return null;
+        });
+    } else {
+        rules.push(phone(defaultCountry, `Enter a valid ${label}`));
+    }
+
     return composeRules<string>(rules);
 }
+
 
 
 export function buildNamePartValidator(

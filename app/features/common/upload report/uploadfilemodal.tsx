@@ -27,6 +27,7 @@ import { MAX_FACILITY_NAME_LENGTH, MAX_FILE_NAME_LENGTH } from "@/domain/patient
 import { DateInput } from "@/ui/components/date-input/date-input";
 import { formatLocalDateIso } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
+import { FieldError } from "@/ui/components/field";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -122,10 +123,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         </SelectContent>
                                     </Select>
                                     {showError("reportType") && (
-                                        <div className="flex items-center gap-1 text-destructive text-sm">
-                                            <AlertCircle className="h-4 w-4" />
-                                            <span>{store.errors.reportType}</span>
-                                        </div>
+                                        <FieldError>{store.errors.reportType}</FieldError>
                                     )}
                                 </div>
 
@@ -140,10 +138,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         className={cn("w-full", showError("dateOfTest") ? "border-destructive" : "")}
                                     />
                                     {showError("dateOfTest") && (
-                                        <div className="flex items-center gap-1 text-destructive text-sm">
-                                            <AlertCircle className="h-4 w-4" />
-                                            <span>{store.errors.dateOfTest}</span>
-                                        </div>
+                                        <FieldError>{store.errors.dateOfTest}</FieldError>
                                     )}
                                 </div>
 
@@ -172,10 +167,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             </SelectContent>
                                         </Select>
                                         {showError("testSource") && (
-                                            <div className="flex items-center gap-1 text-destructive text-sm">
-                                                <AlertCircle className="h-4 w-4" />
-                                                <span>{store.errors.testSource}</span>
-                                            </div>
+
+                                            <FieldError>{store.errors.testSource}</FieldError>
+
                                         )}
                                     </div>
 
@@ -189,10 +183,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             </Label>
                                             <BranchSelect />
                                             {showError("facilityName") && (
-                                                <div className="flex items-center gap-1 text-destructive text-sm">
-                                                    <AlertCircle className="h-4 w-4" />
-                                                    <span>{store.errors.facilityName}</span>
-                                                </div>
+                                                <FieldError>{store.errors.facilityName}</FieldError>
                                             )}
                                         </div>
                                     ) : (
@@ -283,10 +274,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         );
                                     })()}
                                     {showError("file") && (
-                                        <div className="flex items-center gap-1 text-destructive text-sm">
-                                            <AlertCircle className="h-4 w-4" />
-                                            <span>{store.errors.file}</span>
-                                        </div>
+                                        <FieldError>{store.errors.file}</FieldError>
                                     )}
                                 </div>
 

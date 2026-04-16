@@ -14,6 +14,7 @@ import { FilterByStatusPopover } from "@/features/shared/components/filters/acti
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permissions";
 import { canShowDeactivateAction } from "../utils";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
@@ -167,7 +168,9 @@ function RolesTable() {
                 id: "description",
                 headerRenderFn: () => t('listTable.description'),
                 cellRenderFn: (role: RoleListItem) => (
-                    <div className="break-all whitespace-normal">{role.description}</div>
+                    <div className="max-w-xs overflow-hidden">
+                        <OverflowCell text={role.description ?? ""} />
+                    </div>
                 ),
                 width: { kind: "flex", weight: 2, min: 200 },
             },

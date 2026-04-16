@@ -159,8 +159,8 @@ function ApptPageHeader() {
         : "apptsList.allApptsPageTitle";
 
     return (
-        <AdminPageHeaderBar>
-            <AdminTitleGroup>
+        <AdminPageHeaderBar className="gap-2">
+            <AdminTitleGroup className="flex-none">
                 <PageCrumb
                     title={t(titleKey, { ns: apptMgmtNamespace })}
                     icon={Calendar}
@@ -168,7 +168,7 @@ function ApptPageHeader() {
             </AdminTitleGroup>
 
             {/* Hidden on mobile, visible from md and above */}
-            <div className="flex-1 hidden md:flex justify-center items-center gap-2 min-w-0 px-2">
+            <div className="flex-1 hidden md:flex justify-end items-center gap-2 min-w-0">
                 <Observer>
                     {() => (
                         <>
