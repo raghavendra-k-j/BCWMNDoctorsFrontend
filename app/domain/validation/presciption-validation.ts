@@ -158,19 +158,19 @@ export const buildDurationWarningValidator = (unit?: string) => {
     const lowerUnit = unit.toLowerCase();
 
     if (lowerUnit.startsWith("day") && num > MAX_DAYS_LIMIT) {
-      return `Use > ${MAX_DAYS_LIMIT} days requires clinical review`;
+      return `Prescribed duration exceeds ${MAX_DAYS_LIMIT} day/s. Please review.`;
     }
 
     if (lowerUnit.startsWith("week") && num > MAX_WEEKS_LIMIT) {
-      return `Use > ${MAX_WEEKS_LIMIT} weeks requires clinical review`;
+      return `Prescribed duration exceeds ${MAX_WEEKS_LIMIT} week/s. Please review.`;
     }
 
     if (lowerUnit.startsWith("month") && num > MAX_MONTHS_LIMIT) {
-      return `Use > ${MAX_MONTHS_LIMIT} month/s requires clinical review`;
+      return `Prescribed duration exceeds ${MAX_MONTHS_LIMIT} month/s. Please review.`;
     }
 
     if (lowerUnit.startsWith("year") && num > MAX_YEARS_LIMIT) {
-      return `Use > ${MAX_YEARS_LIMIT} year/s requires clinical review`;
+      return `Prescribed duration exceeds ${MAX_YEARS_LIMIT} year/s. Please review.`;
     }
 
 

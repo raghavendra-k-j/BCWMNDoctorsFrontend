@@ -260,13 +260,13 @@ export class DurationUnit extends GynacOption {
     static DAYS = new DurationUnit({ value: "Day/s", label: "Day/s" });
     static WEEKS = new DurationUnit({ value: "Week/s", label: "Week/s" });
     static MONTHS = new DurationUnit({ value: "Month/s", label: "Month/s" });
-    static YEARS = new DurationUnit({ value: "Year/s", label: "Year/s" });
+    // static YEARS = new DurationUnit({ value: "Year/s", label: "Year/s" });
 
     static readonly values = [
         DurationUnit.DAYS,
         DurationUnit.WEEKS,
         DurationUnit.MONTHS,
-        DurationUnit.YEARS
+        // DurationUnit.YEARS
     ];
     private static readonly _optionsMap = new Map<string, DurationUnit>(
         DurationUnit.values.map(o => [o.value, o])
@@ -337,4 +337,30 @@ export class RouteOfAdministration extends GynacOption {
     private static readonly _optionsMap = new Map<string, RouteOfAdministration>(
         RouteOfAdministration.values.map(o => [o.value, o])
     );
+}
+
+export class PrescriptionFrequency extends GynacOption {
+    static F_1_1_1_1 = new PrescriptionFrequency({ value: "1-1-1-1", label: "1-1-1-1" });
+    static F_1_1_0_1 = new PrescriptionFrequency({ value: "1-1-0-1", label: "1-1-0-1" });
+    static F_1_0_1_1 = new PrescriptionFrequency({ value: "1-0-1-1", label: "1-0-1-1" });
+    static F_1_0_0_1 = new PrescriptionFrequency({ value: "1-0-0-1", label: "1-0-0-1" });
+    static F_1_0_1_0 = new PrescriptionFrequency({ value: "1-0-1-0", label: "1-0-1-0" });
+    static F_1_1_0_0 = new PrescriptionFrequency({ value: "1-1-0-0", label: "1-1-0-0" });
+    static F_0_1_1_0 = new PrescriptionFrequency({ value: "0-1-1-0", label: "0-1-1-0" });
+    static F_0_0_1_1 = new PrescriptionFrequency({ value: "0-0-1-1", label: "0-0-1-1" });
+    static F_1_0_0_0 = new PrescriptionFrequency({ value: "1-0-0-0", label: "1-0-0-0" });
+    static F_0_0_0_1 = new PrescriptionFrequency({ value: "0-0-0-1", label: "0-0-0-1" });
+
+    static readonly values = [
+        PrescriptionFrequency.F_1_1_1_1,
+        PrescriptionFrequency.F_1_1_0_1,
+        PrescriptionFrequency.F_1_0_1_1,
+        PrescriptionFrequency.F_1_0_0_1,
+        PrescriptionFrequency.F_1_0_1_0,
+        PrescriptionFrequency.F_1_1_0_0,
+        PrescriptionFrequency.F_0_1_1_0,
+        PrescriptionFrequency.F_0_0_1_1,
+        PrescriptionFrequency.F_1_0_0_0,
+        PrescriptionFrequency.F_0_0_0_1
+    ];
 }

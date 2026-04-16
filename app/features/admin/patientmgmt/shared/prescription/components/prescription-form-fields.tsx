@@ -5,7 +5,7 @@ import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } f
 import type { PrescriptionStore } from '../prescription-store'
 import { PRESCRIPTION_MAX_DURATION_VALUE } from '@/domain/common/const/textarea-const'
 import { decimalNumberFormatter } from '@/ui/input-formatters/base-formatters'
-import { DurationUnit } from '@/domain/common/models/gyanerecord'
+import { DurationUnit, MedicineTiming, RouteOfAdministration, PrescriptionFrequency } from '@/domain/common/models/gyanerecord'
 
 interface PrescriptionFormFieldsProps {
     store: PrescriptionStore;
@@ -50,7 +50,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         label="Route of administration"
                         placeholder="Select..."
                         field={f.routeOfAdministration as any}
-                        options={['Oral', 'Sublingual', 'Intramuscular', 'Intravenous', 'Subcutaneous', 'Vaginal', 'Intravaginal (gel/cream)', 'Intracervical', 'Intrauterine', 'Rectal', 'Topical', 'Intranasal', 'Inhalation']}
+                        options={RouteOfAdministration.getValues()}
                         optionValue={(v: string) => v}
                         optionLabel={(v: string) => v}
                         disabled={isLoading}
@@ -64,7 +64,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         label={t('modal.fields.timing')}
                         placeholder={t('modal.placeholders.timing')}
                         field={f.medIntakeTiming as any}
-                        options={['Before Meal', 'After Meal', 'With Meal', 'Empty Stomach', 'Anytime']}
+                        options={MedicineTiming.getValues()}
                         optionValue={(v: string) => v}
                         optionLabel={(v: string) => v}
                         disabled={isLoading}
@@ -83,16 +83,9 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         list="frequency-options"
                     />
                     <datalist id="frequency-options">
-                        <option value="1-1-1-1" />
-                        <option value="1-1-0-1" />
-                        <option value="1-0-1-1" />
-                        <option value="1-0-0-1" />
-                        <option value="1-0-1-0" />
-                        <option value="1-1-0-0" />
-                        <option value="0-1-1-0" />
-                        <option value="0-0-1-1" />
-                        <option value="1-0-0-0" />
-                        <option value="0-0-0-1" />
+                        {PrescriptionFrequency.getValues().map((val) => (
+                            <option key={val} value={val} />
+                        ))}
                     </datalist>
                 </div>
             )}

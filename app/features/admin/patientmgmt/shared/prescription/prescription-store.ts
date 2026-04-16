@@ -65,7 +65,7 @@ export class PrescriptionStore {
             }),
             duration: this.prescriptionForm.field<string>("duration", ""),
             durationValue: this.prescriptionForm.field<string>("durationValue", "", {
-                warningValidator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
+                validator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
             }),
             durationUnit: this.prescriptionForm.field<string>("durationUnit", DurationUnit.DAYS.value),
             routeOfAdministration: this.prescriptionForm.field<string>("routeOfAdministration", "", {
