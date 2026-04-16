@@ -38,7 +38,7 @@ export const PregnancyStatusForm = observer(({
                                 <RadioGroup
                                     value={store.statusField.value || ""}
                                     onValueChange={(val: string) => store.setStatus(val as PregnancyStatus)}
-                                    disabled={disabled}
+                                    disabled={disabled || store.isEditing}
                                     className="flex flex-wrap gap-x-6 gap-y-2"
                                 >
                                     {STATUS_OPTIONS.map((opt) => (
@@ -47,7 +47,7 @@ export const PregnancyStatusForm = observer(({
                                                 value={opt.value}
                                                 id={`${idPrefix}-${opt.value}`}
                                                 onClick={(e) => {
-                                                    if (disabled) return;
+                                                    if (disabled || store.isEditing) return;
                                                     if (store.statusField.value === opt.value) {
                                                         store.setStatus(null);
                                                         e.preventDefault();
@@ -58,10 +58,10 @@ export const PregnancyStatusForm = observer(({
                                                 htmlFor={`${idPrefix}-${opt.value}`}
                                                 className={cn(
                                                     "text-sm",
-                                                    disabled ? "cursor-default text-slate-500" : "cursor-pointer text-black"
+                                                    (disabled || store.isEditing) ? "cursor-default text-slate-500" : "cursor-pointer text-black"
                                                 )}
                                                 onClick={(e) => {
-                                                    if (disabled) return;
+                                                    if (disabled || store.isEditing) return;
                                                     if (store.statusField.value === opt.value) {
                                                         store.setStatus(null);
                                                         e.preventDefault();
@@ -76,7 +76,7 @@ export const PregnancyStatusForm = observer(({
                             </div>
                         );
 
-                        if (disabled) {
+                        if (disabled || store.isEditing) {
                             return (
                                 <TooltipView
                                     trigger={<div className="w-fit">{radioContent}</div>}
