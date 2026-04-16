@@ -24,6 +24,7 @@ import { logger } from "@sentry/react";
 import { useSessionStore } from "@/features/session/context";
 import { canViewObstetricHistory, canCreateObstetricHistory, canEditObstetricHistory } from "@/features/shared/permissions";
 import { ComponentForbidden } from "../../shared/components/component-forbidden";
+import { cn } from "@/ui/utils/cn";
 
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
@@ -267,7 +268,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                 );
               }
               return (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div className={cn("grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4", !summaryStore.isEditingSummary && "[&_.text-warning-500]:hidden")}>
                   <TextFormField
                     label={t("fields.gravida.label")}
                     field={summaryStore.gravida}
