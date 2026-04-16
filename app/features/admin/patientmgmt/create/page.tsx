@@ -69,8 +69,10 @@ export default function PatientNewPage() {
                     />
                 </div>
             </AdminPageHeaderBar>
-            <AdminScrollableContainer className="p-6 pb-24">
-                <PatientUpsertView store={store} />
+            <AdminScrollableContainer>
+                <div className="p-6 pb-28 sm:pb-6">
+                    <PatientUpsertView store={store} />
+                </div>
             </AdminScrollableContainer>
 
             {/* Mobile Fixed Footer */}
