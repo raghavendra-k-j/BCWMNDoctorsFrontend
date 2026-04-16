@@ -216,7 +216,7 @@ export class VisitApptStore {
 
     // Handles loading of the appoinment details when visit loaded
     public async onVisitDetailsLoaded(apptId: string | null) {
-        if (apptId === null) {
+        if (!apptId) {
             // No appId, No Linked Appt
             this.setNoLinkedApptFound(NoLinkedApptContext.VISIT_HAS_NO_APPT);
             return;
