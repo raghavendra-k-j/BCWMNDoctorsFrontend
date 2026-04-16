@@ -341,18 +341,13 @@ export function buildPregnancyYearValidator(isRequired: boolean = false) {
  */
 export function buildPregnancyOutcomeValidator(isRequired: boolean = false) {
   const rules: any[] = [];
+
   if (isRequired) {
     rules.push(required('Pregnancy outcome is required'));
   }
-  rules.push((value: string | null) => {
-    if (value === null || value === '') return null;
-    if (value.length < OUTCOME_MIN_LENGTH) return `Outcome must be at least ${OUTCOME_MIN_LENGTH} characters`;
-    if (value.length > OUTCOME_MAX_LENGTH) return `Outcome must be at most ${OUTCOME_MAX_LENGTH} characters`;
-    return null;
-  });
+
   return composeRules<string | null>(rules);
 }
-
 /**
  * Validator for Gestational Age (text format like "38 weeks" or "38+3")
  * Medical Context:
