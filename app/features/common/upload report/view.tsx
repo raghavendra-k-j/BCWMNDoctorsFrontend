@@ -5,6 +5,7 @@ import { useSessionStore } from "@/features/session/context";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { OverflowCell } from '@/features/shared/components/table-cells/overflow-cell';
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateMedicalReport, canDeleteMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
 import { patientNamespace } from "@/i18n/namespaces";
@@ -381,28 +382,21 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                     r.id ? (
                         <button
                             onClick={() => store.openReport(r.id)}
-                            className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
+                            className="block w-full min-w-0 text-start text-primary hover:underline"
                         >
-
-                            {r.reportOriginalName || r.fileName || store.t("report_label", { ns: patientNamespace })}
+                            <OverflowCell text={r.reportOriginalName || r.fileName || store.t("report_label", { ns: patientNamespace })} />
                         </button>
                     ) : (
                         <span className="text-secondary">
                             {store.t("report_not_uploaded", { ns: patientNamespace })}
                         </span>
                     ),
-                width: { kind: "flex", weight: 1, min: 180 },
+                width: { kind: "flex", weight: 1, min: 180, max: 260 },
             },
             {
                 id: "facility",
                 headerRenderFn: () => store.t("facility_name", { ns: patientNamespace }),
-                cellRenderFn: (r) => (
-                    <div
-                        className="max-w-[200px] whitespace-normal break-all"
-                    >
-                        {r.facilityName || "-"}
-                    </div>
-                ),
+                cellRenderFn: (r) => <OverflowCell text={r.facilityName || "-"} />,
                 width: { kind: "flex", weight: 1, min: 160, max: 200 },
             },
 

@@ -15,6 +15,7 @@ import {
   DataTableEmpty,
   DataTableError,
 } from "@/features/shared/components/datatable/components";
+import { OverflowCell } from '@/features/shared/components/table-cells/overflow-cell';
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { patientNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
@@ -150,25 +151,23 @@ function useLabRecordsColumns() {
           record.id ? (
             <button
               onClick={() => openReport(record.id)}
-              className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
+              className="block w-full min-w-0 text-start text-primary hover:underline"
             >
-              {record.reportOriginalName}
+              <OverflowCell text={record.reportOriginalName} />
             </button>
           ) : (
             <span className="text-secondary flex items-center gap-1">
               {t("report_not_uploaded", { ns: patientNamespace })}
             </span>
           ),
-        width: { kind: "flex", weight: 1, min: 180 },
+        width: { kind: "flex", weight: 1, min: 180, max: 260 },
       },
 
       {
         id: "reportDoneFacilityName",
         headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
         cellRenderFn: (record) => (
-          <div className="max-w-[200px] whitespace-normal break-words overflow-wrap-anywhere">
-            {record.reportDoneFacilityName || "-"}
-          </div>
+          <OverflowCell text={record.reportDoneFacilityName || "-"} />
         ),
         width: { kind: "flex", weight: 1, min: 160, max: 200 },
       },
