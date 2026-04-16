@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
 import { useAccountSetupV2Store } from "../store";
 import { VerificationContext, VerificationStore, useVerificationStore } from "./store";
+import { formatPhone } from "@/core/utils/phone-fmt";
 
 /**
  * Main entry point for the verification step in account setup flow.
@@ -129,7 +130,11 @@ function OtpInputPage() {
                     : t("phoneVerification.otpTitle", { ns: authNamespace })}
                 description={store.isEmailMode
                     ? t("emailVerification.otpDescription", { ns: authNamespace, identifier: store.identifierField.value })
-                    : t("phoneVerification.otpDescription", { ns: authNamespace, identifier: store.identifierField.value })}
+                    : t("phoneVerification.otpDescription", {
+                        ns: authNamespace,
+                        identifier: formatPhone(store.identifierField.value),
+                        channel: store.selectedChannel === OtpDeliveryChannel.WHATSAPP ? "WhatsApp" : "SMS"
+                    })}
             />
 
             <Observer>
@@ -149,19 +154,17 @@ function OtpInputPage() {
                                 isSkipping={store.isSkipping}
                                 skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
                             />
-                            {store.isPrimaryStep && (
-                                <div className="pt-2 text-center">
-                                    <Button
-                                        type="button"
-                                        variant="link"
-                                        className="text-sm font-medium text-slate-500 hover:text-slate-700 inline-flex items-center gap-1.5 transition-colors p-0 h-auto no-underline hover:no-underline"
-                                        onClick={() => store.goBackToInitiate()}
-                                    >
-                                        <ArrowLeft className="size-3.5" />
-                                        {t("actions.back", { ns: baseNamespace })}
-                                    </Button>
-                                </div>
-                            )}
+                            <div className="pt-2 text-center">
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    className="text-sm font-medium text-slate-500 hover:text-slate-700 inline-flex items-center gap-1.5 transition-colors p-0 h-auto no-underline hover:no-underline"
+                                    onClick={() => store.goBackToInitiate()}
+                                >
+                                    <ArrowLeft className="size-3.5" />
+                                    {t("actions.back", { ns: baseNamespace })}
+                                </Button>
+                            </div>
                         </>
                     )}
                 </Observer>
@@ -182,9 +185,9 @@ function IdentifierSection() {
         <Observer>
             {() => (
                 <div className="space-y-4">
-                    {!store.isEditingIdentifier && store.verificationStepState?.maskedIdentifier ? (
+                    {!store.isEditingIdentifier && store.verificationStepState?.identifier ? (
                         <div className="space-y-1">
-                            <IdentifierDisplay maskedIdentifier={store.verificationStepState.maskedIdentifier} />
+                            <IdentifierDisplay identifier={store.verificationStepState.identifier} />
                             {store.canChangeIdentifier && (
                                 <div className="flex justify-end pr-1">
                                     <Button
@@ -212,7 +215,7 @@ function IdentifierSection() {
  * Displays a read-only masked identifier for PRIMARY verification step.
  * Renders as a simple text display for email or disabled phone field for phone.
  */
-function IdentifierDisplay({ maskedIdentifier }: { maskedIdentifier: string }) {
+function IdentifierDisplay({ identifier }: { identifier: string }) {
     const store = useVerificationStore();
     const t = store.t;
 
@@ -223,7 +226,7 @@ function IdentifierDisplay({ maskedIdentifier }: { maskedIdentifier: string }) {
                     {t("fields.email.label", { ns: authNamespace })}
                 </label>
                 <div className="px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-lg">
-                    <p className="text-default font-medium">{maskedIdentifier}</p>
+                    <p className="text-default font-medium">{identifier}</p>
                 </div>
             </div>
         );
@@ -234,7 +237,7 @@ function IdentifierDisplay({ maskedIdentifier }: { maskedIdentifier: string }) {
             id="input-phone"
             label={t("fields.phone.label", { ns: authNamespace })}
             placeholder={t("fields.phone.placeholder", { ns: authNamespace })}
-            value={maskedIdentifier}
+            value={identifier}
             required
             defaultCountry="IN"
         />
@@ -331,7 +334,7 @@ function IdentifierBanner() {
                         <Phone className="size-4 text-primary-600 shrink-0" />
                     )}
                     <span className="text-sm font-medium text-primary-700 truncate">
-                        {store.identifierField.value}
+                        {store.isEmailMode ? store.identifierField.value : formatPhone(store.identifierField.value)}
                     </span>
                 </div>
                 {(store.canChangeIdentifier || (store.isPrimaryStep && store.isPhoneMode)) && (
