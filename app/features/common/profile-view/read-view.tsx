@@ -237,16 +237,6 @@ function BasicInformationView() {
                         />
 
 
-                        {/* Menstrual Cycle */}
-                        <FormDataItem
-                            label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
-                            value={patientDetails.menstrualCycle?.label}
-                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
-                        />
-
-
-
-
                     </div>
                 </div>
             </FormSectionContent>

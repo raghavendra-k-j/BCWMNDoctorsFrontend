@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatPhone } from "@/core/utils/phone-fmt";
-import { calculateAge } from "@/domain/common/utils/calender-util";
+import { calculateAgeWithMonths } from "@/domain/common/utils/calender-util";
 import { usePatientDetailsStore } from "../../common/profile-view/context";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -77,7 +77,7 @@ export function PatientPortalProfileReadView() {
                             <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                                 {pd.patientId    && <MetaChip label="ID"       value={pd.patientId} />}
                                 {pd.dob          && <MetaChip label="DOB"      value={formatDate(pd.dob)} />}
-                                {pd.dob          && <MetaChip label="Age"      value={`${calculateAge(pd.dob)} yrs`} />}
+                                {pd.dob          && <MetaChip label="Age"      value={(() => { const { years, months } = calculateAgeWithMonths(pd.dob!); const parts = []; if (years > 0) parts.push(`${years} yr${years !== 1 ? 's' : ''}`); if (months > 0) parts.push(`${months} mo`); return parts.length ? parts.join(' ') : '< 1 mo'; })()} />}
                                 {bloodGroupLabel  && <MetaChip label="BG"      value={bloodGroupLabel} />}
                                 {pd.hospitalNo   && <MetaChip label="Hosp. No" value={pd.hospitalNo} />}
                             </div>
@@ -220,7 +220,6 @@ function PersonalTab({ regTime, regDateLabel }: { regTime: string | null; regDat
                 <InfoGrid cols="2-4">
                     <Field label="Occupation"      value={pd.occupation} />
                     <Field label="Marital Status"  value={pd.maritalStatus} />
-                    <Field label="Menstrual Cycle" value={pd.menstrualCycle?.label} />
                 </InfoGrid>
             </SectionBlock>
 
