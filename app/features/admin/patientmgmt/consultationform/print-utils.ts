@@ -2,7 +2,7 @@ import type { ConsultationRecord } from "./model";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { ObstetricSummaryResponse } from "@/features/common/obs-history/api/model/obs-summary-response";
-import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
+import { formatDateShort, formatTimeFromString } from "@/core/utils/date-fmt";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -39,7 +39,7 @@ export function generateConsultationPrintHTML(
 
     const formatDateDisplay = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
-        return formatDate(new Date(dateString));
+        return formatDateShort(new Date(dateString));
     };
 
     const formatTiming = (timing: string | null | undefined): string => {
@@ -59,12 +59,12 @@ export function generateConsultationPrintHTML(
     let obsSummaryString = '';
     if (obsSummary) {
         const parts = [];
-        if (obsSummary.gravida !== null) parts.push(`G${obsSummary.gravida}`);
-        if (obsSummary.para !== null) parts.push(`P${obsSummary.para}`);
-        if (obsSummary.totalLivingChildren !== null) parts.push(`L${obsSummary.totalLivingChildren}`);
-        if (obsSummary.totalAbortions !== null) parts.push(`A${obsSummary.totalAbortions}`);
-        if (obsSummary.totalMiscarriages !== null) parts.push(`M${obsSummary.totalMiscarriages}`);
-        if (obsSummary.ectopic !== null) parts.push(`E${obsSummary.ectopic}`);
+        if (obsSummary.gravida !== null) parts.push(`G:${obsSummary.gravida}`);
+        if (obsSummary.para !== null) parts.push(`P:${obsSummary.para}`);
+        if (obsSummary.totalLivingChildren !== null) parts.push(`L:${obsSummary.totalLivingChildren}`);
+        if (obsSummary.totalAbortions !== null) parts.push(`A:${obsSummary.totalAbortions}`);
+        if (obsSummary.totalMiscarriages !== null) parts.push(`M:${obsSummary.totalMiscarriages}`);
+        if (obsSummary.ectopic !== null) parts.push(`E:${obsSummary.ectopic}`);
 
         if (parts.length > 0) {
             obsSummaryString = parts.join(' ');
@@ -102,14 +102,20 @@ export function generateConsultationPrintHTML(
 </span>
                         </div>
                         <div style="font-size:10px;color:black;">
-                            <span style="font-weight:bold;">Date:</span> ${formatDateDisplay(visit.visitDate)} 
-                            <span style="font-weight:bold;margin-left:8px;">Time:</span> ${formatTimeFromString(visit.visitTime)}
+                            <span style="font-weight:300;margin-right:4px;">Date:</span> 
+                            <span style="font-weight:bold;">${formatDateDisplay(visit.visitDate)}</span>
                         </div>
                         <div style="font-size:10px;color:black;">
-                            <span style="font-weight:bold;">Category:</span> ${visit.visitCategory || '-'}
+                            <span style="font-weight:300;margin-right:4px;">Time:</span> 
+                            <span style="font-weight:bold;">${formatTimeFromString(visit.visitTime)}</span>
                         </div>
                         <div style="font-size:10px;color:black;">
-                            <span style="font-weight:bold;">Type:</span> ${visit.visitType || '-'}
+                            <span style="font-weight:300;margin-right:4px;">Category:</span> 
+                            <span style="font-weight:bold;">${visit.visitCategory || '-'}</span>
+                        </div>
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:300;margin-right:4px;">Type:</span> 
+                            <span style="font-weight:bold;">${visit.visitType || '-'}</span>
                         </div>
                     </div>
                     
@@ -131,19 +137,29 @@ export function generateConsultationPrintHTML(
                         <div style="font-size:10px;font-weight:bold;color:black;line-height:1.2;max-width:200px;margin:0;overflow-wrap:break-word;word-break:break-word;text-align:right;">
                             ${patientName}
                         </div>
-                        <div style="font-size:10px;color:black;margin-top:2px;max-width:200px;overflow-wrap:break-word;text-align:right;">${patientInfo}</div>
-                        <div style="font-size:10px;color:black;margin-top:2px;text-align:right;">WNID: ${patientDetails?.patientId || '-'}</div>
-                        <div style="font-size:10px;color:black;max-width:200px;overflow-wrap:break-word;text-align:right;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                         <div style="font-size:10px;color:black;margin-top:2px;">
+                    <span style="font-weight:bold;">${patientInfo}</span>
+                </div>
+                        <div style="font-size:10px;color:black;margin-top:2px;text-align:right;">
+                            <span style="font-weight:300;margin-right:4px;">WMNID:</span>
+                            <span style="font-weight:bold;">${patientDetails?.patientId || '-'}</span>
+                        </div>
+                        <div style="font-size:10px;color:black;max-width:200px;overflow-wrap:break-word;text-align:right;">
+                            <span style="font-weight:300;margin-right:4px;">Phone:</span>
+                            <span style="font-weight:bold;">${patientDetails?.phone || patientDetails?.mobile || '-'}</span>
+                        </div>
                         
                         <div style="font-size:10px;color:black;margin-top:4px;text-align:right;">
-                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
+                            <span style="font-weight:300;margin-right:4px;">Obs Score:</span>
+                            <span style="font-weight:bold;">${obsSummaryString || '-'}</span>
                         </div>
                         <div style="font-size:10px;color:black;text-align:right;">
-                            ${visit.lmp ? `<span><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
-                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
+                            ${visit.lmp ? `<span><span style="font-weight:300;margin-right:4px;">LMP:</span> <span style="font-weight:bold;">${formatDateDisplay(visit.lmp)}</span></span>` : ''}
+                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:300;margin-right:4px;">EDD:</span> <span style="font-weight:bold;">${formatDateDisplay(visit.scanEdd)}</span></span>` : ''}
                         </div>
                         <div style="font-size:10px;color:black;text-align:right;">
-                            <span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}
+                            <span style="font-weight:300;margin-right:4px;">Status:</span>
+                            <span style="font-weight:bold;">${visit.patientStatus || '-'}</span>
                         </div>
                     </div>
                 </div>

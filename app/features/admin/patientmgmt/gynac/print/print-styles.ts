@@ -48,7 +48,7 @@ export const getPrintStyles = (isMobile: boolean = false) => `
         padding-top: 4px;
     }
     
-    .visit-info { width: 30%; }
+    .visit-info { width: 30%; overflow-wrap: anywhere; word-break: break-word; }
     .center-logo {
         width: 40%;
         display: flex;
@@ -56,6 +56,8 @@ export const getPrintStyles = (isMobile: boolean = false) => `
         align-items: center;
         justify-content: center;
         text-align: center;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
     .center-logo .logo-wrap img,
     .center-logo img,
@@ -64,7 +66,9 @@ export const getPrintStyles = (isMobile: boolean = false) => `
         height: 50px !important;
         width: auto !important;
     }
-    .patient-info { width: 30%; text-align: right; }
+    .patient-info { width: 30%; text-align: right; overflow-wrap: anywhere; word-break: break-word; }
+    
+    .footer-section { overflow-wrap: anywhere; word-break: break-word; }
     
     .content-body { margin-bottom: 24px; }
     .section { margin-bottom: 20px; }
@@ -174,7 +178,7 @@ export const getPrintStyles = (isMobile: boolean = false) => `
         bottom: 30px;
         left: 50%;
         transform: translateX(-50%);
-        background: #111827;
+        background: #1552d5ff;
         color: #fff;
         padding: 14px 28px;
         border-radius: 99px;

@@ -1,11 +1,11 @@
-import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
+import { formatDateShort, formatTimeFromString } from "@/core/utils/date-fmt";
 import type { VisitSummaryPrint } from "../../api/index/gynac-model-schema";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 
 export const formatDateDisplay = (dateString: string | null | undefined): string => {
     if (!dateString) return '-';
-    return formatDate(new Date(dateString));
+    return formatDateShort(new Date(dateString));
 };
 
 export const formatTiming = (timing: string | null | undefined): string => {
@@ -34,6 +34,10 @@ export const buildDosageSchedule = (p: any, tPresc: any): string => {
 
     if (p.duration) {
         fields.push(`<div><span style="font-weight:600;">${tPresc("columns.duration")}:</span> ${p.duration}</div>`);
+    }
+
+    if (p.routeOfAdministration) {
+        fields.push(`<div><span style="font-weight:600;">Route:</span> ${p.routeOfAdministration}</div>`);
     }
 
     return fields.length > 0
@@ -90,14 +94,20 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
                     <span style="font-weight:bold;">${seenBy}</span>
                 </div>
                 <div style="font-size:10px;color:black;">
-                    <span style="font-weight:bold;">${t("visit.details.date")}:</span> ${formatDateDisplay(visit.visitDate)} 
-                    <span style="font-weight:bold;margin-left:8px;">${t("visit.details.time")}:</span> ${formatVisitTime(visit.visitTime)}
+                    <span style="font-weight:300;margin-right:4px;">${t("visit.details.date")}:</span> 
+                    <span style="font-weight:bold;">${formatDateDisplay(visit.visitDate)}</span>
                 </div>
                 <div style="font-size:10px;color:black;">
-                    <span style="font-weight:bold;">${t("filter.mode")}:</span> ${visit.consultationMode || '-'}
+                    <span style="font-weight:300;margin-right:4px;">${t("visit.details.time")}:</span> 
+                    <span style="font-weight:bold;">${formatVisitTime(visit.visitTime)}</span>
                 </div>
                 <div style="font-size:10px;color:black;">
-                    <span style="font-weight:bold;">Type:</span> Gynae
+                    <span style="font-weight:300;margin-right:4px;">${t("filter.mode")}:</span> 
+                    <span style="font-weight:bold;">${visit.consultationMode || '-'}</span>
+                </div>
+                <div style="font-size:10px;color:black;">
+                    <span style="font-weight:300;margin-right:4px;">Type:</span> 
+                    <span style="font-weight:bold;">Gynae</span>
                 </div>
             </div>
             
@@ -112,14 +122,24 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
             </div>
 
             <!-- Right: Patient Information -->
-            <div class="patient-info">
+            <div class="patient-info" style="padding-left:12px;">
                 <div style="font-size:9px;font-weight:bold;color:black;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px;">
                   ${t("visit.details.patientInfo")}
                 </div>
-                <h2 style="font-size:16px;font-weight:bold;color:black;line-height:1.1;text-transform:uppercase;">${pName}</h2>
-                <div style="font-size:10px;color:black;margin-top:2px;">${pAge} / Female</div>
-                <div style="font-size:10px;color:black;margin-top:2px;">WNID: ${pId}</div>
-                <div style="font-size:10px;color:black;">Phone: ${pPhone}</div>
+                <div style="font-size:10px;font-weight:bold;color:black;line-height:1.2;max-width:200px;margin:0;overflow-wrap:break-word;word-break:break-word;text-align:right;">
+                        ${pName}
+                        </div>
+                <div style="font-size:10px;color:black;margin-top:2px;">
+                    <span style="font-weight:bold;">${pAge} / Female</span>
+                </div>
+                <div style="font-size:10px;color:black;margin-top:2px;">
+                    <span style="font-weight:300;margin-right:4px;">WMNID:</span>
+                    <span style="font-weight:bold;">${pId}</span>
+                </div>
+                <div style="font-size:10px;color:black;">
+                    <span style="font-weight:300;margin-right:4px;">Phone:</span>
+                    <span style="font-weight:bold;">${pPhone}</span>
+                </div>
             </div>
         </div>
         <hr style="border-color:#e5e7eb;margin:16px 0;">
@@ -138,12 +158,12 @@ const buildClinicalInfo = (visit: VisitSummaryPrint, t: any) => {
             Clinical Information
         </div>
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
                 <tr style="border-bottom:1px solid #e5e7eb;">
                     <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
                         ${t("present.complaint.title")}
                     </td>
-                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">
                         ${complaintsHtml}
                     </td>
                 </tr>
@@ -159,7 +179,7 @@ const buildDiagnosisSection = (visit: VisitSummaryPrint, t: any) => `
             ${t("tabs.diagnosis")}
         </div>
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
                 <thead>
                     <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
                         <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:33%;border-right:1px solid #e5e7eb;">${t("tabs.diagnosis")}</th>
@@ -170,10 +190,10 @@ const buildDiagnosisSection = (visit: VisitSummaryPrint, t: any) => `
                 <tbody style="border-spacing:0;">
                     ${visit.diagnosisEntityList && visit.diagnosisEntityList.length > 0 ?
         visit.diagnosisEntityList.map(d => `
-                            <tr style="border-bottom:1px solid #e5e7eb;">
-                                <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;">${d.diagnosisName || d.icdCode || '-'}</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${d.diagnosisTreatment || '-'}</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;">${d.notes || '-'}</td>
+                            <tr style="border-bottom:1px solid #e5e7eb;page-break-inside:avoid;">
+                                <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;word-break:break-word;overflow-wrap:anywhere;">${d.diagnosisName || d.icdCode || '-'}</td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:anywhere;">${d.diagnosisTreatment || '-'}</td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;word-break:break-word;overflow-wrap:anywhere;">${d.notes || '-'}</td>
                             </tr>
                         `).join('') : `
                             <tr>
@@ -192,7 +212,7 @@ const buildRemarksSection = (visit: VisitSummaryPrint, t: any) => `
             ${t("management.remarks")}
         </div>
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;padding:12px;background-color:white;">
-            <p style="font-size:12px;color:#111827;margin:0;">
+            <p style="font-size:12px;color:#111827;margin:0;word-break:break-word;overflow-wrap:anywhere;">
                 ${visit.remarks || '<span style="color:#6b7280;font-style:italic;">-</span>'}
             </p>
         </div>
@@ -209,12 +229,12 @@ const buildInvestigationsSection = (visit: VisitSummaryPrint, t: any) => {
             ${t("management.investigations.title")}
         </div>
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
                 <tr style="border-bottom:1px solid #e5e7eb;">
                     <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
                         ${t("management.lab.test")}
                     </td>
-                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">
                         ${labsHtml}
                     </td>
                 </tr>
@@ -222,7 +242,7 @@ const buildInvestigationsSection = (visit: VisitSummaryPrint, t: any) => {
                     <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;border-right:1px solid #e5e7eb;vertical-align:top;">
                         ${t("management.scans")}
                     </td>
-                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                    <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">
                         ${scansHtml}
                     </td>
                 </tr>
@@ -285,7 +305,7 @@ const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
             ${t("management.followup.title")}
         </div>
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
                 <tr style="border-bottom:1px solid #e5e7eb;">
                     <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">${t("management.followup.printTitle")}</td>
                     <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;border-right:1px solid #e5e7eb;">
@@ -300,7 +320,7 @@ const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
                     <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">${t("management.printinstructions")}</td>
                 </tr>
                 <tr>
-                    <td colspan="4" style="padding:6px 12px;font-size:12px;color:#111827;">
+                    <td colspan="4" style="padding:6px 12px;font-size:12px;color:#111827;word-break:break-word;overflow-wrap:anywhere;">
                         ${visit.followUpInstruction || '-'}
                     </td>
                 </tr>
@@ -330,6 +350,7 @@ const buildFooterSection = (visit: VisitSummaryPrint) => {
                     </div>
                     <div style="font-size:10px;color:#4b5563;margin-top:2px;">${visit.docQualification || '-'}</div>
                     <div style="font-size:10px;color:#4b5563;">Reg. No: ${visit.docRegistrationNo || '-'}</div>
+                    
                 </div>
             </div>
         </div>

@@ -333,7 +333,7 @@ export function VISDataItem({ label, value, className }: {
     return (
         <div className={cn("flex flex-col gap-0.5", className)}>
             <span className="text-sm text-secondary">{label}</span>
-            <span className="text-xs font-medium text-default">
+            <span className="text-xs font-medium text-default break-words">
                 {value ?? "-"}
             </span>
         </div>
@@ -352,7 +352,7 @@ export function VISComment({ text, className }: {
 
     return (
         <div className={cn(
-            "rounded-md p-2 border-l-2 text-xs italic bg-neutral-50 border-default text-default",
+            "rounded-md p-2 border-l-2 text-xs italic bg-neutral-50 border-default text-default break-words",
             className
         )}>
             {text}

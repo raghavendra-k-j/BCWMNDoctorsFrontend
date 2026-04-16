@@ -143,7 +143,16 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             medName: String(d.medName).trim(), dose: String(d.dose ?? '').trim(),
             medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()),
             frequency: PrescriptionFrequency.getValueFromPartialMatch(String(d.frequency ?? '').trim()) || String(d.frequency ?? '').trim(),
-            duration: String(d.duration ?? '').trim(), 
+            duration: (() => {
+                const durStr = String(d.duration ?? '').trim();
+                const p = parseDuration(durStr);
+                if (p) {
+                    const val = p[1];
+                    const unit = store.normalizeDurationUnit(p[2]);
+                    return `${val} ${unit}`;
+                }
+                return durStr;
+            })(),
             routeOfAdministration: RouteOfAdministration.getValueFromPartialMatch(String(d.routeOfAdministration ?? '').trim()) || String(d.routeOfAdministration ?? '').trim(),
             instructions: String(d.instructions ?? '').trim(),
             source: 'voice' as const,
