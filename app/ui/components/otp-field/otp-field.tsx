@@ -11,6 +11,7 @@ import { forwardRef, useCallback, useEffect, useRef } from "react"
 export interface OtpFormFieldProps {
     label: string | React.ReactNode
     required?: boolean
+    hideReqMark?: boolean
     field: FieldState<string>
     id?: string
     description?: React.ReactNode
@@ -41,6 +42,7 @@ function Separator() {
 const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
     label,
     required,
+    hideReqMark,
     field,
     id,
     description,
@@ -167,7 +169,7 @@ const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
             {typeof label === "string" ? (
                 <FieldLabel htmlFor={id} tooltip={tooltip}>
                     {label}
-                    {required && <FieldReqMark />}
+                    {required && !hideReqMark && <FieldReqMark />}
                 </FieldLabel>
             ) : (
                 label
