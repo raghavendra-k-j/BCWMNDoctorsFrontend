@@ -16,31 +16,43 @@ export class PermissionsStore {
     readonly upsertStore: RoleUpsertStore;
 
     selectedPermissionIds = new Set<string>();
+    initialSelectedPermissionIds = new Set<string>();
     readonly permissionById = new Map<string, Permission>();
     readonly groupsById = new Map<string, PermissionGroup>();
+    private initialPermissionIds = new Set<string>();
 
     dependencyDialogOpen = false;
-    pendingPermissionId: string | null = null;
+    pendingAction: (() => void) | null = null;
     affectedPermissions: Permission[] = [];
+
+    // State for implicit permission clicked dialog
+    implicitPermissionDialogOpen = false;
+    implicitPermissionInfo: { permission: Permission; dependentPermissions: Permission[] } | null = null;
 
     constructor({ upsertStore }: PermissionsStoreProps) {
         this.upsertStore = upsertStore;
 
         makeObservable(this, {
             selectedPermissionIds: observable.shallow,
+            initialSelectedPermissionIds: observable.ref,
             permissionById: observable.shallow,
             groupsById: observable.shallow,
             dependencyDialogOpen: observable,
-            pendingPermissionId: observable,
+            pendingAction: observable,
             affectedPermissions: observable.shallow,
+            implicitPermissionDialogOpen: observable,
+            implicitPermissionInfo: observable.ref,
             areAllPermissionsSelected: computed,
             areSomePermissionsSelected: computed,
             allPermissionsState: computed,
+            hasChanges: computed,
             togglePermission: action,
             toggleGroupPermissions: action,
             toggleAllPermissions: action,
             confirmUncheckPermission: action,
             cancelUncheckPermission: action,
+            showImplicitPermissionDialog: action,
+            closeImplicitPermissionDialog: action,
             loadPermissionGroups: action,
             loadSelectedPermissions: action,
             clear: action,
@@ -70,10 +82,16 @@ export class PermissionsStore {
     loadSelectedPermissions(permissionIds: string[]): void {
         this.selectedPermissionIds.clear();
         permissionIds.forEach(id => this.selectedPermissionIds.add(id));
+        this.initialPermissionIds = new Set(permissionIds);
     }
 
     clear(): void {
         this.selectedPermissionIds.clear();
+        this.initialPermissionIds = new Set();
+    }
+
+    captureInitialSelection(): void {
+        this.initialPermissionIds = new Set(this.selectedPermissionIds);
     }
     //endregion
 
@@ -121,6 +139,14 @@ export class PermissionsStore {
         if (this.areAllPermissionsSelected) return Bool3.TRUE;
         if (this.areSomePermissionsSelected) return Bool3.NONE;
         return Bool3.FALSE;
+    }
+
+    get hasChanges(): boolean {
+        if (this.selectedPermissionIds.size !== this.initialPermissionIds.size) return true;
+        for (const id of this.selectedPermissionIds) {
+            if (!this.initialPermissionIds.has(id)) return true;
+        }
+        return false;
     }
 
     groupSelectionState(groupId: string): Bool3 {
@@ -172,10 +198,34 @@ export class PermissionsStore {
         const state = this.groupSelectionState(groupId);
 
         if (state.isTrue) {
+            const externalAffected = new Set<Permission>();
+            const groupPermissionIds = new Set(group.permissions.map(p => p.permissionId));
+            
             for (const permission of group.permissions) {
                 if (this.selectedPermissionIds.has(permission.permissionId)) {
-                    this.handleUncheck(permission.permissionId);
+                    const affected = this.getAffectedPermissionsIfUnchecked(permission.permissionId);
+                    for (const a of affected) {
+                        if (!groupPermissionIds.has(a.permissionId)) {
+                            externalAffected.add(a);
+                        }
+                    }
                 }
+            }
+
+            const uncheckGroup = () => {
+                for (const permission of group.permissions) {
+                    if (this.selectedPermissionIds.has(permission.permissionId)) {
+                        this.uncheckPermission(permission.permissionId);
+                    }
+                }
+            };
+
+            if (externalAffected.size > 0) {
+                this.pendingAction = uncheckGroup;
+                this.affectedPermissions = Array.from(externalAffected);
+                this.dependencyDialogOpen = true;
+            } else {
+                uncheckGroup();
             }
         } else {
             for (const permission of group.permissions) {
@@ -201,8 +251,8 @@ export class PermissionsStore {
 
     //region Dependency Dialog
     confirmUncheckPermission(): void {
-        if (this.pendingPermissionId) {
-            this.uncheckPermission(this.pendingPermissionId);
+        if (this.pendingAction) {
+            this.pendingAction();
         }
         this.closeDependencyDialog();
     }
@@ -213,8 +263,32 @@ export class PermissionsStore {
 
     private closeDependencyDialog(): void {
         this.dependencyDialogOpen = false;
-        this.pendingPermissionId = null;
+        this.pendingAction = null;
         this.affectedPermissions = [];
+    }
+    //endregion
+
+
+    //region Implicit Permission Dialog
+    showImplicitPermissionDialog(permissionId: string): void {
+        const permission = this.permissionById.get(permissionId);
+        if (!permission) return;
+
+        const dependentPermissions = this.getPermissionsThatDependOn(permissionId)
+            .filter(p => this.selectedPermissionIds.has(p.permissionId));
+
+        if (dependentPermissions.length > 0) {
+            this.implicitPermissionInfo = {
+                permission,
+                dependentPermissions
+            };
+            this.implicitPermissionDialogOpen = true;
+        }
+    }
+
+    closeImplicitPermissionDialog(): void {
+        this.implicitPermissionDialogOpen = false;
+        this.implicitPermissionInfo = null;
     }
     //endregion
 
@@ -229,7 +303,7 @@ export class PermissionsStore {
         const affected = this.getAffectedPermissionsIfUnchecked(permissionId);
 
         if (affected.length > 0) {
-            this.pendingPermissionId = permissionId;
+            this.pendingAction = () => this.uncheckPermission(permissionId);
             this.affectedPermissions = affected;
             this.dependencyDialogOpen = true;
         } else {
@@ -240,7 +314,6 @@ export class PermissionsStore {
     private uncheckPermission(permissionId: string): void {
         this.removeDependentPermissions(permissionId);
         this.selectedPermissionIds.delete(permissionId);
-        this.removeImplicitPermissions(permissionId);
     }
     //endregion
 
@@ -256,31 +329,6 @@ export class PermissionsStore {
             }
         }
     }
-
-    private removeImplicitPermissions(permissionId: string): void {
-        const permission = this.permissionById.get(permissionId);
-        if (!permission || !permission.implicitIds) return;
-
-        for (const implicitId of permission.implicitIds) {
-            if (!this.isImplicitlyRequiredByOthers(implicitId, permissionId)) {
-                this.selectedPermissionIds.delete(implicitId);
-            }
-        }
-    }
-
-    private isImplicitlyRequiredByOthers(implicitId: string, excludePermissionId: string): boolean {
-        for (const selectedId of this.selectedPermissionIds) {
-            if (selectedId === excludePermissionId) continue;
-
-            const permission = this.permissionById.get(selectedId);
-            if (permission?.implicitIds?.includes(implicitId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    //endregion
-
 
     //region Private Helpers - Dependencies
     private getPermissionsThatDependOn(permissionId: string): Permission[] {
@@ -302,7 +350,6 @@ export class PermissionsStore {
             if (this.selectedPermissionIds.has(dependent.permissionId)) {
                 this.removeDependentPermissions(dependent.permissionId);
                 this.selectedPermissionIds.delete(dependent.permissionId);
-                this.removeImplicitPermissions(dependent.permissionId);
             }
         }
     }

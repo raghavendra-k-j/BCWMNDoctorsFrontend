@@ -4,6 +4,9 @@ import {
   ALLOWED_REPORT_FILE_EXTENSIONS_REGEX,
   ALLOWED_REPORT_FILE_TYPES,
   MAX_REPORT_FILE_SIZE,
+  MIN_FACILITY_NAME_LENGTH,
+  MAX_FACILITY_NAME_LENGTH,
+  MAX_FILE_NAME_LENGTH,
 } from "@/domain/patients/reports_upload/constants/reportconstants";
 
 export interface ReportFormFields {
@@ -27,7 +30,7 @@ export interface ReportFormErrors {
 /** Validate individual file */
 export function validateReportFile(file: File | null): string | null {
   if (!file) return "Please select a file.";
-  if (file.name.length > 100) {
+  if (file.name.length > MAX_FILE_NAME_LENGTH) {
     return "File name too long.";
   }
 
@@ -75,12 +78,12 @@ export function validateFacilityName(name: string): string | null {
 
   if (!trimmed) return "Facility name is required.";
 
-  if (trimmed.length < 2) {
-    return "Facility name must be at least 2 characters.";
+  if (trimmed.length < MIN_FACILITY_NAME_LENGTH) {
+    return `Facility name must be at least ${MIN_FACILITY_NAME_LENGTH} characters.`;
   }
 
-  if (trimmed.length > 100) {
-    return "Facility name cannot exceed 100 characters.";
+  if (trimmed.length > MAX_FACILITY_NAME_LENGTH) {
+    return `Facility name cannot exceed ${MAX_FACILITY_NAME_LENGTH} characters.`;
   }
 
   return null;

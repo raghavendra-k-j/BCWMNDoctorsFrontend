@@ -5,7 +5,7 @@ import {
   AdminTitleGroup,
   AdminActionsGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { SearchInput } from "@/ui/components/search-input";
 import { usePatientLabRecordsStore } from "./store";
 import { UnifiedLabRecordsFilterPopover } from "./filters";
@@ -16,14 +16,14 @@ export function LabRecordsHeader() {
   return (
     <AdminPageHeaderBar>
       <AdminTitleGroup>
-        <AdminPageCrumb title="Medical Records History" icon={FileText} />
+        <PageCrumb title="Medical Records History" icon={FileText} />
       </AdminTitleGroup>
 
       {/* DESKTOP VIEW */}
       <AdminActionsGroup className="hidden sm:flex flex-1 justify-end gap-3">
         <SearchInput
           className="w-full max-w-sm"
-          placeholder="Search By Report Type, Name, or Facility"
+          placeholder="Search By report type or hospital/facility name"
           onTextChanged={(text) => store.changeSearchQuery(text)}
         />
 

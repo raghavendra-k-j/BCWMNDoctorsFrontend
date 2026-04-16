@@ -55,8 +55,8 @@
       "placeholder": "Gestational Age"
     },
     "delivery_mode": {
-      "label": "Delivery Mode",
-      "placeholder": "Delivery Mode"
+      "label": "Delivery / Termination Mode",
+      "placeholder": "Delivery / Termination Mode"
     },
     "baby_gender": {
       "label": "Baby Gender",
@@ -77,6 +77,14 @@
     "planofmangement": {
       "label": "Plan of Management",
       "placeholder": "Enter plan of management..."
+    },
+    "conception": {
+      "label": "Conception",
+      "placeholder": "Select method..."
+    },
+    "number_of_fetus": {
+      "label": "# of Fetus",
+      "placeholder": "Enter number of fetus"
     }
   },
   "actions": {
@@ -92,7 +100,8 @@
     "stay": "Stay on Page",
     "delete": "Delete",
     "keep_editing": "Keep Editing",
-    "expand_collapse": "Click to expand/collapse"
+    "expand_collapse": "Click to expand/collapse",
+    "edit_details": "Edit Details"
   },
   "modals": {
     "add": {
@@ -114,7 +123,7 @@
       "year": "Year",
       "outcome": "Outcome",
       "gestational_age": "Gest Age(Weeks)",
-      "delivery_mode": "Delivery Mode",
+      "delivery_mode": "Delivery / Termination Mode",
       "baby_gender": "Baby Gender",
       "baby_weight": "Baby Weight (Grams)",
       "risks": "Risks",
@@ -126,7 +135,7 @@
       "delete": "Delete",
       "view": "View"
     },
-    "empty": "No obstetric history records yet. Add a new record to get started.",
+    "empty": "No Obstetric History records yet. Add a new record to get started.",
     "no_risks": "No risks",
     "no_remarks": "No remarks"
   },
@@ -151,7 +160,23 @@
     "year_after_subsequent": "Year cannot be after pregnancy {{nextNo}} ({{nextYear}})"
   },
   "drawer": {
-    "fetus_details": "Fetus Details"
+    "fetus_details": "Fetus Details",
+    "read_view_title": "Pregnancy Details",
+    "general_information": "General Information",
+    "previous_pregnancy_complications": "Previous Pregnancy Complications",
+    "complication": "Complication",
+    "mark_as_risk": "Mark as Risk?",
+    "no_entries": "No entries",
+    "no_complications": "No complications",
+    "fetus_number": "Fetus #",
+    "risk_yes": "Risk: YES",
+    "risk_no": "Risk: NO",
+    "yes": "YES",
+    "no": "NO",
+    "plan": "Plan: ",
+    "search_complications": "Search complications ...",
+    "add_other_complications": "Add other complications...",
+    "no_complications_found": "No complications found"
   },
   "status": {
     "load_error": "Failed to load obstetric history. Please try again.",

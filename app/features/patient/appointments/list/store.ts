@@ -6,7 +6,7 @@ import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus, App
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { ApptPatientListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
-import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
+import { queryApptList, getMeetingRealtimeStatus } from "@/domain/appt/services/apptmgmt-service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { PatientUploadReportsRoute, patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
@@ -22,8 +22,10 @@ import type { NavigateFunction } from "react-router";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
+import { type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { buildApptDateQueryRange, buildCreatedQueryRange, getPresetDateRange, isPresetDateFilter } from "@/features/common/apptmgmt/appt-list/query-range-builder";
+import { APPT_LIST_LIVE_STATUS_POLL_INTERVAL } from "@/features/common/apptmgmt/core/constants";
 
 //#region Context, Hooks and Types
 export const ApptListContext = createContext<ApptListStore | null>(null);
@@ -87,8 +89,8 @@ export class ApptListStore {
     labelCache: Record<string, string> = {};
 
     // Error States
-    apptDateError: string | null = null;
-    createdDateError: string | null = null;
+    apptDateError: DateFilterErrors | null = null;
+    createdDateError: DateFilterErrors | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];
@@ -98,6 +100,9 @@ export class ApptListStore {
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
 
+    // State: Meeting Live Status (polled every 10s)
+    meetingLiveStatusMap: Map<string, boolean> = new Map();
+
     // State: Dialogs
     advancedFilterDrawerOpen: boolean = false;
 
@@ -106,6 +111,7 @@ export class ApptListStore {
     selectedDateFilter: DateFilterType | null = null;
 
     private debounceLoadAppts: () => void;
+    private meetingStatusPollTimerId: ReturnType<typeof setInterval> | null = null;
 
     constructor({ t, navigate, patientId }: ApptListStoreProps) {
         this.t = t;
@@ -180,6 +186,9 @@ export class ApptListStore {
             hasSearchOrFilters: computed,
             filterCount: computed,
             statusCounts: computed,
+            displayedDoctorNameSort: computed,
+            displayedApptDateSort: computed,
+            displayedCreatedDateSort: computed,
 
             // Master Data
             apptTypes: observable.shallow,
@@ -188,6 +197,7 @@ export class ApptListStore {
 
             // Data
             apptsListState: observable.ref,
+            meetingLiveStatusMap: observable.shallow,
 
             // Mobile pagination
             hasMorePages: computed,
@@ -229,7 +239,7 @@ export class ApptListStore {
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopMeetingStatusPolling();
     }
     //#endregion
 
@@ -367,6 +377,9 @@ export class ApptListStore {
                 this.apptDateSort = result.sort as SortDirection | null;
             }
             this.syncDateFilterTabs();
+            if (isPresetDateFilter(this.selectedDateFilter)) {
+                this.clearAllSorts();
+            }
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
@@ -478,10 +491,6 @@ export class ApptListStore {
 
     toggleUseApptTime(load: boolean = true) {
         this.useApptTime = !this.useApptTime;
-        if (this.useApptTime) {
-            if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
-            if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -506,10 +515,6 @@ export class ApptListStore {
 
     toggleUseCreatedTime(load: boolean = true) {
         this.useCreatedTime = !this.useCreatedTime;
-        if (this.useCreatedTime) {
-            if (!this.createdStartTime) this.createdStartTime = { hours: 0, minutes: 0 };
-            if (!this.createdEndTime) this.createdEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -533,19 +538,18 @@ export class ApptListStore {
     }
 
     setColumnDateToToday(column: 'apptDate' | 'created', load: boolean = true) {
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const todayRange = getPresetDateRange(DateFilterType.TODAY);
 
         if (column === 'apptDate') {
-            this.startDateValue = todayStart;
-            this.endDateValue = todayEnd;
-            this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
+            this.startDateValue = todayRange?.startDate ?? null;
+            this.endDateValue = todayRange?.endDate ?? null;
+            this.apptDateRange = todayRange;
             this.syncDateFilterTabs();
+            this.clearAllSorts();
         } else if (column === 'created') {
-            this.createdStartDateValue = todayStart;
-            this.createdEndDateValue = todayEnd;
-            this.createdDateRange = { startDate: todayStart, endDate: todayEnd };
+            this.createdStartDateValue = todayRange?.startDate ?? null;
+            this.createdEndDateValue = todayRange?.endDate ?? null;
+            this.createdDateRange = todayRange;
         }
 
         if (load) {
@@ -555,33 +559,16 @@ export class ApptListStore {
     }
 
     changeSelectedDateFilter(type: DateFilterType) {
-        this.selectedDateFilter = type === this.selectedDateFilter ? null : type;
-
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-
-        if (this.selectedDateFilter === DateFilterType.TODAY) {
-            this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
-            this.startDateValue = todayStart;
-            this.endDateValue = todayEnd;
-        } else if (this.selectedDateFilter === DateFilterType.UPCOMING) {
-            const tomorrowStart = new Date(todayStart);
-            tomorrowStart.setDate(tomorrowStart.getDate() + 1);
-            this.apptDateRange = { startDate: tomorrowStart, endDate: null as any };
-            this.startDateValue = tomorrowStart;
-            this.endDateValue = null;
-        } else if (this.selectedDateFilter === DateFilterType.PAST) {
-            const yesterdayEnd = new Date(todayStart);
-            yesterdayEnd.setMilliseconds(-1);
-            this.apptDateRange = { startDate: null as any, endDate: yesterdayEnd };
-            this.startDateValue = null;
-            this.endDateValue = yesterdayEnd;
-        } else {
-            this.apptDateRange = null;
-            this.startDateValue = null;
-            this.endDateValue = null;
+        const nextFilter = type === this.selectedDateFilter ? null : type;
+        this.selectedDateFilter = nextFilter;
+        if (isPresetDateFilter(nextFilter)) {
+            this.clearAllSorts();
         }
+
+        const presetRange = getPresetDateRange(nextFilter);
+        this.apptDateRange = presetRange;
+        this.startDateValue = presetRange?.startDate ?? null;
+        this.endDateValue = presetRange?.endDate ?? null;
 
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
@@ -668,7 +655,18 @@ export class ApptListStore {
     //#endregion
 
     //#region Actions: Data Loading
-    private buildSortCriteria() {
+    private getDefaultSortCriteriaForDateFilter(): { field: string; direction: "ASC" | "DESC" }[] | null {
+        if (!isPresetDateFilter(this.selectedDateFilter)) {
+            return null;
+        }
+
+        return [{
+            field: "apptStartsAt",
+            direction: this.selectedDateFilter === DateFilterType.PAST ? "DESC" : "ASC",
+        }];
+    }
+
+    private buildExplicitSortCriteria() {
         const sortCriteria: { field: string; direction: "ASC" | "DESC" }[] = [];
 
         if (this.doctorNameSort) {
@@ -681,7 +679,33 @@ export class ApptListStore {
             sortCriteria.push({ field: "createdAt", direction: this.createdDateSort as "ASC" | "DESC" });
         }
 
-        return sortCriteria.length > 0 ? sortCriteria : null;
+        return sortCriteria;
+    }
+
+    private getDisplayedPrimarySort(): { field: string; direction: "ASC" | "DESC" } | null {
+        return this.buildExplicitSortCriteria()[0]
+            ?? this.getDefaultSortCriteriaForDateFilter()?.[0]
+            ?? null;
+    }
+
+    get displayedDoctorNameSort(): SortDirection | null {
+        const sort = this.getDisplayedPrimarySort();
+        return sort?.field === "doctorName" ? sort.direction : null;
+    }
+
+    get displayedApptDateSort(): SortDirection | null {
+        const sort = this.getDisplayedPrimarySort();
+        return sort?.field === "apptStartsAt" ? sort.direction : null;
+    }
+
+    get displayedCreatedDateSort(): SortDirection | null {
+        const sort = this.getDisplayedPrimarySort();
+        return sort?.field === "createdAt" ? sort.direction : null;
+    }
+
+    private buildSortCriteria() {
+        const sortCriteria = this.buildExplicitSortCriteria();
+        return sortCriteria.length > 0 ? sortCriteria : this.getDefaultSortCriteriaForDateFilter();
     }
 
     private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
@@ -736,6 +760,22 @@ export class ApptListStore {
                 mappedStatusFilters = this.apptUserStatusFilters.flatMap((s) => userToDerived[s]);
             }
 
+            const apptDateRange = buildApptDateQueryRange({
+                startDate: this.apptDateRange?.startDate ?? null,
+                endDate: this.apptDateRange?.endDate ?? null,
+                useTime: this.useApptTime,
+                startTime: this.apptStartTime,
+                endTime: this.apptEndTime,
+            });
+
+            const createdDateRange = buildCreatedQueryRange({
+                startDate: this.createdDateRange?.startDate ?? null,
+                endDate: this.createdDateRange?.endDate ?? null,
+                useTime: this.useCreatedTime,
+                startTime: this.createdStartTime,
+                endTime: this.createdEndTime,
+            });
+
             const req: QueryApptListReq = {
                 query: this.searchQuery,
                 pageNumber: this.currentPage,
@@ -754,17 +794,14 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime, this.useApptTime),
-                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime, this.useApptTime),
-                apptDateFrom: !this.useApptTime ? (this.apptDateRange?.startDate ?? null) : null,
-                apptDateTo: !this.useApptTime ? (this.apptDateRange?.endDate ?? null) : null,
-                createdFrom: this.getCombinedDateTime(this.createdDateRange?.startDate, this.createdStartTime, this.useCreatedTime),
-                createdTo: this.getCombinedDateTime(this.createdDateRange?.endDate, this.createdEndTime, this.useCreatedTime),
+                ...apptDateRange,
+                ...createdDateRange,
             };
             const apptListRes = (await queryApptList(req)).getOrThrow();
             runInAction(() => {
                 this.apptsListState = DataState.data(apptListRes);
             });
+            this.startMeetingStatusPolling();
             return true;
         }
         catch (error) {
@@ -773,6 +810,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.error(appError);
             });
+            this.stopMeetingStatusPolling();
             return false;
         }
     }
@@ -816,13 +854,53 @@ export class ApptListStore {
         this.advancedFilterDrawerOpen = open;
     }
 
-    private getCombinedDateTime(date: Date | undefined | null, time: TimeValue | null, useTime: boolean): Date | null {
-        if (!date) return null;
-        if (!useTime || !time) return date;
+    //#endregion
 
-        const combined = new Date(date);
-        combined.setHours(time.hours, time.minutes, 0, 0);
-        return combined;
+    //#region Meeting Live Status Polling
+    isApptLive(apptId: string): boolean {
+        return this.meetingLiveStatusMap.get(apptId) ?? false;
+    }
+
+    private async fetchMeetingLiveStatus() {
+        if (!this.apptsListState.isLoaded || !this.apptsListState.value?.content?.length) return;
+
+        const apptIds = this.apptsListState.value.content.map(a => a.apptId);
+        if (apptIds.length === 0) return;
+
+        try {
+            const res = await getMeetingRealtimeStatus(apptIds);
+            if (res.isData()) {
+                const newMap = new Map<string, boolean>();
+                for (const item of res.data.contents) {
+                    newMap.set(item.apptId, item.isLive);
+                }
+                runInAction(() => {
+                    this.meetingLiveStatusMap = newMap;
+                });
+            }
+        } catch (error) {
+            logger.error("Error fetching meeting live status", error);
+        }
+    }
+
+    private startMeetingStatusPolling() {
+        this.stopMeetingStatusPolling();
+        void this.fetchMeetingLiveStatus();
+        this.meetingStatusPollTimerId = setInterval(() => {
+            void this.fetchMeetingLiveStatus();
+        }, APPT_LIST_LIVE_STATUS_POLL_INTERVAL);
+    }
+
+    private stopMeetingStatusPolling() {
+        if (this.meetingStatusPollTimerId != null) {
+            clearInterval(this.meetingStatusPollTimerId);
+            this.meetingStatusPollTimerId = null;
+        }
+        if (this.meetingLiveStatusMap.size > 0) {
+            runInAction(() => {
+                this.meetingLiveStatusMap = new Map();
+            });
+        }
     }
     //#endregion
 }

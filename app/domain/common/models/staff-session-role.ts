@@ -39,6 +39,10 @@ export class StaffSessionRole {
         return this.permissions.includes(id);
     }
 
+    hasAnyPermission(ids: string[]): boolean {
+        return ids.some(id => this.permissions.includes(id));
+    }
+
     static fromJson(json: unknown): StaffSessionRole {
         const parsed = StaffSessionRoleJsonSchema.parse(json);
         return new StaffSessionRole({

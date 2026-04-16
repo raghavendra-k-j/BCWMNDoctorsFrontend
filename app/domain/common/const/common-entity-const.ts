@@ -2,6 +2,7 @@ export const MOBILE_IND_FIXED_LENGTH = 10;
 
 export const EMAIL_MIN_LENGTH = 5;
 export const EMAIL_MAX_LENGTH = 60;
+export const LOGIN_IDENTIFIER_MAX_LENGTH = EMAIL_MAX_LENGTH;
 
 // Name, First and Last(Name parts)
 export const NAME_PART_MIN_LENGTH = 1;

@@ -55,13 +55,13 @@ export function DoctorCell({
             <div className="flex flex-col gap-0.5 justify-center min-w-0">
                 <span
                     ref={nameRef}
-                    className={cn("text-default font-medium truncate", isOverflowing && "cursor-pointer")}
+                    className={cn("text-[length:var(--data-tabe-font-size-default)] font-medium truncate", isOverflowing && "cursor-pointer")}
                 >
                     {doctorFullName}
                 </span>
                 {speciality && (
                     <span
-                        className="text-secondary text-sm-m truncate"
+                        className="text-secondary text-[length:var(--data-tabe-font-size-secondary)] truncate"
                         title={speciality}
                     >
                         {speciality}
@@ -76,9 +76,9 @@ export function DoctorCell({
             <TooltipView
                 trigger={inner}
                 content={
-                    <div className="font-medium text-sm max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
-                        <span className="text-sm font-bold">{doctorFullName}</span>
-                        {speciality && <span className="text-xs">{speciality}</span>}
+                    <div className="font-medium text-[length:var(--data-tabe-font-size-default)] max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
+                        <span className="text-[length:var(--data-tabe-font-size-default)] font-bold">{doctorFullName}</span>
+                        {speciality && <span className="text-[length:var(--data-tabe-font-size-secondary)]">{speciality}</span>}
                     </div>
                 }
                 contentProps={{

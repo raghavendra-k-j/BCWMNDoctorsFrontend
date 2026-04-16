@@ -15,7 +15,7 @@ import type { AuthToken } from "@/domain/common/models/auth-token";
 import { UserType } from "@/domain/common/models/user-type";
 import type { TwoFaChannel } from "@/domain/auth/models/two-fa-models";
 import { authNamespace } from "@/i18n/namespaces";
-import { calculateRemainingSeconds } from "../account-setup/utils";
+import { calculateRemainingSeconds } from "../account-setup-v2/utils";
 
 const OTP_EXPIRY_SECONDS = 60;
 

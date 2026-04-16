@@ -18,6 +18,8 @@ interface DatePickerProps {
   onDateChange?: (date: Date | undefined) => void
   placeholder?: string
   className?: string
+  min?: Date
+  max?: Date
 }
 
 export function DatePicker({
@@ -25,7 +27,14 @@ export function DatePicker({
   onDateChange,
   placeholder = "Pick a date",
   className,
+  min,
+  max,
 }: DatePickerProps) {
+  const disabled = [
+    ...(min ? [{ before: min }] : []),
+    ...(max ? [{ after: max }] : []),
+  ]
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -47,6 +56,9 @@ export function DatePicker({
           selected={date}
           onSelect={onDateChange}
           initialFocus
+          startMonth={min}
+          endMonth={max}
+          {...(disabled.length > 0 && { disabled })}
         />
       </PopoverContent>
     </Popover>

@@ -251,8 +251,12 @@ export function AsyncMultipleSelectList<T = any>({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                            setActiveKeys(new Set())
+                            const emptySet = new Set<AsyncMultipleSelectListItemKey>()
+                            setActiveKeys(emptySet)
                             setLimitError(null)
+                            onSelectionChange?.(emptySet)
+                            onOptionsConfirmed?.(emptySet)
+                            setIsOpen(false)
                         }}
                         className="h-8 text-xs"
                     >
@@ -312,9 +316,9 @@ export function AsyncMultipleSelectListItem({
                 {isSelected && <Check strokeWidth={3} className="size-3.5 text-white" />}
             </div>
             <div className="flex flex-col gap-0.5">
-                <div className="text-sm font-medium leading-none">{label}</div>
+                <div className="text-sm text-default font-medium leading-none">{label}</div>
                 {secondaryLabel && (
-                    <div className="text-xs text-secondary italic leading-none">
+                    <div className="text-xs text-secondary leading-none">
                         {secondaryLabel}
                     </div>
                 )}

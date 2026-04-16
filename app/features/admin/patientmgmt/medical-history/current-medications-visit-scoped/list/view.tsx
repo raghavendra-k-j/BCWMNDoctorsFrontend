@@ -5,10 +5,12 @@ import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { DataTable } from "@/features/shared/components/datatable/data-table";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
+import { medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
     useVisitScopedCurrentMedicationsListStore,
     VisitScopedCurrentMedicationsListStore,
@@ -43,6 +45,7 @@ export function VisitScopedCurrentMedicationsListView({ dataProvider }: VisitSco
 //#region Inner View
 function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicationsListViewProps["dataProvider"] }) {
     const store = useVisitScopedCurrentMedicationsListStore();
+    const { t } = useTranslation(medicalPrescriptionNamespace);
 
     const columns = useMemo((): ColumnDef<PrescriptionSummary>[] => [
         {
@@ -112,18 +115,20 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
                 errorRenderFn={(error) => {
                     const appError = toAppError(error);
                     return (
-                        <DataTableError
-                            message={appError.message}
-                            description={appError.description}
-                            appError={appError}
-                            retryOptions={{ onRetry: () => store.loadData() }}
-                        />
+                        <div className="flex min-h-[18rem] w-full items-center justify-center">
+                            <DataTableError
+                                message={appError.message}
+                                description={appError.description}
+                                appError={appError}
+                                retryOptions={{ onRetry: () => store.loadData() }}
+                            />
+                        </div>
                     );
                 }}
                 emptyRenderFn={() => (
-                    <DataTableEmpty
-                        description="No medications were recorded in the previous visits."
-                    />
+                    <div className="flex min-h-[18rem] w-full items-center justify-center">
+                        <DataTableEmpty messsage={t("messages.previousVisitsEmptyState", { ns: medicalPrescriptionNamespace })} hideIcon />
+                    </div>
                 )}
             />
 

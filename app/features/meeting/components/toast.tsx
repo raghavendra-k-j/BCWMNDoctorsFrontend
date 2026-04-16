@@ -1,9 +1,8 @@
-import { Avatar } from "@/ui/components/avatar";
+import { meetingNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, Mic, Timer, UserX, X } from "lucide-react";
 import { toast } from "sonner";
+import { MEETING_CONST } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 
 //#region Reusable Meeting Toast Components
@@ -14,27 +13,27 @@ interface MeetingToastContainerProps {
     variant?: MeetingToastVariant;
     children: React.ReactNode;
     className?: string;
+    onClick?: () => void;
 }
 
 /**
  * Base container for meeting toast notifications with consistent styling
  */
-function MeetingToastContainer({ variant = "default", children, className }: MeetingToastContainerProps) {
-    const borderStyles = {
-        default: "border-(--meeting-surface-border)",
-        warning: "border-amber-500/40",
-        danger: "border-rose-500/40",
+function MeetingToastContainer({ variant = "default", children, className, onClick }: MeetingToastContainerProps) {
+    const accentStyles = {
+        default: "border-l-primary",
+        warning: "border-l-warning",
+        danger: "border-l-destructive",
     };
 
     return (
         <div
+            onClick={onClick}
             className={cn(
-                "flex items-center gap-3 px-4 py-3 min-w-80 max-w-[calc(100vw-2rem)]",
-                "bg-(--meeting-panel-bg) backdrop-blur-xl",
-                "border",
-                borderStyles[variant],
-                "rounded-(--meeting-radius-md)",
-                "shadow-lg",
+                "w-[calc(100vw-2rem)] max-w-[24rem] border border-(--meeting-surface-border) border-l-4",
+                "bg-(--meeting-panel-bg) backdrop-blur-xl px-3 py-2.5 text-(--meeting-text-default)",
+                "rounded-(--meeting-radius-md) shadow-(--meeting-shadow-md)",
+                accentStyles[variant],
                 className
             )}
         >
@@ -43,59 +42,77 @@ function MeetingToastContainer({ variant = "default", children, className }: Mee
     );
 }
 
-interface MeetingToastIconProps {
-    icon: LucideIcon;
-    variant?: "warning" | "danger";
-}
-
-/**
- * Icon component for meeting toast notifications with colored circle background
- */
-function MeetingToastIcon({ icon: Icon, variant = "warning" }: MeetingToastIconProps) {
-    const iconStyles = {
-        warning: {
-            bg: "bg-amber-500/20",
-            text: "text-amber-500",
-        },
-        danger: {
-            bg: "bg-rose-500/20",
-            text: "text-rose-400",
-        },
-    };
-
-    const styles = iconStyles[variant];
+function MeetingToastTextBlock({
+    title,
+    description,
+    meta,
+}: {
+    title?: string;
+    description?: string;
+    meta?: string;
+}) {
+    if (!title && !description && !meta) {
+        return null;
+    }
 
     return (
-        <div className={cn("size-8 rounded-full flex items-center justify-center shrink-0", styles.bg)}>
-            <Icon className={cn("size-4", styles.text)} aria-hidden="true" />
+        <div className="min-w-0">
+            {title && (
+                <p className="text-sm font-semibold leading-5 text-(--meeting-text-default)">
+                    {title}
+                </p>
+            )}
+            {description && (
+                <p className={cn("text-sm leading-5 text-(--meeting-text-secondary)", title ? "mt-0.5" : "")}>
+                    {description}
+                </p>
+            )}
+            {meta && (
+                <p className="mt-0.5 text-xs leading-4 text-(--meeting-text-muted)">
+                    {meta}
+                </p>
+            )}
         </div>
     );
 }
 
-interface MeetingToastDismissButtonProps {
-    onDismiss: () => void;
-}
-
-/**
- * Dismiss button (X) for meeting toast notifications
- */
-function MeetingToastDismissButton({ onDismiss }: MeetingToastDismissButtonProps) {
+function MeetingToastActionRow({ children }: { children: React.ReactNode }) {
     return (
-        <button
-            onClick={onDismiss}
-            className={cn(
-                "p-1 rounded-full shrink-0",
-                "text-(--meeting-text-muted) hover:text-(--meeting-text-secondary)",
-                "transition-colors duration-150 cursor-pointer"
-            )}
-            aria-label="Dismiss"
-        >
-            <X className="size-4" />
-        </button>
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap">
+            {children}
+        </div>
     );
 }
 
-type MeetingButtonVariant = "primary" | "secondary" | "danger";
+function MeetingActionToast({
+    variant,
+    title,
+    description,
+    className,
+    children,
+}: {
+    variant: MeetingToastVariant;
+    title: string;
+    description?: string;
+    className?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <MeetingToastContainer variant={variant} className={cn("max-w-[28rem]", className)}>
+            <div className="flex flex-col gap-3">
+                <MeetingToastTextBlock
+                    title={title}
+                    description={description}
+                />
+                <MeetingToastActionRow>
+                    {children}
+                </MeetingToastActionRow>
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+type MeetingButtonVariant = "primary" | "secondary" | "danger" | "danger-outline";
 
 interface MeetingToastActionButtonProps {
     label: string;
@@ -118,7 +135,11 @@ function MeetingToastActionButton({ label, onClick, variant = "primary" }: Meeti
             "border border-(--meeting-border-default)"
         ),
         danger: cn(
-            "bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-400 border border-red-500/20"
+            "bg-destructive text-on-destructive border border-destructive hover:bg-destructive-700"
+        ),
+        "danger-outline": cn(
+            "bg-destructive/10 border border-destructive/20 text-destructive",
+            "hover:bg-destructive/10"
         ),
     };
 
@@ -126,8 +147,9 @@ function MeetingToastActionButton({ label, onClick, variant = "primary" }: Meeti
         <button
             onClick={onClick}
             className={cn(
-                "px-3 py-1.5 text-sm font-medium rounded-lg shrink-0",
-                "transition-colors duration-150 cursor-pointer",
+                "min-w-[7.25rem] px-3 py-1.5 text-sm font-semibold rounded-(--button-radius) shrink-0",
+                "transition-colors duration-150 cursor-pointer outline-none",
+                "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-(--meeting-panel-bg)",
                 buttonStyles[variant]
             )}
         >
@@ -172,45 +194,19 @@ function ChatMessageToast({
     const formattedTime = formatTimestamp(message.timestamp);
 
     return (
-        <div
+        <MeetingToastContainer
+            variant="default"
             onClick={onClick}
             className={cn(
-                "flex items-start gap-3 p-3 w-80 max-w-[calc(100vw-2rem)]",
-                "bg-(--meeting-panel-bg) backdrop-blur-xl",
-                "border border-(--meeting-surface-border)",
-                "rounded-(--meeting-panel-radius)",
-                "shadow-lg cursor-pointer",
-                "transition-all duration-200",
-                "hover:scale-[1.02] hover:shadow-xl"
+                "cursor-pointer transition-colors duration-150 hover:bg-(--meeting-surface-secondary)"
             )}
         >
-            {/* Avatar */}
-            <Avatar
-                id={message.sender.userId.toString()}
-                name={message.sender.name}
-                sizeClass="size-10"
-                textSizeClass="text-sm"
-                imageUrl={null}
+            <MeetingToastTextBlock
+                title={`New message from ${message.sender.name}`}
+                description={message.message}
+                meta={formattedTime}
             />
-
-            {/* Content */}
-            <div className="flex-1 min-w-0">
-                {/* Header: Name & Time */}
-                <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <span className="text-sm font-semibold text-(--meeting-text-default) truncate">
-                        {message.sender.name}
-                    </span>
-                    <span className="text-xs text-(--meeting-text-muted) shrink-0">
-                        {formattedTime}
-                    </span>
-                </div>
-
-                {/* Message Preview */}
-                <p className="text-sm text-(--meeting-text-secondary) line-clamp-2">
-                    {message.message}
-                </p>
-            </div>
-        </div>
+        </MeetingToastContainer>
     );
 }
 
@@ -256,18 +252,22 @@ function SpeakingWhileMutedToast({
     onDismiss: () => void;
 }) {
     return (
-        <MeetingToastContainer variant="default">
-            <MeetingToastIcon icon={Mic} variant="warning" />
-            <span className="text-sm text-(--meeting-text-default) flex-1">
-                {t("toast.speakingWhileMuted.message")}
-            </span>
+        <MeetingActionToast
+            variant="warning"
+            title={t("toast.speakingWhileMuted.title", { ns: meetingNamespace })}
+            description={t("toast.speakingWhileMuted.description", { ns: meetingNamespace })}
+        >
             <MeetingToastActionButton
-                label={t("toast.speakingWhileMuted.unmute")}
+                label={t("toast.speakingWhileMuted.dismiss", { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t("toast.speakingWhileMuted.unmute", { ns: meetingNamespace })}
                 onClick={onUnmute}
                 variant="primary"
             />
-            <MeetingToastDismissButton onDismiss={onDismiss} />
-        </MeetingToastContainer>
+        </MeetingActionToast>
     );
 }
 
@@ -289,7 +289,6 @@ export function showMeetingOvertimeToast(t: TFunction, duration: string, onEndCa
                     toast.dismiss(toastId);
                     onEndCall();
                 }}
-                onDismiss={() => toast.dismiss(toastId)}
             />
         ),
         {
@@ -303,31 +302,23 @@ function MeetingOvertimeToast({
     t,
     duration,
     onEndCall,
-    onDismiss
 }: {
     t: TFunction;
     duration: string;
     onEndCall: () => void;
-    onDismiss: () => void;
 }) {
     return (
-        <MeetingToastContainer variant="danger">
-            <MeetingToastIcon icon={Timer} variant="danger" />
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-(--meeting-text-default)">
-                    {t("timer.overtimeToastTitle")}
-                </p>
-                <p className="text-xs text-(--meeting-text-secondary) mt-0.5 line-clamp-3">
-                    {t("timer.overtimeToastMessage", { duration })}
-                </p>
-            </div>
+        <MeetingActionToast
+            variant="danger"
+            title={t("timer.overtimeToastTitle", { ns: meetingNamespace })}
+            description={t("timer.overtimeToastMessage", { duration, ns: meetingNamespace })}
+        >
             <MeetingToastActionButton
-                label={t("footer.endCall")}
+                label={t("footer.endCall", { ns: meetingNamespace })}
                 onClick={onEndCall}
                 variant="danger"
             />
-            <MeetingToastDismissButton onDismiss={onDismiss} />
-        </MeetingToastContainer>
+        </MeetingActionToast>
     );
 }
 
@@ -356,7 +347,6 @@ export function showNoParticipantsToast(
                     toast.dismiss(toastId);
                     onLeave();
                 }}
-                onDismiss={() => toast.dismiss(toastId)}
             />
         ),
         {
@@ -371,38 +361,28 @@ function NoParticipantsToast({
     t,
     onKeepWaiting,
     onLeave,
-    onDismiss
 }: {
     t: TFunction;
     onKeepWaiting: () => void;
     onLeave: () => void;
-    onDismiss: () => void;
 }) {
     return (
-        <MeetingToastContainer variant="warning" className="flex-col">
-            {/* First Row: Icon + Message + Dismiss */}
-            <div className="flex items-center gap-3 w-full">
-                <MeetingToastIcon icon={UserX} variant="warning" />
-                <span className="text-sm text-(--meeting-text-default) flex-1">
-                    {t("modals.noParticipants.toastMessage")}
-                </span>
-                <MeetingToastDismissButton onDismiss={onDismiss} />
-            </div>
-
-            {/* Second Row: Action Buttons */}
-            <div className="flex items-center justify-end gap-2 w-full">
-                <MeetingToastActionButton
-                    label={t("modals.noParticipants.keepWaitingBtn")}
-                    onClick={onKeepWaiting}
-                    variant="primary"
-                />
-                <MeetingToastActionButton
-                    label={t("modals.noParticipants.leaveBtn")}
-                    onClick={onLeave}
-                    variant="danger"
-                />
-            </div>
-        </MeetingToastContainer>
+        <MeetingActionToast
+            variant="warning"
+            title={t("modals.noParticipants.toastTitle", { ns: meetingNamespace })}
+            description={t("modals.noParticipants.toastDescription", { ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t("modals.noParticipants.leaveBtn", { ns: meetingNamespace })}
+                onClick={onLeave}
+                variant="danger-outline"
+            />
+            <MeetingToastActionButton
+                label={t("modals.noParticipants.keepWaitingBtn", { ns: meetingNamespace })}
+                onClick={onKeepWaiting}
+                variant="primary"
+            />
+        </MeetingActionToast>
     );
 }
 
@@ -458,35 +438,22 @@ function EarlyJoinWarningToast({
     onDismiss: () => void;
 }) {
     return (
-        <MeetingToastContainer variant="warning" className="flex-col">
-            {/* First Row: Icon + Message + Dismiss */}
-            <div className="flex items-center gap-3 w-full">
-                <MeetingToastIcon icon={AlertTriangle} variant="warning" />
-                <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-(--meeting-text-default)">
-                        {t("earlyJoinWarning.title")}
-                    </p>
-                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
-                        {t("earlyJoinWarning.description", { scheduledTime })}
-                    </p>
-                </div>
-                <MeetingToastDismissButton onDismiss={onDismiss} />
-            </div>
-
-            {/* Second Row: Action Buttons */}
-            <div className="flex items-center justify-end gap-2 w-full">
-                <MeetingToastActionButton
-                    label={t("earlyJoinWarning.cancelBtn")}
-                    onClick={onDismiss}
-                    variant="secondary"
-                />
-                <MeetingToastActionButton
-                    label={t("earlyJoinWarning.continueBtn")}
-                    onClick={onContinue}
-                    variant="primary"
-                />
-            </div>
-        </MeetingToastContainer>
+        <MeetingActionToast
+            variant="warning"
+            title={t("earlyJoinWarning.title", { ns: meetingNamespace })}
+            description={t("earlyJoinWarning.description", { scheduledTime, ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t("earlyJoinWarning.cancelBtn", { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t("earlyJoinWarning.continueBtn", { ns: meetingNamespace })}
+                onClick={onContinue}
+                variant="primary"
+            />
+        </MeetingActionToast>
     );
 }
 
@@ -495,6 +462,398 @@ function EarlyJoinWarningToast({
  */
 export function dismissEarlyJoinWarningToast() {
     toast.dismiss("early-join-warning");
+}
+
+//#endregion
+
+//#region Switch Meeting Warning Toast
+
+/**
+ * Variant of the switch meeting warning toast.
+ *
+ * - "preCall": Warning when switching between meetings that are open but not in call
+ * - "activeCall": Warning when leaving an active call to join another meeting
+ */
+export type SwitchMeetingWarningVariant = "preCall" | "activeCall";
+
+/**
+ * Shows a confirmation toast when the user attempts to switch to a different meeting.
+ *
+ * This toast warns the user about the consequences of switching meetings:
+ * - **preCall**: "You'll leave that meeting and join this one instead."
+ * - **activeCall**: "You'll leave your current meeting before joining the other one."
+ *
+ * @param t - i18next translation function
+ * @param variant - Whether to show pre-call or active-call warning
+ * @param onConfirm - Callback when user confirms the switch
+ * @returns Toast ID that can be used to dismiss programmatically
+ *
+ * @see dismissSwitchMeetingWarningToast
+ */
+export function showSwitchMeetingWarningToast(
+    t: TFunction,
+    variant: SwitchMeetingWarningVariant,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <SwitchMeetingWarningToast
+                t={t}
+                variant={variant}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "switch-meeting-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function SwitchMeetingWarningToast({
+    t,
+    variant,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    variant: SwitchMeetingWarningVariant;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    const key = variant === "activeCall"
+        ? "switchMeetingWarning.activeCall"
+        : "switchMeetingWarning.preCall";
+    const toastVariant = variant === "activeCall" ? "danger" : "warning";
+    const confirmVariant = variant === "activeCall" ? "danger" : "primary";
+
+    return (
+        <MeetingActionToast
+            variant={toastVariant}
+            title={t(`${key}.title`, { ns: meetingNamespace })}
+            description={t(`${key}.description`, { ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t(`${key}.cancelLabel`, { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t(`${key}.confirmLabel`, { ns: meetingNamespace })}
+                onClick={onConfirm}
+                variant={confirmVariant}
+            />
+        </MeetingActionToast>
+    );
+}
+
+/**
+ * Programmatically dismisses the switch meeting warning toast.
+ *
+ * Use this to hide the confirmation toast without user action,
+ * for example when the meeting switch is no longer relevant.
+ *
+ * @see showSwitchMeetingWarningToast
+ */
+export function dismissSwitchMeetingWarningToast() {
+    toast.dismiss("switch-meeting-warning");
+}
+
+//#endregion
+
+//#region Low Bandwidth Warning Toast
+
+/**
+ * Toast notification for when network is below thresholds but policy is 'warn'.
+ * Shows a confirmation flow: user can acknowledge and proceed, or cancel.
+ */
+export function showLowBandwidthWarningToast(
+    t: TFunction,
+    onContinue: () => void,
+) {
+    return toast.custom(
+        (toastId) => (
+            <LowBandwidthWarningToast
+                t={t}
+                onContinue={() => {
+                    toast.dismiss(toastId);
+                    onContinue();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "low-bandwidth-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function LowBandwidthWarningToast({
+    t,
+    onContinue,
+    onDismiss,
+}: {
+    t: TFunction;
+    onContinue: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingActionToast
+            variant="warning"
+            title={t("networkWarning.title", { ns: meetingNamespace })}
+            description={t("networkWarning.description", { ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t("networkWarning.cancelBtn", { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t("networkWarning.continueBtn", { ns: meetingNamespace })}
+                onClick={onContinue}
+                variant="primary"
+            />
+        </MeetingActionToast>
+    );
+}
+
+export function dismissLowBandwidthWarningToast() {
+    toast.dismiss("low-bandwidth-warning");
+}
+
+//#endregion
+
+//#region Participant Joined Toast
+
+/**
+ * Toast notification shown when the other participant joins while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantJoinedToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantJoinedToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-joined-toast",
+            duration: MEETING_CONST.PARTICIPANT_JOINED_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantJoinedToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="default">
+            <MeetingToastTextBlock
+                title={t("toast.participantJoined.message", { name: participantName, ns: meetingNamespace })}
+            />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region Participant Left Toast
+
+/**
+ * Toast notification shown when the other participant leaves while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantLeftToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantLeftToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-left-toast",
+            duration: MEETING_CONST.PARTICIPANT_LEFT_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantLeftToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning">
+            <MeetingToastTextBlock
+                title={t("toast.participantLeft.message", { name: participantName, ns: meetingNamespace })}
+            />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region Refresh Confirmation Toast
+
+/**
+ * Toast notification for confirming page refresh during an active call.
+ * Shows role-based warnings and confirmation buttons.
+ */
+export function showRefreshConfirmationToast(
+    t: TFunction,
+    isDoctor: boolean,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <RefreshConfirmationToast
+                t={t}
+                isDoctor={isDoctor}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "refresh-confirmation",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function RefreshConfirmationToast({
+    t,
+    isDoctor,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    isDoctor: boolean;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    const roleKey = isDoctor ? "doctor" : "patient";
+    const toastVariant = isDoctor ? "danger" : "warning";
+    const confirmVariant = isDoctor ? "danger" : "primary";
+
+    return (
+        <MeetingActionToast
+            variant={toastVariant}
+            title={t(`reloadWarning.${roleKey}.title`, { ns: meetingNamespace })}
+            description={t(`reloadWarning.${roleKey}.description`, { ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t(`reloadWarning.${roleKey}.cancelLabel`, { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t(`reloadWarning.${roleKey}.confirmLabel`, { ns: meetingNamespace })}
+                onClick={onConfirm}
+                variant={confirmVariant}
+            />
+        </MeetingActionToast>
+    );
+}
+
+/**
+ * Dismiss the refresh confirmation toast
+ */
+export function dismissRefreshConfirmationToast() {
+    toast.dismiss("refresh-confirmation");
+}
+
+//#endregion
+
+//#region End Call Confirmation Toast
+
+/**
+ * Toast notification for confirming end call from minimized view.
+ * Only shown when user is in an active call (CALL_ROOM phase).
+ */
+export function showEndCallConfirmationToast(
+    t: TFunction,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <EndCallConfirmationToast
+                t={t}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "end-call-confirmation",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function EndCallConfirmationToast({
+    t,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingActionToast
+            variant="danger"
+            title={t("window.endCallConfirmation.title", { ns: meetingNamespace })}
+            description={t("window.endCallConfirmation.description", { ns: meetingNamespace })}
+        >
+            <MeetingToastActionButton
+                label={t("window.endCallConfirmation.cancelLabel", { ns: meetingNamespace })}
+                onClick={onDismiss}
+                variant="secondary"
+            />
+            <MeetingToastActionButton
+                label={t("window.endCallConfirmation.confirmLabel", { ns: meetingNamespace })}
+                onClick={onConfirm}
+                variant="danger"
+            />
+        </MeetingActionToast>
+    );
+}
+
+/**
+ * Dismiss the end call confirmation toast
+ */
+export function dismissEndCallConfirmationToast() {
+    toast.dismiss("end-call-confirmation");
 }
 
 //#endregion

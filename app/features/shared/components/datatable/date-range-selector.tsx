@@ -354,7 +354,7 @@ export function DateRangeSelector({
                                     key={suggestion.label}
                                     onClick={() => handleSuggestionClick(suggestion)}
                                     className={cn(
-                                        "text-[13px] text-default cursor-pointer rounded px-3 py-2",
+                                        "text-sm-m text-default cursor-pointer rounded px-3 py-2",
                                         "hover:bg-primary-50",
                                         isSuggestionActive(suggestion) &&
                                             "bg-primary-50 text-primary font-medium"
@@ -371,7 +371,7 @@ export function DateRangeSelector({
                         {/* Custom Range Toggle */}
                         <div
                             onClick={() => setIsCustomRangeExpanded(!isCustomRangeExpanded)}
-                            className="text-[13px] text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between"
+                            className="text-sm-m text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between"
                         >
                             <span>Custom Range</span>
                             {isCustomRangeExpanded ? (
@@ -444,7 +444,7 @@ export function DateRangeSelector({
                                         key={sortOption.value}
                                         onClick={() => setInternalSort(sortOption.value)}
                                         className={cn(
-                                            "text-[13px] cursor-pointer rounded px-3 py-2 flex items-center gap-2 flex-1 justify-center",
+                                            "text-sm-m cursor-pointer rounded px-3 py-2 flex items-center gap-2 flex-1 justify-center",
                                             "hover:bg-neutral-50",
                                             internalSort === sortOption.value &&
                                                 "bg-primary-50 text-primary",

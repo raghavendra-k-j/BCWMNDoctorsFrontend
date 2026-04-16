@@ -20,6 +20,8 @@ export function buildConsultationDetailsPrompt(options: {
     return `
 Extract consultation details into this exact JSON structure:
 {
+    "noVoiceDetected": false,
+    "contentMismatch": false,
     "clinicalCategoryId": "string | null (match one of: ${clinicalCategoriesList}) | null",
     "apptTypeId": "string | null (match one of: ${apptTypesList}) | null",
     "consultationModeValue": "string | null (match one of: ${consultationModesList}) | null",

@@ -14,12 +14,17 @@ import { useTranslation } from "react-i18next";
 import { usePrescriptionMetaData } from "./metadata-context";
 import type { PrescriptionEditable } from "./models";
 import { PrescriptionDataContext, PrescriptionDataStore, usePrescriptionDataStore } from "./store";
-import { fmtPrescriptionDuration } from "./upsert/transcription-util";
 import { PrescriptionUpsertModel } from "./upsert/upsert-view";
 
 //Root component for the prescription view
 // Code Review: COMPLETED
-export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
+export function PrescriptionView({
+    store,
+    emptyDescription,
+}: {
+    store: PrescriptionDataStore;
+    emptyDescription?: string;
+}) {
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
     // Load data when the component mounts
     useEffect(() => {
@@ -31,7 +36,7 @@ export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
 
     return (
         <PrescriptionDataContext.Provider value={store}>
-            <PrescriptionTable />
+            <PrescriptionTable emptyDescription={emptyDescription} />
             {/* Edit Modal */}
             <Observer>
                 {() => {
@@ -44,6 +49,7 @@ export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
                             onClose={() => store.closeUpsertModal()}
                             onSave={(data: PrescriptionEditable, isEdit: boolean) => store.upsertPrescription(data, isEdit)}
                             onCommitQueue={(items: PrescriptionEditable[]) => store.commitQueueItems(items)}
+                            onUnsavedChangesChange={(hasUnsavedChanges) => store.setDraftUnsavedChanges(hasUnsavedChanges)}
                         />
                     );
                 }}
@@ -55,7 +61,7 @@ export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
 
 //Prescription Content Component
 // Code Review: COMPLETED
-function PrescriptionTable() {
+function PrescriptionTable({ emptyDescription }: { emptyDescription?: string }) {
     const store = usePrescriptionDataStore();
     const { t } = usePrescriptionMetaData();
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -101,38 +107,11 @@ function PrescriptionTable() {
             width: { kind: "auto", whitespace: "nowrap", max: 250 },
         },
         {
-            id: "whenToTake",
-            headerRenderFn: () => t("dataListLabels.whenToTake", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={p.intakeTime?.label || ""}
-                label={t("dataListLabels.whenToTake", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
             id: "frequency",
             headerRenderFn: () => t("dataListLabels.frequency", { ns: medicalPrescriptionNamespace }),
             cellRenderFn: (p) => <OverflowCell
                 text={p.frequency}
                 label={t("dataListLabels.frequency", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
-            id: "duration",
-            headerRenderFn: () => t("dataListLabels.duration", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={fmtPrescriptionDuration(p.duration, p.durationUnit)}
-                label={t("dataListLabels.duration", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
-            id: "instructions",
-            headerRenderFn: () => t("dataListLabels.instructions", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={p.instructions}
-                label={t("dataListLabels.instructions", { ns: medicalPrescriptionNamespace })}
             />,
             width: { kind: "auto", whitespace: "nowrap", max: 250 },
         },
@@ -165,7 +144,7 @@ function PrescriptionTable() {
         <>
             <Observer>
                 {() => {
-                    const emptyDescription = store.emptyStateMessage || t("dataListLabels.noDataFound", { ns: medicalPrescriptionNamespace });
+                    const resolvedEmptyDescription = emptyDescription || store.emptyStateMessage || t("dataListLabels.noDataFound", { ns: medicalPrescriptionNamespace });
                     return (
                         <DataTable
                             onRowClick={(p) => !store.readOnly && store.openEditModal(p)}
@@ -176,20 +155,26 @@ function PrescriptionTable() {
                             isLoaded={() => store.loadState.isLoaded}
                             getError={() => store.loadState.error}
                             getData={() => store.editableList}
-                            emptyRenderFn={() => <DataTableEmpty description={emptyDescription} />}
+                            emptyRenderFn={() => (
+                                <div className="flex min-h-[18rem] w-full items-center justify-center">
+                                    <DataTableEmpty messsage={resolvedEmptyDescription} hideIcon />
+                                </div>
+                            )}
                             loadingRenderFn={() => <DataTableLoader />}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);
                                 return (
-                                    <DataTableError
-                                        message={appError.message}
-                                        description={appError.description}
-                                        appError={appError}
-                                        retryOptions={{
-                                            label: t("actions.retry", { ns: baseNamespace }),
-                                            onRetry: () => store.loadData(),
-                                        }}
-                                    />
+                                    <div className="flex min-h-[18rem] w-full items-center justify-center">
+                                        <DataTableError
+                                            message={appError.message}
+                                            description={appError.description}
+                                            appError={appError}
+                                            retryOptions={{
+                                                label: t("actions.retry", { ns: baseNamespace }),
+                                                onRetry: () => store.loadData(),
+                                            }}
+                                        />
+                                    </div>
                                 );
                             }} />
                     );

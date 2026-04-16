@@ -17,6 +17,7 @@ import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/domain/common/const/
 import ReCAPTCHA from "react-google-recaptcha";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
+const DISABLE_CAPTCHA = import.meta.env.VITE_DISABLE_CAPTCHA === "true";
 
 const pageVariants = {
     initial: { opacity: 0, y: 10 },
@@ -84,12 +85,24 @@ function IdentifierInput() {
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
     const recaptchaRef = useRef<ReCAPTCHA>(null);
+    const captchaWrapperRef = useRef<HTMLDivElement>(null);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
     const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
 
+    useEffect(() => {
+        const el = captchaWrapperRef.current;
+        if (!el) return;
+        const observer = new ResizeObserver(() => {
+            const scale = Math.min(el.offsetWidth / 304, 1);
+            el.style.setProperty("--rc-scale", String(scale));
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!captchaToken) return;
+        if (!DISABLE_CAPTCHA && !captchaToken) return;
         await store.submitIdentifier();
         recaptchaRef.current?.reset();
         setCaptchaToken(null);
@@ -122,14 +135,16 @@ function IdentifierInput() {
                 />
 
                 {/* reCAPTCHA */}
-                <div className="flex justify-center">
-                    <ReCAPTCHA
-                        ref={recaptchaRef}
-                        sitekey={RECAPTCHA_SITE_KEY}
-                        onChange={setCaptchaToken}
-                        onExpired={() => setCaptchaToken(null)}
-                    />
-                </div>
+                {!DISABLE_CAPTCHA && (
+                    <div className="flex justify-center">
+                        <ReCAPTCHA
+                            ref={recaptchaRef}
+                            sitekey={RECAPTCHA_SITE_KEY}
+                            onChange={setCaptchaToken}
+                            onExpired={() => setCaptchaToken(null)}
+                        />
+                    </div>
+                )}
 
                 <Observer>
                     {() => (
@@ -137,7 +152,7 @@ function IdentifierInput() {
                             type="submit"
                             className="w-full"
                             loading={store.isLoading}
-                            disabled={!captchaToken || store.isLoading}
+                            disabled={(!DISABLE_CAPTCHA && !captchaToken) || store.isLoading}
                         >
                             Continue
                             {!store.isLoading && <ArrowRight className="size-4" />}
@@ -165,10 +180,14 @@ function MethodSelection() {
                 Change Number
             </Button>
 
-            <AuthCardHeader
-                title={t("forgotPassword.unified.selectMethodTitle")}
-                description={t("forgotPassword.unified.selectMethodDescription")}
-            />
+            <Observer>
+                {() => (
+                    <AuthCardHeader
+                        title={t("forgotPassword.unified.selectMethodTitle")}
+                        description={t("forgotPassword.unified.selectMethodDescription", { identifier: store.maskedIdentifier || store.identifierField.value })}
+                    />
+                )}
+            </Observer>
 
             <div className="space-y-3 mt-4">
                 <Button
@@ -232,7 +251,8 @@ function OtpInput() {
                 {/* Resend countdown */}
                 <Observer>
                     {() => (
-                        <div className="flex justify-end">
+                        <div className="flex items-center gap-1">
+                            <span className="text-sm text-muted-foreground">Didn't receive code?</span>
                             {store.maxResendAttemptsReached ? (
                                 <span className="text-sm text-destructive">
                                     Maximum resend attempts reached
@@ -248,7 +268,7 @@ function OtpInput() {
                                 </button>
                             ) : (
                                 <span className="text-sm text-muted-foreground">
-                                    OTP expires in {formatOtpTimer(store.resendCountdown)}
+                                    Resend in {formatOtpTimer(store.resendCountdown)}
                                 </span>
                             )}
                         </div>
@@ -307,6 +327,7 @@ function ResetPasswordForm() {
                     label={t("forgotPassword.unified.confirmPasswordLabel")}
                     placeholder={t("forgotPassword.unified.confirmPasswordPlaceholder")}
                     field={store.confirmPasswordField}
+                    onPaste={(e) => e.preventDefault()}
                 />
 
                 <Observer>
@@ -327,6 +348,14 @@ function SuccessView() {
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
     const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
+    const identifier = store.identifierField.value;
+
+    const handleBackToLogin = () => {
+        const url = identifier
+            ? `${loginRoute}?identifier=${encodeURIComponent(identifier)}`
+            : loginRoute;
+        navigate(url);
+    };
 
     return (
         <div className="w-full max-w-[400px] mx-auto text-center">
@@ -347,7 +376,7 @@ function SuccessView() {
             />
 
             <div className="mt-8">
-                <Button className="w-full" onClick={() => navigate(loginRoute)}>
+                <Button className="w-full" onClick={handleBackToLogin}>
                     {t("forgotPassword.unified.backToLogin")}
                 </Button>
             </div>

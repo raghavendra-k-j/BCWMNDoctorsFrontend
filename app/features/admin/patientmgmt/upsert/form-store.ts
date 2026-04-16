@@ -9,7 +9,7 @@ import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-it
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
-import { addYears, differenceInMonths, differenceInYears } from 'date-fns';
+import { addYears, differenceInMonths, differenceInYears, subMonths, subYears } from 'date-fns';
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -129,11 +129,36 @@ export class PatientFormStore {
                     return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is Required" });
                 }
 
+                const selectedDate = new Date(val);
+                selectedDate.setHours(0, 0, 0, 0);
+
+                // Restriction 1: Registration year must be after 2000
+                if (selectedDate.getFullYear() <= 2000) {
+                    return this.t('field_registration_date_validation_min_year', { ns: patientManagementNamespace, defaultValue: "Registration year must be after 2000" });
+                }
+
+                // Restriction 2: Registration date cannot be before they were born
+                let birthDate: Date | null = null;
+                if (this.dob.value) {
+                    birthDate = new Date(this.dob.value);
+                } else if (this.age.value) {
+                    const ageYears = parseInt(this.age.value) || 0;
+                    const ageMonths = parseInt(this.ageMonths.value) || 0;
+                    // birthDate = subMonths(subYears(new Date(), ageYears), ageMonths)
+                    birthDate = subYears(new Date(), ageYears);
+                    birthDate = subMonths(birthDate, ageMonths);
+                }
+
+                if (birthDate) {
+                    birthDate.setHours(0, 0, 0, 0);
+                    if (selectedDate < birthDate) {
+                        return this.t('field_registration_date_validation_before_birth', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be before patient's birth date" });
+                    }
+                }
+
                 // Check if date is in the future
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const selectedDate = new Date(val);
-                selectedDate.setHours(0, 0, 0, 0);
 
                 if (selectedDate > today) {
                     return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
@@ -277,18 +302,22 @@ export class PatientFormStore {
         });
 
         // Husband Details
-        this.husbandName = this.form.field<string>("husbandName", "", {
-            validator: buildFullNameValidator({
-                label: this.t('field_husband_name_label', { ns: patientManagementNamespace }),
-                required: () => false
-            }),
-        });
         this.husbandOccupation = this.form.field<string>("husbandOccupation", "", {
             validator: buildOccupationValidator({
                 label: this.t('field_husband_occupation_label', { ns: patientManagementNamespace }),
             }),
         });
         this.husbandBloodType = this.form.field<BloodType | null>("husbandBloodGroup", null);
+
+        this.husbandName = this.form.field<string>("husbandName", "", {
+            validator: (val) => {
+                const isMandatory = !!this.husbandOccupation.value?.trim() || !!this.husbandBloodType.value;
+                return buildFullNameValidator({
+                    label: this.t('field_husband_name_label', { ns: patientManagementNamespace }),
+                    required: () => isMandatory
+                })(val);
+            },
+        });
 
         // Medical Fields
         this.bloodType = this.form.field<BloodType | null>("bloodGroup", null);
@@ -341,28 +370,28 @@ export class PatientFormStore {
         this.salutation = this.form.field<string | null>("salutation", "Ms");
         this.regMode = this.form.field<string | null>("regMode", this.parentStore.isSelfRegistration ? "Online" : null);
 
-        this.authorize = this.form.field<boolean>("authorize", false);
-        this.agree = this.form.field<boolean>("agree", false);
+        this.authorize = this.form.field<boolean>("authorize", false, {
+            validator: (val) => {
+                if (this.parentStore.isSelfRegistration && !val) {
+                    return this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
+                }
+                return null;
+            }
+        });
+        this.agree = this.form.field<boolean>("agree", false, {
+            validator: (val) => {
+                if (this.parentStore.isSelfRegistration && !val) {
+                    return this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
+                }
+                return null;
+            }
+        });
         this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
 
         // OTP
         this.mobileOtp = this.form.field<string>("mobileOtp", "");
         this.emailOtp = this.form.field<string>("emailOtp", "");
 
-        // Form-level validator: require consents for self-registration
-        this.form.addFormValidator(() => {
-            if (this.parentStore.isSelfRegistration) {
-                const errors: Record<string, string> = {};
-                if (!this.authorize.value) {
-                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
-                }
-                if (!this.agree.value) {
-                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
-                }
-                return Object.keys(errors).length ? errors : null;
-            }
-            return null;
-        });
     }
     //endregion
 
@@ -442,6 +471,57 @@ export class PatientFormStore {
                 this.registrationTime.validate();
             }
         );
+
+        // Re-validate registrationDate when DOB or Age changes
+        reaction(
+            () => ({
+                dob: this.dob.value,
+                age: this.age.value,
+                ageMonths: this.ageMonths.value
+            }),
+            () => {
+                this.registrationDate.validate();
+            }
+        );
+
+        // Auto-set salutation to "Mrs" when marital status is anything other than "Single"
+        reaction(
+            () => this.maritalStatus.value,
+            (maritalStatus) => {
+                if (this.parentStore.initDataState.isLoading) return;
+
+                if (maritalStatus) {
+                    if (maritalStatus.toLowerCase() === "single") {
+                        this.salutation.set("Ms");
+                    } else {
+                        this.salutation.set("Mrs");
+                    }
+                }
+            }
+        );
+
+        // Re-validate husbandName when occupation or blood group changes
+        reaction(
+            () => ({
+                occupation: this.husbandOccupation.value,
+                bloodType: this.husbandBloodType.value
+            }),
+            () => {
+                this.husbandName.validate();
+            }
+        );
+
+        // Re-validate emergency contact group when any of its fields change
+        reaction(
+            () => ({
+                name: this.emergencyContactName.value,
+                relationship: this.emergencyContactRelationship.value,
+                phone: this.emergencyContactPhone.value
+            }),
+            () => {
+                this.parentStore.validateEmergencyContactGroup();
+            }
+        );
     }
     //endregion
 
@@ -468,7 +548,7 @@ export class PatientFormStore {
         if (age < 10 && age >= 5) {
             return "Age is below 10 years. Please verify before proceeding.";
         }
-        if (age > 90) {
+        if (age > 90 && age <= 100) {
             return "Age is above 90 years. Please verify before proceeding.";
         }
         return null;
@@ -603,6 +683,11 @@ export class PatientFormStore {
         }
         if (!this.phone.value?.trim()) {
             emptyFields.push(t('field_primary_phone_label', { ns: patientManagementNamespace, defaultValue: 'Phone Number' }));
+        }
+
+        const isHusbandNameMandatory = !!this.husbandOccupation.value?.trim() || !!this.husbandBloodType.value;
+        if (isHusbandNameMandatory && !this.husbandName.value?.trim()) {
+            emptyFields.push(t('field_husband_name_label', { ns: patientManagementNamespace, defaultValue: 'Husband/Partner Name' }));
         }
 
         // Address

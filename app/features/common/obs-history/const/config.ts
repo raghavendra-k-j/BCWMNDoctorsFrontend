@@ -5,20 +5,12 @@
  * To modify options in the future, simply update this file.
  */
 
+import { MODE_OF_CONCEPTION_OPTIONS } from "@/domain/common/const/common-const";
+
 /**
- * Conception Method options
+ * Conception Method options - re-exported from centralized const
  */
-export const CONCEPTION_METHOD_OPTIONS = [
-  "Nil",
-  "Natural",
-  "Barrier",
-  "Cu-T",
-  "IUD(Mirena)",
-  "Implant",
-  "Injectables",
-  "OCP",
-  "Sterilization"
-] as const;
+export const CONCEPTION_METHOD_OPTIONS = MODE_OF_CONCEPTION_OPTIONS;
 
 /**
  * Mode of Delivery options
@@ -31,6 +23,14 @@ export const MODE_OF_DELIVERY_OPTIONS = [
   "Pre-term CS",
   "Pre-term Vaginal Del",
   "LSCS"
+] as const;
+
+/**
+ * Mode of Termination options
+ */
+export const MODE_OF_TERMINATION_OPTIONS = [
+  "Medical Termination",
+  "Surgical Termination"
 ] as const;
 
 /**

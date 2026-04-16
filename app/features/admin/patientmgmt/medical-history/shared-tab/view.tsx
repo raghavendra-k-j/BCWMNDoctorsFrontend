@@ -3,12 +3,24 @@ import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-his
 import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { RecordButton } from "@/features/transcribe";
-import { useConfirmDialog } from "@/ui/components/alert-dialog";
+import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
+import { medHistoryNamespace } from "@/i18n/namespaces";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogMedia,
+    AlertDialogTitle,
+} from "@/ui/components/alert-dialog/alert-dialog";
+import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
+import { AlertTriangle } from "lucide-react";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
@@ -20,11 +32,19 @@ import { TableFooter } from "./table-footer";
 export function SharedMedicalHistoryView({
     store,
     tabConfig,
-    showHeader = true
+    showHeader = true,
+    recordButtonRef,
+    onRecordingStatusChange,
+    onRecordingCompletionChange,
+    onRecordingErrorChange,
 }: {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
     showHeader?: boolean;
+    recordButtonRef?: MutableRefObject<RecordButtonRef | null>;
+    onRecordingStatusChange?: (status: RecordButtonStatus) => void;
+    onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void;
+    onRecordingErrorChange?: (error: AppError | null) => void;
 }) {
     
     useEffect(() => {
@@ -54,7 +74,16 @@ export function SharedMedicalHistoryView({
                             return <ErrorView appError={appError!} />;
                         }
                         case DataStatus.LOADED: {
-                            return <TableContainer tabConfig={tabConfig} showHeader={showHeader} />;
+                            return (
+                                <TableContainer
+                                    tabConfig={tabConfig}
+                                    showHeader={showHeader}
+                                    recordButtonRef={recordButtonRef}
+                                    onRecordingStatusChange={onRecordingStatusChange}
+                                    onRecordingCompletionChange={onRecordingCompletionChange}
+                                    onRecordingErrorChange={onRecordingErrorChange}
+                                />
+                            );
                         }
                         default:
                             return null;
@@ -73,10 +102,16 @@ function LoaderView() {
 
 function ErrorView({ appError }: { appError: AppError }) {
     const store = useSharedMedicalHistoryStore();
-    return (<PageError
-        error={appError}
-        onRetry={() => store.loadInitData()}
-    />);
+    return (
+        <div className="w-full h-full flex">
+            <Center className="w-full h-full p-8">
+                <PageError
+                    error={appError}
+                    onRetry={() => store.loadInitData()}
+                />
+            </Center>
+        </div>
+    );
 }
 
 
@@ -113,19 +148,14 @@ function ToggleButton({
 
 function NoDataToggle() {
     const store = useSharedMedicalHistoryStore();
-    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+    const { t } = useTranslation(medHistoryNamespace);
+    const [showConfirm, setShowConfirm] = useState(false);
 
-    const handleNoClick = async () => {
+    const handleNoClick = () => {
         if (store.readOnly) return;
         if (store.noDataAnswer === NoDataAnswer.YES && store.selectedCount > 0) {
-            const confirmed = await confirm({
-                title: "Clear all entered data?",
-                description: `You have ${store.selectedCount} ${store.selectedCount === 1 ? "item" : "items"} filled in. Selecting "No" will clear all entered data. Are you sure you want to continue?`,
-                confirmLabel: "Yes, clear data",
-                cancelLabel: "Cancel",
-                variant: "destructive",
-            });
-            if (!confirmed) return;
+            setShowConfirm(true);
+            return;
         }
         store.setNoDataAnswer(NoDataAnswer.NO);
     };
@@ -154,7 +184,76 @@ function NoDataToggle() {
                     </div>
                 )}
             </Observer>
-            <ConfirmDialogComponent />
+
+            <AlertDialog open={showConfirm} onOpenChange={(open) => !open && setShowConfirm(false)}>
+                <AlertDialogContent
+                    className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+                    style={{ borderRadius: "var(--dialog-border-radius)" }}
+                >
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                        <div className="px-5 pt-6 pb-5">
+                            <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                                <AlertDialogMedia
+                                    className="relative"
+                                    style={{
+                                        width: "var(--dialog-status-icon-size)",
+                                        height: "var(--dialog-status-icon-size)",
+                                        borderRadius: "var(--dialog-status-icon-radius)",
+                                        backgroundColor: "var(--color-warning-100)",
+                                    }}
+                                >
+                                    <AlertTriangle
+                                        className="relative"
+                                        style={{
+                                            color: "var(--color-warning-600)",
+                                            width: "var(--dialog-status-icon-inner-size)",
+                                            height: "var(--dialog-status-icon-inner-size)",
+                                        }}
+                                    />
+                                </AlertDialogMedia>
+
+                                <AlertDialogTitle
+                                    style={{
+                                        fontSize: "var(--dialog-title-font-size)",
+                                        fontWeight: "var(--dialog-title-font-weight)",
+                                        lineHeight: "var(--dialog-title-line-height)",
+                                    }}
+                                >
+                                    {t("clearDataDialog.title")}
+                                </AlertDialogTitle>
+
+                                <AlertDialogDescription
+                                    className="text-secondary"
+                                    style={{
+                                        fontSize: "var(--dialog-body-font-size)",
+                                        lineHeight: "var(--dialog-body-line-height)",
+                                    }}
+                                >
+                                    {t("clearDataDialog.description", { count: store.selectedCount })}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                        </div>
+                    </div>
+
+                    <AlertDialogFooter
+                        className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+                        style={{ backgroundColor: "var(--dialog-footer-bg)" }}
+                    >
+                        <Button variant="outline" onClick={() => setShowConfirm(false)}>
+                            {t("clearDataDialog.cancel")}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                store.setNoDataAnswer(NoDataAnswer.NO);
+                                setShowConfirm(false);
+                            }}
+                        >
+                            {t("clearDataDialog.confirm")}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
     );
 }
@@ -185,10 +284,24 @@ function QuestionRow() {
     );
 }
 
-
-function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig<MedicalHistoryTab>, showHeader: boolean }) {
+function TableContainer({
+    tabConfig,
+    showHeader,
+    recordButtonRef,
+    onRecordingStatusChange,
+    onRecordingCompletionChange,
+    onRecordingErrorChange,
+}: {
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>,
+    showHeader: boolean,
+    recordButtonRef?: MutableRefObject<RecordButtonRef | null>,
+    onRecordingStatusChange?: (status: RecordButtonStatus) => void,
+    onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void,
+    onRecordingErrorChange?: (error: AppError | null) => void,
+}) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+
     return (
         <div className="flex flex-col flex-1 h-full">
             <Observer>
@@ -211,11 +324,15 @@ function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig
                                 (store.showTable && !store.readOnly) ? (
                                     <RecordButton
                                         key={store.category.value}
-                                        prompt={() => store.getTranscriptionPrompt()}
-                                        onResult={(e) => store.handleTranscriptionResult(e)}
-                                    />
-                                ) : null
-                            }
+                                        ref={recordButtonRef}
+                                    prompt={() => store.getTranscriptionPrompt()}
+                                    onResult={(e) => store.handleTranscriptionResult(e)}
+                                    onStatusChange={onRecordingStatusChange}
+                                    onCompletionChange={onRecordingCompletionChange}
+                                    onTranscriptionError={({ error }) => onRecordingErrorChange?.(error)}
+                                />
+                            ) : null
+                    }
                         />
                     );
                 }}
@@ -332,7 +449,13 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         return (
                             <TextArea
                                 value={item.textValue}
-                                onChange={(value) => !store.readOnly && item.setValue(value)}
+                                onChange={(value) => {
+                                    if (store.readOnly) {
+                                        return;
+                                    }
+
+                                    item.setValue(value);
+                                }}
                                 placeholder="Enter text"
                                 minRows={1}
                                 disabled={store.readOnly}
@@ -344,7 +467,13 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         <Select<MedHistoryMasterOptionItem>
                             options={item.visibleOptions}
                             value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
-                            onChange={(value) => !store.readOnly && item.setValue(value)}
+                            onChange={(value) => {
+                                if (store.readOnly) {
+                                    return;
+                                }
+
+                                item.setValue(value);
+                            }}
                             getLabel={(opt) => opt.name}
                             getValue={(opt) => opt.medHistoryMasterOptionId}
                             placeholder={item.noOptionLabel ?? "Select Option"}
@@ -352,6 +481,8 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                             clearOptionLabel={item.noOptionLabel ?? "Select Option"}
                             clearOptionPosition={item.noOptionPosition ?? "TOP"}
                             disabled={store.readOnly}
+                            warningMessage={item.unresolvedVoiceMessage}
+                            onDismissWarning={() => item.dismissUnresolvedVoiceOption()}
                         />
                     );
                 }}
@@ -367,7 +498,13 @@ function SinceCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextInput
                     value={item.since}
-                    onChange={(value) => !store.readOnly && item.setSince(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setSince(value);
+                    }}
                     placeholder={store.columnConfig.sinceLabel || "Since"}
                     disabled={!item.isSelected || store.readOnly}
                 />)}
@@ -383,7 +520,13 @@ function NotesCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextArea
                     value={item.notes}
-                    onChange={(value) => !store.readOnly && item.setNotes(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setNotes(value);
+                    }}
                     placeholder="Notes"
                     minRows={1}
                     maxRows={4}
@@ -403,7 +546,13 @@ function RiskCell({ item }: { item: MedicalHistoryEditable }) {
                     <div className="flex items-center justify-center h-full w-full">
                         <Checkbox
                             checked={item.isRisk.isTrue}
-                            onChange={() => !store.readOnly && item.toggleRisk()}
+                            onChange={() => {
+                                if (store.readOnly) {
+                                    return;
+                                }
+
+                                item.toggleRisk();
+                            }}
                             disabled={!item.isSelected || store.readOnly}
                         />
                     </div>
@@ -420,7 +569,13 @@ function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextArea
                     value={item.planOfManagement}
-                    onChange={(value) => !store.readOnly && item.setPlanOfManagement(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setPlanOfManagement(value);
+                    }}
                     placeholder="Plan of management"
                     minRows={1}
                     maxRows={4}

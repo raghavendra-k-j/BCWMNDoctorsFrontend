@@ -1,4 +1,5 @@
 import { Bool3 } from "@/core/utils/bool3";
+import { medHistoryNamespace } from "@/i18n/namespaces";
 import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { MedHistoryMasterListItem, MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
@@ -7,6 +8,7 @@ import type { PatientMedHistoryItem } from "@/domain/medical-history/models/pati
 import { getMedicalHistoryUpsertPolicy } from "@/domain/medical-history/services/patient-med-history-service";
 import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import { computed, makeObservable, observable, runInAction } from "mobx";
+import i18n from "@/i18n/i18n";
 
 export class MedicalHistoryEditable {
     readonly patientMedicalHistoryId: string | null;
@@ -27,7 +29,12 @@ export class MedicalHistoryEditable {
     isRisk: Bool3;
     notes: string;
     planOfManagement: string;
+    /** True when the user added this item manually via the footer search bar */
     isManuallyAdded: boolean;
+    /** Non-null when voice transcription recognized this item but couldn't match a subtype option; blocks save until resolved */
+    unresolvedVoiceOption: string | null;
+    /** True when voice transcription flagged this item — makes it visible in the main list even if not default/selected */
+    isVoiceFlaggedVisible: boolean;
 
     constructor({
         patientMedicalHistoryId,
@@ -82,6 +89,8 @@ export class MedicalHistoryEditable {
         this.notes = notes;
         this.planOfManagement = planOfManagement;
         this.isManuallyAdded = false;
+        this.unresolvedVoiceOption = null;
+        this.isVoiceFlaggedVisible = false;
         makeObservable(this, {
             selectedOptionIds: observable.shallow,
             textValue: observable.ref,
@@ -90,8 +99,13 @@ export class MedicalHistoryEditable {
             notes: observable.ref,
             planOfManagement: observable.ref,
             isManuallyAdded: observable.ref,
+            unresolvedVoiceOption: observable.ref,
+            isVoiceFlaggedVisible: observable.ref,
             isSelected: computed,
             visibleOptions: computed,
+            hasUnresolvedVoiceOption: computed,
+            unresolvedVoiceIssue: computed,
+            unresolvedVoiceMessage: computed,
         });
     }
 
@@ -119,6 +133,48 @@ export class MedicalHistoryEditable {
         );
     }
 
+    /** Whether this item has an unresolved voice option that requires user action */
+    get hasUnresolvedVoiceOption() {
+        return this.unresolvedVoiceOption !== null;
+    }
+
+    /**
+     * Short issue text for compact list rendering in the tab-switch warning dialog.
+     * The detailed wording remains in unresolvedVoiceMessage for the inline select warning.
+     */
+    get unresolvedVoiceIssue() {
+        if (this.unresolvedVoiceOption === null) {
+            return null;
+        }
+
+        if (this.unresolvedVoiceOption === "") {
+            return i18n.t("voiceIssue.noOption", { ns: medHistoryNamespace });
+        }
+
+        return i18n.t("voiceIssue.unrecognizedOption", {
+            ns: medHistoryNamespace,
+            option: this.unresolvedVoiceOption,
+        });
+    }
+
+    /**
+     * Human-readable warning message for the unresolved voice option.
+     * - null: no warning
+     * - Empty string option: voice mentioned the item name but no option was provided
+     * - Non-empty string: voice mentioned a specific option that doesn't match any available option
+     */
+    get unresolvedVoiceMessage() {
+        if (this.unresolvedVoiceOption === null) {
+            return null;
+        }
+
+        if (this.unresolvedVoiceOption === "") {
+            return i18n.t("voiceWarning.noOption", { ns: medHistoryNamespace, name: this.name });
+        }
+
+        return i18n.t("voiceWarning.unrecognizedOption", { ns: medHistoryNamespace, name: this.name, option: this.unresolvedVoiceOption });
+    }
+
     toggleRisk() {
         runInAction(() => {
             this.isRisk = this.isRisk.toggle();
@@ -128,6 +184,49 @@ export class MedicalHistoryEditable {
     markAsManuallyAdded() {
         runInAction(() => {
             this.isManuallyAdded = true;
+        });
+    }
+
+    /** Flags this item as visible because voice transcription identified it as relevant */
+    markAsVoiceFlaggedVisible() {
+        runInAction(() => {
+            this.isVoiceFlaggedVisible = true;
+        });
+    }
+
+    /**
+     * Sets or clears the unresolved voice option.
+     * When set, also marks the item as voice-flagged-visible.
+     * When cleared and item is not selected and has no prior data, hides it from the list.
+     */
+    setUnresolvedVoiceOption(value: string | null) {
+        runInAction(() => {
+            this.unresolvedVoiceOption = value;
+            if (value !== null) {
+                this.isVoiceFlaggedVisible = true;
+            } else if (!this.isSelected && this.patientMedicalHistoryId == null) {
+                this.isVoiceFlaggedVisible = false;
+            }
+        });
+    }
+
+    /**
+     * Dismisses the unresolved voice warning, clearing the option and resetting
+     * dependent fields (since, notes, planOfManagement, risk) if the item is not selected.
+     * Hides the item from the list if it has no prior patient data.
+     */
+    dismissUnresolvedVoiceOption() {
+        runInAction(() => {
+            this.unresolvedVoiceOption = null;
+            if (!this.isSelected) {
+                this.since = "";
+                this.notes = "";
+                this.planOfManagement = "";
+                this.isRisk = Bool3.fromBoolean(false);
+            }
+            if (!this.isSelected && this.patientMedicalHistoryId == null) {
+                this.isVoiceFlaggedVisible = false;
+            }
         });
     }
 
@@ -192,6 +291,10 @@ export class MedicalHistoryEditable {
             this.notes = "";
             this.planOfManagement = "";
             this.isRisk = Bool3.fromBoolean(false);
+            this.unresolvedVoiceOption = null;
+            if (this.patientMedicalHistoryId == null) {
+                this.isVoiceFlaggedVisible = false;
+            }
         });
     }
 
@@ -209,6 +312,11 @@ export class MedicalHistoryEditable {
             }
             else {
                 throw new Error(`Invalid input type: ${this.inputType}`);
+            }
+
+            this.unresolvedVoiceOption = null;
+            if (this.patientMedicalHistoryId == null) {
+                this.isVoiceFlaggedVisible = false;
             }
 
             // Clear dependent fields if the item is no longer selected

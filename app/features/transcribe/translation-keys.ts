@@ -1,12 +1,7 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// Translation Keys for Transcribe Feature
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Translation keys for recording errors.
- * Use with t(key) from react-i18next.
  */
-export const RecordingErrorKeys = {
+export const TranscriberErrorKeys = {
     microphoneBlocked: {
         message: "recording.errors.microphoneBlocked.message",
         description: "recording.errors.microphoneBlocked.description",
@@ -31,22 +26,16 @@ export const RecordingErrorKeys = {
         message: "recording.errors.tooShort.message",
         description: "recording.errors.tooShort.description",
     },
-} as const;
-
-/**
- * Translation keys for recording actions/labels.
- */
-export const RecordingActionKeys = {
-    start: "recording.actions.start",
-    pause: "recording.actions.pause",
-    resume: "recording.actions.resume",
-    stop: "recording.actions.stop",
-    discard: "recording.actions.discard",
-} as const;
-
-/**
- * Translation keys for recording status.
- */
-export const RecordingStatusKeys = {
-    processing: "recording.status.processing",
+    noChange: {
+        message: "recording.errors.noChange.message",
+        description: "recording.errors.noChange.description",
+    },
+    noVoice: {
+        message: "recording.errors.noVoice.message",
+        description: "recording.errors.noVoice.description",
+    },
+    contentMismatch: {
+        message: "recording.errors.contentMismatch.message",
+        description: "recording.errors.contentMismatch.description",
+    },
 } as const;

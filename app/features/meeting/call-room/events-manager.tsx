@@ -1,9 +1,10 @@
 import { logger } from "@/core/utils/logger";
-import { showChatMessageToast, showSpeakingWhileMutedToast } from "../components/toast";
+import { showChatMessageToast, showParticipantJoinedToast, showParticipantLeftToast, showSpeakingWhileMutedToast } from "../components/toast";
 import { CALL_SOUND_FILES } from "../constants";
 import { ConnectionState, type ConnectionChangePayload } from "../core/meeting-client";
 import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
-import { PostCallReason, type DeviceChangePayload } from "../models";
+import { CallPhase, PostCallReason, type DeviceChangePayload } from "../models";
+import { createTransportClosedExitRequest, createTransportFailedExitRequest } from "./call-exit-request-factory";
 import { OpenedCallPanel } from "./models";
 import type { CallRoomStore } from "./store";
 
@@ -116,12 +117,46 @@ export class MeetingEventsManager {
         this.callRoomStore.healthStore.onParticipantCountChanged();
         // Try auto-pin in case the target participant just joined
         this.screenShareStore.tryAutoPin();
+
+        // Handle minimized state
+        const isMinimized = this.callRoomStore.isViewMinimized || this.callRoomStore.miniPlayerStore.isInPipMode;
+        if (isMinimized) {
+            // Ensure the target participant is pinned in the mini view
+            this.screenShareStore.ensureTargetPinnedForMinimize();
+
+            // Show toast if the target participant (other role) just joined
+            const targetUserIdentity = this.screenShareStore.autoPinTargetUserIdentity;
+            if (targetUserIdentity) {
+                const joinedTarget = users.find(u => u.userIdentity === targetUserIdentity);
+                if (joinedTarget) {
+                    showParticipantJoinedToast(
+                        this.callRoomStore.t,
+                        joinedTarget.name
+                    );
+                }
+            }
+        }
     }
 
     private async onUsersLeft(users: MeetingParticipant[]) {
         logger.debug("Users left:", users.length);
         await this.callRoomStore.participantStore.syncParticipants();
         this.callRoomStore.healthStore.onParticipantCountChanged();
+
+        // Show toast if the target participant (other role) left while minimized
+        const isMinimized = this.callRoomStore.isViewMinimized || this.callRoomStore.miniPlayerStore.isInPipMode;
+        if (isMinimized) {
+            const targetUserIdentity = this.screenShareStore.autoPinTargetUserIdentity;
+            if (targetUserIdentity) {
+                const leftTarget = users.find(u => u.userIdentity === targetUserIdentity);
+                if (leftTarget) {
+                    showParticipantLeftToast(
+                        this.callRoomStore.t,
+                        leftTarget.name
+                    );
+                }
+            }
+        }
     }
 
     private async onUsersUpdated(users: MeetingParticipantPayload[]) {
@@ -196,13 +231,13 @@ export class MeetingEventsManager {
     private onConnectionChange(payload: ConnectionChangePayload) {
         logger.debug("Connection change event received:", payload);
 
-        if (payload.state === ConnectionState.Closed) {
-            // Exit PiP before transitioning — ensures DOM is moved back to main window
-            // before React unmounts CallRoomView on phase transition
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
+        // Skip if another exit path already transitioned to POST_CALL
+        if (this.callRoomStore.meetingZone.callPhase === CallPhase.POST_CALL) {
+            logger.debug("Already in POST_CALL, skipping duplicate transition");
+            return;
+        }
 
+        if (payload.state === ConnectionState.Closed) {
             let reason = PostCallReason.ENDED_BY_USER;
 
             if (payload.reason === "ended by host") {
@@ -212,19 +247,14 @@ export class MeetingEventsManager {
             }
 
             logger.info(`Session ended (${reason}), transitioning to post-call`);
-            this.meetingZone.enterPostCall(reason);
+            void this.callRoomStore.requestCallExit(createTransportClosedExitRequest(reason));
 
         } else if (payload.state === ConnectionState.Reconnecting) {
             logger.info("Connection reconnecting...");
 
         } else if (payload.state === ConnectionState.Fail) {
-            // Exit PiP before transitioning
-            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
-                this.callRoomStore.miniPlayerStore.togglePip();
-            }
-
             logger.error("Connection failed:", payload.reason, payload.errorCode);
-            this.meetingZone.enterPostCall(PostCallReason.CONNECTION_FAILED, payload.errorCode);
+            void this.callRoomStore.requestCallExit(createTransportFailedExitRequest(payload.errorCode));
         }
     }
     //#endregion

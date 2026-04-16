@@ -1,22 +1,60 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { AccountSetupStatusBadge } from "@/features/shared/components/badges/account-setup-status-badge";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";
+import { Badge } from "@/ui/components/badge";
+import { canShowDeactivateAction } from "../utils";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
-import { useStaffListStore } from "./store";
+import { type StaffSortField, useStaffListStore } from "./store";
+
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC")  return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC)  return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+function makeSortTrailing(
+    store: ReturnType<typeof useStaffListStore>,
+    field: StaffSortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -28,6 +66,7 @@ export function StaffTableView() {
             {
                 id: "name",
                 headerRenderFn: () => t('listTable.name', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "name", () => store.nameSort),
                 cellRenderFn: (user) => {
                     const fullName = formatFullName(user.firstName, user.lastName, user.salutation);
                     return (
@@ -42,35 +81,39 @@ export function StaffTableView() {
                     );
                 },
                 sticky: "left",
-                width: { kind: "flex", min: 220 },
+                width: { kind: "flex", min: 220, max: 280 },
             },
             {
                 id: "email",
                 headerRenderFn: () => t('listTable.email', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.email,
-                width: { kind: "flex", min: 240 },
+                cellRenderFn: (user) => <OverflowCell text={user.email || "-"} />,
+                width: { kind: "flex", min: 240, max: 320 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('listTable.phone', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.phone,
-                width: { kind: "flex", min: 160 },
+                cellRenderFn: (user) => <OverflowCell text={user.phone || "-"} />,
+                width: { kind: "flex", min: 160, max: 200 },
             },
             {
                 id: "activeStatus",
                 headerRenderFn: () => t('listTable.status', { ns: staffMgmtNamespace }),
+                headerTrailing: makeSortTrailing(store, "isActive", () => store.isActiveSort),
                 cellRenderFn: (user) => (
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
-                width: { kind: "flex", min: 100 },
+                width: { kind: "flex", min: 100, max: 140 },
             },
             {
                 id: "accountSetup",
                 headerRenderFn: () => t('listTable.accountSetup', { ns: staffMgmtNamespace }),
+                headerTrailing: routeType !== StaffListRouteType.DOCTORS
+                    ? makeSortTrailing(store, "accountSetupCompleted", () => store.accountSetupSort)
+                    : undefined,
                 cellRenderFn: (user) => (
                     <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
                 ),
-                width: { kind: "flex", min: 140 },
+                width: { kind: "flex", min: 140, max: 200 },
             },
         ];
 
@@ -78,8 +121,16 @@ export function StaffTableView() {
             {
                 id: "role",
                 headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.roleName,
-                width: { kind: "flex", min: 160 },
+                headerTrailing: makeSortTrailing(store, "roleName", () => store.roleSort),
+                cellRenderFn: (user) => (
+                    <div className="flex items-center min-w-0 gap-2">
+                        {user.isSuperAdmin
+                            ? <Badge variant="primaryTonal" className="shrink-0">{user.roleName}</Badge>
+                            : <OverflowCell text={user.roleName || "-"} />
+                        }
+                    </div>
+                ),
+                width: { kind: "flex", min: 160, max: 240 },
             },
         ];
 
@@ -87,26 +138,29 @@ export function StaffTableView() {
             {
                 id: "qualification",
                 headerRenderFn: () => t('listTable.qualification', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.qualification,
-                width: { kind: "flex", min: 200 },
+                cellRenderFn: (user) => <OverflowCell text={user.qualification || "-"} />,
+                width: { kind: "flex", min: 200, max: 280 },
             },
             {
                 id: "speciality",
                 headerRenderFn: () => t('listTable.speciality', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.speciality,
-                width: { kind: "flex", min: 200 },
+                headerTrailing: makeSortTrailing(store, "speciality", () => store.specialitySort),
+                cellRenderFn: (user) => <OverflowCell text={user.speciality || "-"} />,
+                width: { kind: "flex", min: 200, max: 260 },
             },
             {
                 id: "registrationNo",
                 headerRenderFn: () => t('listTable.registration', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.registrationNo,
-                width: { kind: "flex", min: 200 },
+                headerTrailing: makeSortTrailing(store, "registrationNo", () => store.registrationNoSort),
+                cellRenderFn: (user) => <OverflowCell text={user.registrationNo || "-"} />,
+                width: { kind: "flex", min: 200, max: 260 },
             },
             {
                 id: "experience",
                 headerRenderFn: () => t('listTable.experience', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.yearsOfExperience ? `${user.yearsOfExperience} years` : null,
-                width: { kind: "flex", min: 100 },
+                headerTrailing: makeSortTrailing(store, "yearsOfExperience", () => store.experienceSort),
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.yearsOfExperience ? `${user.yearsOfExperience} years` : null}</span>,
+                width: { kind: "flex", min: 100, max: 140 },
             },
         ];
 
@@ -114,8 +168,9 @@ export function StaffTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('listTable.created', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => formatDate(user.createdAt),
-                width: { kind: "flex", min: 130 },
+                headerTrailing: makeSortTrailing(store, "createdAt", () => store.createdAtSort),
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(user.createdAt)}</span>,
+                width: { kind: "flex", min: 130, max: 200 },
             },
         ];
 
@@ -130,7 +185,7 @@ export function StaffTableView() {
                             icon: Eye,
                             onClick: () => { store.navigateToStaffDetails(staff.staffId) }
                         }] : []),
-                        ...(staff.isActive && canDeactivateStaff(store.actor.sessionRole) ? [{
+                        ...(canShowDeactivateAction(staff, store.actor.sessionRole) ? [{
                             label: "Deactivate",
                             icon: PowerOff,
                             onClick: () => { store.setDeactivateModalStaffMember(staff); },

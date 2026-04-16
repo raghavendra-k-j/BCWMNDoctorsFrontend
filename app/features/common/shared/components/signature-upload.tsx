@@ -4,7 +4,8 @@ import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/co
 import { TooltipView } from "@/ui/components/tooltip";
 import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
-import { FileSignature, Pencil, Trash2 } from "lucide-react";
+import { serverFileUrl } from "@/infra/api/server-file";
+import { ExternalLink, FileSignature, Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -15,6 +16,7 @@ export type SignatureUploadTranslations = {
     readonly maxSize: string;
     readonly change: string;
     readonly remove: string;
+    readonly view?: string;
     readonly ns: string;
 };
 
@@ -76,6 +78,8 @@ function SignatureUploadContent(props: SignatureUploadProps) {
     const { t } = useTranslation(translations.ns);
 
     const displayUrl = useDisplayUrl(image);
+    // Full URL for view/download — when image is a string URL, resolve server prefix
+    const viewUrl = typeof image === "string" ? serverFileUrl(image) : displayUrl;
 
     return (
         <div className={cn("flex flex-col", className)}>
@@ -92,6 +96,21 @@ function SignatureUploadContent(props: SignatureUploadProps) {
 
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-end justify-center pb-3">
                             <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm rounded-full px-1.5 py-1 shadow-lg border border-gray-200">
+                                {viewUrl && (
+                                    <TooltipView
+                                        trigger={
+                                            <a
+                                                href={viewUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center justify-center size-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors cursor-pointer"
+                                            >
+                                                <ExternalLink className="size-3.5" />
+                                            </a>
+                                        }
+                                        content={translations.view ? t(translations.view) : "View"}
+                                    />
+                                )}
                                 <TooltipView
                                     trigger={
                                         <button

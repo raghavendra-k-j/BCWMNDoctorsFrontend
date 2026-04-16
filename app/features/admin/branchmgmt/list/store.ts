@@ -3,6 +3,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import type { PagedRes } from "@/domain/common/models/paged-res";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import type { QueryBranchesReq } from "@/domain/facilitymgmt/models/branch-models";
 import { deactivateBranch, queryBranches } from "@/domain/facilitymgmt/services/branch-service";
@@ -17,6 +18,8 @@ import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
+
+export type BranchListSortField = 'branchId' | 'name' | 'createdAt' | 'isActive';
 
 //#region Context and Hooks
 export const BranchListContext = createContext<BranchListStore | null>(null);
@@ -53,6 +56,13 @@ export class BranchListStore {
     isActiveFilter: boolean | null = true;
     deactivatingBranch: BranchListItem | null = null;
 
+    // Client-side sort state — only one field active at a time (single-sort model).
+    // Applied in-memory on the currently-loaded page of branches.
+    branchIdSort: SortDirection | null = null;
+    nameSort: SortDirection | null = null;
+    createdAtSort: SortDirection | null = null;
+    isActiveSort: SortDirection | null = null;
+
     branchesListState: DataState<PagedRes<BranchListItem>> = DataState.init();
 
     private debounceLoadBranches: () => void;
@@ -71,15 +81,21 @@ export class BranchListStore {
             isActiveFilter: observable,
             deactivatingBranch: observable.ref,
             branchesListState: observable.ref,
+            branchIdSort: observable,
+            nameSort: observable,
+            createdAtSort: observable,
+            isActiveSort: observable,
 
             changeSearchQuery: action,
             changePageNumber: action,
             changePageSize: action,
             changeActiveStatus: action,
+            changeSort: action,
             setDeactivatingBranch: action,
 
             hasSearchOrFilters: computed,
             totalItems: computed,
+            sortedBranches: computed,
         });
         this.debounceLoadBranches = debounce({ callback: () => this.loadBranches() });
     }
@@ -125,6 +141,41 @@ export class BranchListStore {
     get hasSearchOrFilters() {
         return !!this.searchQuery || this.isActiveFilter !== null;
     }
+
+    get sortedBranches(): BranchListItem[] {
+        const content = this.branchesListState.value?.content ?? [];
+        if (this.branchIdSort) {
+            const mult = this.branchIdSort === 'ASC' ? 1 : -1;
+            // branchId is a string; use numeric compare when both are numeric, else localeCompare
+            return [...content].sort((a, b) => {
+                const aId = a.branchId ?? '';
+                const bId = b.branchId ?? '';
+                const aNum = Number(aId);
+                const bNum = Number(bId);
+                if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) {
+                    return mult * (aNum - bNum);
+                }
+                return mult * aId.localeCompare(bId);
+            });
+        }
+        if (this.nameSort) {
+            const mult = this.nameSort === 'ASC' ? 1 : -1;
+            return [...content].sort((a, b) => mult * (a.name ?? '').localeCompare(b.name ?? ''));
+        }
+        if (this.createdAtSort) {
+            const mult = this.createdAtSort === 'ASC' ? 1 : -1;
+            return [...content].sort((a, b) => {
+                const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+                const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+                return mult * (aTime - bTime);
+            });
+        }
+        if (this.isActiveSort) {
+            const mult = this.isActiveSort === 'ASC' ? 1 : -1;
+            return [...content].sort((a, b) => mult * ((a.isActive ? 1 : 0) - (b.isActive ? 1 : 0)));
+        }
+        return content;
+    }
     //#endregion
 
     //#region Search, Pagination, Filters
@@ -163,6 +214,28 @@ export class BranchListStore {
         this.resetPageAndLoad(() => {
             this.isActiveFilter = isActive;
         });
+    }
+
+    changeSort(field: BranchListSortField, direction: SortDirection | null) {
+        // Single-sort model: clear every sort field first
+        this.branchIdSort = null;
+        this.nameSort = null;
+        this.createdAtSort = null;
+        this.isActiveSort = null;
+        switch (field) {
+            case 'branchId':
+                this.branchIdSort = direction;
+                break;
+            case 'name':
+                this.nameSort = direction;
+                break;
+            case 'createdAt':
+                this.createdAtSort = direction;
+                break;
+            case 'isActive':
+                this.isActiveSort = direction;
+                break;
+        }
     }
     //#endregion
 

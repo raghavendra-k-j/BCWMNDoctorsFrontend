@@ -49,7 +49,7 @@ const DetailPanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "text-base-p font-semibold leading-none tracking-tight text-strong text-primary",
+                    "text-base-p font-semibold leading-none tracking-tight text-strong text-primary-700",
                     className
                 )}
                 {...props}
@@ -111,11 +111,21 @@ function DetailPanelItem({
     valueClassName?: string;
 }) {
     return (
-        <div className={cn(className)}>
-            <div className={cn("text-sm font-medium text-secondary", labelClassName)}>
+        <div className={cn("min-w-0", className)}>
+            <div
+                className={cn(
+                    "text-(length:--detail-panel-label-font-size) [text-transform:var(--detail-panel-label-text-transform)] font-medium text-secondary",
+                    labelClassName
+                )}
+            >
                 {label}
             </div>
-            <div className={cn("text-base-m font-medium text-default wrap-break-word", valueClassName)}>
+            <div
+                className={cn(
+                    "min-w-0 text-(length:--detail-panel-value-font-size) font-medium text-default wrap-break-word",
+                    valueClassName
+                )}
+            >
                 {value == null || value === "" ? "-" : value}
             </div>
         </div>

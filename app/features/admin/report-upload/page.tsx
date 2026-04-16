@@ -5,17 +5,18 @@ import { useParams } from "react-router-dom";
 import { UploadFileContext } from "@/features/common/upload report/context";
 import { UploadFileStore } from "@/features/common/upload report/store";
 
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/patient-containers/patient-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { cn } from "@/ui/utils/cn";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { CommonUploadReport } from "@/features/common/upload report/page";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 /* ------------------------------------------------------------------ */
 
@@ -82,15 +83,15 @@ const UploadFilePageInner: React.FC = observer(() => {
       <div className="bg-surface border-b border-default flex flex-col">
         {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
-          <AdminPageCrumb
+          <PageCrumb
             title="All Appointments"
             variant="inactive"
             to={adminAppointmentsListRoute}
           />
 
-          <AdminPageCrumbSeparator />
+          <PageCrumbSeparator />
 
-          <AdminPageCrumb
+          <PageCrumb
             title="Upload Report"
             variant="active"
           />
@@ -98,14 +99,19 @@ const UploadFilePageInner: React.FC = observer(() => {
           {/* Show Appointment Info */}
           {store.appointment && (
             <>
-              <AdminPageCrumbSeparator />
+              <PageCrumbSeparator />
 
               <div className="flex items-center gap-3">
 
 
                 <PageTitleItem
                   label="Patient Name"
-                  value={`${store.appointment.patientInfo.name}`}
+                  value={
+                    <OverflowText
+                      text={store.appointment.patientInfo.name}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                 />
                 <span className="text-secondary">|</span>
 
@@ -121,15 +127,15 @@ const UploadFilePageInner: React.FC = observer(() => {
         {/* Mobile view */}
         <div className="sm:hidden">
           <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
-            <AdminPageCrumb
+            <PageCrumb
               title="Appointments"
               variant="inactive"
               to="/patient/appointments"
             />
 
-            <AdminPageCrumbSeparator />
+            <PageCrumbSeparator />
 
-            <AdminPageCrumb
+            <PageCrumb
               title="Upload Report"
               variant="active"
             />
@@ -142,7 +148,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Patient Name"
-                  value={`${store.appointment.patientInfo.name}`}
+                  value={
+                    <OverflowText
+                      text={store.appointment.patientInfo.name}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
@@ -197,7 +208,11 @@ const UploadFilePage: React.FC = () => {
 
   const sessionStore = useSessionStore();
   if (!canViewPatientMedicalRecords(sessionStore.adminUser.sessionRole)) {
-    return <PageForbidden />;
+    return (
+      <AdminMain centered>
+        <PageForbidden />
+      </AdminMain>
+    );
   }
 
   return (
@@ -208,3 +223,4 @@ const UploadFilePage: React.FC = () => {
 };
 
 export default UploadFilePage;
+

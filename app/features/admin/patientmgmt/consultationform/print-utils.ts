@@ -10,6 +10,7 @@ export interface PatientDetails {
     patientId: string;
     name?: string | null;
     age?: number | null;
+    ageInYears?: number | null;
     dob?: string | null;
     bloodGroup?: string | null;
     bloodRhFactor?: string | null;
@@ -27,8 +28,12 @@ export function generateConsultationPrintHTML(
     printDateTime: string,
     printDateFull: string,
     currentUserFullName: string,
-    logoUrl?: string
+    logoUrl?: string,
+    isMobile: boolean = false
 ) {
+    if (!visits || visits.length === 0) {
+        return null;
+    }
     const HOSPITAL_NAME = "WMN HEALTHCARE";
     const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
 
@@ -44,7 +49,8 @@ export function generateConsultationPrintHTML(
 
     // Format patient details
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || '-'}`.trim();
-    const age = patientDetails?.age ? `${patientDetails.age}y` : '';
+    const displayAge = patientDetails?.ageInYears ?? patientDetails?.age;
+    const age = displayAge ? `${displayAge}y` : '';
     const gender = "Female";
     const patientInfo = `${age} / ${gender}`.trim();
 
@@ -69,6 +75,7 @@ export function generateConsultationPrintHTML(
         const recordId = `#VISIT-${visit.visitId || '000'}`;
         const seenBy = visit.doctorName || currentUserFullName || '-';
 
+
         // Complaints processing
         const complaintsContent = visit.complaints
             ? visit.complaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
@@ -88,9 +95,11 @@ export function generateConsultationPrintHTML(
                 <div class="header-content">
                     <!-- Left: Visit Information -->
                     <div class="visit-info">
-                        <div style="font-size:10px;color:black;">
-                            <span style="font-weight:300;margin-right:4px;">Consulted by:</span> 
-                            <span style="font-weight:bold;">${seenBy}</span>
+                        <div style="font-size:10px;color:black;margin-bottom:4px;max-width:200px;line-height:1.2;">
+                            <span style="font-weight:300;">Consulted by:</span> 
+                           <span style="font-weight:bold;overflow-wrap:break-word;word-break:break-word;display:inline;">
+    ${seenBy}
+</span>
                         </div>
                         <div style="font-size:10px;color:black;">
                             <span style="font-weight:bold;">Date:</span> ${formatDateDisplay(visit.visitDate)} 
@@ -101,12 +110,6 @@ export function generateConsultationPrintHTML(
                         </div>
                         <div style="font-size:10px;color:black;">
                             <span style="font-weight:bold;">Type:</span> ${visit.visitType || '-'}
-                        </div>
-                        <div style="font-size:10px;color:black;">
-                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
-                            ${visit.lmp ? `<span style="margin-left:8px;"><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
-                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
-                            <span style="margin-left:8px;"><span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}</span>
                         </div>
                     </div>
                     
@@ -121,14 +124,27 @@ export function generateConsultationPrintHTML(
                     </div>
 
                     <!-- Right: Patient Information -->
-                    <div class="patient-info">
+                    <div class="patient-info" style="display:flex;flex-direction:column;align-items:flex-end;">
                         <div style="font-size:9px;font-weight:bold;color:black;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px;">
                             PATIENT INFORMATION
                         </div>
-                        <h2 style="font-size:16px;font-weight:bold;color:black;line-height:1.1;text-transform:uppercase;">${patientName}</h2>
-                        <div style="font-size:10px;color:black;margin-top:2px;">${patientInfo}</div>
-                        <div style="font-size:10px;color:black;margin-top:2px;">WNID: ${patientDetails?.patientId || '-'}</div>
-                        <div style="font-size:10px;color:black;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                        <div style="font-size:10px;font-weight:bold;color:black;line-height:1.2;max-width:200px;margin:0;overflow-wrap:break-word;word-break:break-word;text-align:right;">
+                            ${patientName}
+                        </div>
+                        <div style="font-size:10px;color:black;margin-top:2px;max-width:200px;overflow-wrap:break-word;text-align:right;">${patientInfo}</div>
+                        <div style="font-size:10px;color:black;margin-top:2px;text-align:right;">WNID: ${patientDetails?.patientId || '-'}</div>
+                        <div style="font-size:10px;color:black;max-width:200px;overflow-wrap:break-word;text-align:right;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                        
+                        <div style="font-size:10px;color:black;margin-top:4px;text-align:right;">
+                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
+                        </div>
+                        <div style="font-size:10px;color:black;text-align:right;">
+                            ${visit.lmp ? `<span><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
+                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
+                        </div>
+                        <div style="font-size:10px;color:black;text-align:right;">
+                            <span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}
+                        </div>
                     </div>
                 </div>
                 <hr style="border-color:#e5e7eb;margin:16px 0;">
@@ -180,7 +196,7 @@ export function generateConsultationPrintHTML(
                         <table style="width:100%;border-collapse:collapse;">
                             <tr style="border-bottom:1px solid #e5e7eb;">
                                 <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
-                                    Laboratory Tests
+                                    Lab Test/s
                                 </td>
                                 <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
                                     ${labTestsContent}
@@ -249,17 +265,12 @@ export function generateConsultationPrintHTML(
                                 <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;border-right:1px solid #e5e7eb;">
                                     ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
                                 </td>
-                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Follow Up In</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;">
-                                    ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
-                                </td>
-                            </tr>
-                            <tr style="border-bottom:1px solid #e5e7eb;">
                                 <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Mode</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:75%;" colspan="3">
-                                    ${formatTiming(visit.followUpMode)}
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;">
+                                   ${formatTiming(visit.followUpMode)}
                                 </td>
                             </tr>
+                          
                             <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
                                 <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">Instructions</td>
                             </tr>
@@ -273,7 +284,7 @@ export function generateConsultationPrintHTML(
                 </div>
             </div>
 
-    
+
           <!-- Footer -->
             <div class="footer-section">
                 <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
@@ -307,7 +318,7 @@ export function generateConsultationPrintHTML(
             <head>
                 <meta charset="UTF-8">
                 <title>${documentTitle}</title>
-                <script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>
+                ${!isMobile ? '<script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>' : ''}
                 <style>
                     /* Print Styles */
                     @page { 
@@ -318,12 +329,16 @@ export function generateConsultationPrintHTML(
                         @bottom-right { content: element(print-footer-right); }
                     }
                     
+                    ${isMobile ? `
+                    #print-footer-left, .print-footer-right { display: none !important; }
+                    ` : ''}
+                    
                     * { box-sizing: border-box; }
                     
                     body { 
                         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
                         margin: 0; 
-                        padding: 20px;
+                        padding: ${isMobile ? '0' : '20px'};
                         background-color: #f3f4f6;
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
@@ -333,10 +348,10 @@ export function generateConsultationPrintHTML(
                     
                     .print-page {
                         max-width: 800px;
-                        margin: 0 auto 40px auto;
+                        margin: ${isMobile ? '0 auto' : '0 auto 40px auto'};
                         background: white;
                         padding: 24px;
-                        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                        box-shadow: ${isMobile ? 'none' : '0 4px 6px rgba(0,0,0,0.1)'};
                         page-break-after: always;
                         page-break-inside: auto;
                     }
@@ -376,43 +391,77 @@ export function generateConsultationPrintHTML(
                     .mb-4 { margin-bottom: 16px; }
                     .mb-6 { margin-bottom: 24px; }
                     
-                    table { width: 100%; border-collapse: collapse; }
-                    th, td { text-align: left; vertical-align: top; }
+                    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                    th, td { text-align: left; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
                     
-                    /* FOOTER STYLING - Shows on ALL pages */
+                    /* FOOTER STYLING - Shows on ALL pages via Paged.js or simple CSS */
                     #print-footer-left {
-                        position: running(print-footer-left);
+                        position: ${isMobile ? 'static' : 'running(print-footer-left)'};
+                        display: ${isMobile ? 'none' : 'block'};
                         font-size: 8px;
                         color: #111827;
                         text-align: left;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: block;
                     }
                     
                     .print-footer-right {
-                        position: running(print-footer-right);
+                        position: ${isMobile ? 'static' : 'running(print-footer-right)'};
+                        display: ${isMobile ? 'none' : 'block'};
                         font-size: 8px;
                         color: #111827;
                         text-align: right;
-                        white-space: nowrap;
                     }
                     
+                    /* Mobile Print Helper */
+                    .mobile-print-button {
+                        display: none;
+                        position: fixed;
+                        bottom: 30px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: #111827;
+                        color: #fff;
+                        padding: 14px 28px;
+                        border-radius: 99px;
+                        font-weight: 700;
+                        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+                        z-index: 10000;
+                        border: 1px solid rgba(255,255,255,0.1);
+                        cursor: pointer;
+                        font-size: 15px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.025em;
+                        white-space: nowrap;
+                    }
+
+                    @media screen {
+                        .mobile-print-button { display: ${isMobile ? 'block' : 'none'}; }
+                        .print-page { margin-bottom: 40px; }
+                        body { background-color: #f3f4f6; }
+                    }
+
                     @media print {
+                        .mobile-print-button { display: none !important; }
                         body { 
                             background: white !important; 
                             padding: 0 !important;
                             font-size: 12px;
                         }
+                            
                         
                         .print-page { 
                             box-shadow: none !important;
                             margin: 0 !important;
                             padding: 20px !important;
                             page-break-after: always;
-                            orphans: 3;
-                            widows: 3;
+                            page-break-inside: auto;
+                            display: block !important;
+                            visibility: visible !important;
+                        }
+                        
+                        .footer-section {
+                            display: block !important;
+                            visibility: visible !important;
+                            page-break-inside: avoid;
                         }
                         
                         .page-break-before { page-break-before: always; }
@@ -423,16 +472,12 @@ export function generateConsultationPrintHTML(
                         tr { page-break-inside: avoid; }
                         table { table-layout: fixed; }
                         th, td { word-break: break-word; overflow-wrap: anywhere; }
-                        div[style*="overflow:hidden"] { overflow: visible !important; }
-                    }
-                    
-                    @media screen {
-                        .print-page:last-child { page-break-after: auto; margin-bottom: 0; }
-                        .print-footer-right { display: none; }
                     }
                 </style>
             </head>
             <body>
+                <button class="mobile-print-button" onclick="window.print()">Print / Save PDF</button>
+
                 <!-- LEFT: Report Generated Timestamp -->
                 <div id="print-footer-left">Report Generated: ${printDateTime}</div>
                 

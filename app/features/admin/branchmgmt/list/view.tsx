@@ -1,23 +1,58 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from '@/core/utils/date-fmt';
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import type { BranchListItem } from '@/domain/facilitymgmt/models/branch-list-item';
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb, PageCrumbSeparator } from "@/features/common/app-layout";
 import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
 import { Building, Building2, Edit, PowerOff } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
-import { useBranchListStore } from "./store";
+import { useBranchListStore, type BranchListSortField } from "./store";
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC") return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC) return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+function makeSortTrailing(
+    store: ReturnType<typeof useBranchListStore>,
+    field: BranchListSortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 //#region BranchListView
 export function BranchListView() {
@@ -42,21 +77,21 @@ function Header() {
             <AdminTitleGroup>
                 {store.isFromFacilityContext ? (
                     <>
-                        <AdminPageCrumb
+                        <PageCrumb
                             to={adminFacilityListRoute}
                             title={t("branchListPage.pageBreadcrumbs.facilities", { ns: facilityMgmtNamespace })}
                             icon={Building2}
                         />
-                        <AdminPageCrumbSeparator />
-                        <AdminPageCrumb title={formatHashedId(store.facilityId)} />
-                        <AdminPageCrumbSeparator />
-                        <AdminPageCrumb
+                        <PageCrumbSeparator />
+                        <PageCrumb title={formatHashedId(store.facilityId)} />
+                        <PageCrumbSeparator />
+                        <PageCrumb
                             title={t("branchListPage.pageTitle", { ns: facilityMgmtNamespace })}
                             icon={Building}
                         />
                     </>
                 ) : (
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t("branchListPage.pageTitle", { ns: facilityMgmtNamespace })}
                         icon={Building}
                     />
@@ -93,31 +128,35 @@ function ListTable() {
         {
             id: 'branchId',
             headerRenderFn: () => t("branchListTable.id", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatHashedId(branch.branchId),
+            headerTrailing: makeSortTrailing(store, 'branchId', () => store.branchIdSort),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatHashedId(branch.branchId)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
             id: 'name',
             headerRenderFn: () => t("branchListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.name,
-            width: { kind: 'flex', weight: 1, min: 200 },
+            headerTrailing: makeSortTrailing(store, 'name', () => store.nameSort),
+            cellRenderFn: (branch) => <WrappedCell className="text-[length:var(--data-tabe-font-size-default)]" text={branch.name} />,
+            width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {
             id: 'contactNumber',
             headerRenderFn: () => t("branchListTable.contactNumber", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.contactNumber ?? '-',
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{branch.contactNumber ?? '-'}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
             id: 'status',
             headerRenderFn: () => t("branchListTable.status", { ns: facilityMgmtNamespace }),
+            headerTrailing: makeSortTrailing(store, 'isActive', () => store.isActiveSort),
             cellRenderFn: (branch) => <ActiveStatusBadge isActive={branch.isActive} />,
             width: { kind: 'flex', weight: 1, min: 120 },
         },
         {
             id: 'createdAt',
             headerRenderFn: () => t("branchListTable.createdAt", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatDate(branch.createdAt),
+            headerTrailing: makeSortTrailing(store, 'createdAt', () => store.createdAtSort),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(branch.createdAt)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
     ];
@@ -159,7 +198,7 @@ function ListTable() {
                 isError={() => store.branchesListState.isError}
                 isLoaded={() => store.branchesListState.isLoaded}
                 getError={() => store.branchesListState.error}
-                getData={() => store.branchesListState.value.content}
+                getData={() => store.sortedBranches}
                 errorRenderFn={(error) => {
                     const appError = toAppError(error);
                     return (
@@ -207,4 +246,5 @@ function ListTable() {
     );
 }
 //#endregion
+
 

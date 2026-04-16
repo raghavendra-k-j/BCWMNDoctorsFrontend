@@ -45,7 +45,8 @@
   "staffDetailsLayout": {
     "title": "Staff Details",
     "breadcrumbs": {
-      "allStaff": "All Staff"
+      "allStaff": "All Staff",
+      "allDoctors": "All Doctors"
     },
     "tabs": {
       "profile": "Profile",
@@ -90,7 +91,7 @@
       "change": "Change Certificate",
       "delete": "Delete Certificate",
       "confirmDelete": "Registration Certificate Delete Confirmation",
-      "view": "View / Download Certificate",
+      "view": "View Certificate",
       "uploaded": "Uploaded",
       "empty": "No certificate uploaded",
       "loading": "Uploading registration certificate...",
@@ -101,6 +102,7 @@
       "placeholder": "Drag and drop or click to upload signature",
       "change": "Change Signature",
       "delete": "Delete Signature",
+      "view": "View Signature",
       "confirmDelete": "Digital Signature Delete Confirmation",
       "empty": "No signature uploaded",
       "loading": "Uploading digital signature...",
@@ -112,6 +114,22 @@
       "visibility": "Profile Picture Visibility",
       "visible": "Visible",
       "hidden": "Hidden"
+    }
+  },
+  "verification": {
+    "verifiedTooltip": "Verified",
+    "breakdown": {
+      "title": "Account Setup Details",
+      "email": "Email verification",
+      "phone": "Phone verification",
+      "doctorProfile": "Doctor profile setup"
+    },
+    "status": {
+      "verified": "Verified",
+      "skipped": "Skipped",
+      "pending": "Pending",
+      "doctorProfileCompleted": "Completed",
+      "doctorProfilePending": "Pending"
     }
   },
   "fields": {
@@ -144,7 +162,8 @@
     },
     "role": {
       "label": "Role",
-      "placeholder": "Select role"
+      "placeholder": "Select role",
+      "superAdminDisabledHint": "Only super admins are allowed to create staff with super admin role"
     },
     "password": {
       "label": "Password",
@@ -152,23 +171,62 @@
     },
     "qualification": {
       "label": "Qualification",
-      "placeholder": "Enter qualification"
+      "placeholder": "Enter qualification",
+      "labelSelf": "Highest Qualification",
+      "placeholderSelf": "e.g., MBBS, MS (OBG), DGO",
+      "helperTextSelf": "Enter your qualifications separated by commas (e.g., MBBS, MS, DGO).",
+      "errorLabel": "Qualification"
     },
     "speciality": {
       "label": "Speciality",
-      "placeholder": "Enter speciality"
+      "placeholder": "Enter speciality",
+      "labelSelf": "Your Speciality",
+      "placeholderSelf": "e.g., Obstetrics & Gynecology, Infertility Specialist",
+      "helperTextSelf": "Enter your areas of specialization separated by commas (e.g., Obstetrics, Gynecology, IVF).",
+      "errorLabel": "Speciality"
     },
     "registration": {
       "label": "Registration Number",
       "placeholder": "Enter registration number"
     },
+    "registrationNumber": {
+      "labelSelf": "Medical Registration Number",
+      "placeholderSelf": "Enter your medical registration number",
+      "helperTextSelf": "Your unique registration ID provided by your licensing authority to verify your medical practice.",
+      "errorLabel": "Medical Registration Number"
+    },
     "careerstart": {
       "label": "Career Start Date",
       "placeholder": "Select career start date"
     },
+    "careerStartDate": {
+      "labelSelf": "When did you start your career?",
+      "placeholderSelf": "DD-MM-YYYY",
+      "errorLabel": "Career Start Date"
+    },
     "experience": {
       "label": "Experience",
-      "placeholder": "Experience"
+      "placeholder": "Experience",
+      "labelSelf": "Total Experience",
+      "placeholderSelf": "We'll calculate this for you"
+    },
+    "registrationCertificate": {
+      "labelSelf": "Medical Registration Certificate",
+      "helperTextSelf": "This helps us verify your medical credentials and confirm that you are a registered doctor.",
+      "errorLabel": "Registration Certificate",
+      "requiredError": "Registration Certificate is required",
+      "actionChange": "Change Certificate",
+      "actionDelete": "Delete Certificate",
+      "actionView": "View Certificate"
+    },
+    "digitalSignature": {
+      "labelSelf": "Your Digital Signature",
+      "helperTextSelf": "We'll use this to automatically add your signature to your prescriptions and digital documents.",
+      "errorLabel": "Digital Signature",
+      "requiredError": "Digital Signature is required",
+      "actionChange": "Change Signature",
+      "actionDelete": "Delete Signature",
+      "actionView": "View Signature"
     },
     "status": {
       "label": "Account Status"

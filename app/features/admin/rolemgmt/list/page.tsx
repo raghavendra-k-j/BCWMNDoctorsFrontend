@@ -4,7 +4,7 @@ import type { RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
@@ -15,6 +15,7 @@ import { PageForbidden } from "@/features/common/shared/components/page-forbidde
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permissions";
+import { canShowDeactivateAction } from "../utils";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { SearchInput } from "@/ui/components/search-input";
@@ -53,7 +54,7 @@ export default function RolesListPage() {
 
                     {/* Title */}
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={t('listPage.title')}
                             icon={Shield}
                         />
@@ -149,8 +150,9 @@ function RolesTable() {
                 headerRenderFn: () => t('listTable.name'),
                 cellRenderFn: (role: RoleListItem) => (
                     <div className="flex items-center gap-2">
-                        <span>{role.name}</span>
-                        {role.isDefault && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
+                        <span className="text-[length:var(--data-tabe-font-size-default)]">{role.name}</span>
+                        {role.isDefault && !role.isSuperAdmin && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
+                        {role.isSuperAdmin && <Badge variant="primaryTonal">{t('listTable.badgeSuperAdmin')}</Badge>}
                     </div>
                 ),
                 width: { kind: "flex", weight: 1, min: 200 },
@@ -158,25 +160,27 @@ function RolesTable() {
             {
                 id: "type",
                 headerRenderFn: () => t('listTable.type'),
-                cellRenderFn: (role: RoleListItem) => role.type.label,
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.type.label}</span>,
                 width: { kind: "flex", weight: 1, min: 200 },
             },
             {
                 id: "description",
                 headerRenderFn: () => t('listTable.description'),
-                cellRenderFn: (role: RoleListItem) => role.description,
+                cellRenderFn: (role: RoleListItem) => (
+                    <div className="break-all whitespace-normal">{role.description}</div>
+                ),
                 width: { kind: "flex", weight: 2, min: 200 },
             },
             {
                 id: "totalUsers",
                 headerRenderFn: () => t('listTable.staffCount'),
-                cellRenderFn: (role: RoleListItem) => role.totalStaff.toString(),
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.totalStaff.toString()}</span>,
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "createdAt",
                 headerRenderFn: () => t('listTable.createdAt'),
-                cellRenderFn: (role: RoleListItem) => formatDate(role.createdAt),
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(role.createdAt)}</span>,
                 width: { kind: "flex", weight: 1, min: 140 },
             },
             {
@@ -208,7 +212,7 @@ function RolesTable() {
                                 onClick: () => store.openRoleUpsertModal({ roleId: role.roleId })
                             }] : []),
                             // Deactivate action - shown when user has deactivate permission
-                            ...(role.isActive && !role.isDefault && canDeactivateRole(store.actor.sessionRole) ? [
+                            ...(canShowDeactivateAction(role, store.actor.sessionRole) ? [
                                 {
                                     label: t('action_deactivate', { ns: commonNamespace }),
                                     icon: ToggleLeft,

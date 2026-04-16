@@ -86,7 +86,7 @@
   --color-warning-800: var(--color-amber-800);
   --color-warning-900: var(--color-amber-900);
   --color-warning-950: var(--color-amber-950);
- --color-warning-500: var(--color-orange-500);
+  --color-warning: var(--color-amber-500);
 
   /* Neutrals */
   --color-neutral-50: var(--color-gray-50);
@@ -113,6 +113,13 @@
   --text-base-m: 15px;
   --text-base-p: 17px;
   --text-lg-p: 19px;
+
+  /* Semantic Font Size Tokens */
+  --font-size-default: 14px;    /* table cells, search, inputs, labels */
+  --font-size-secondary: 13px;  /* table headers, secondary/helper text */
+  --detail-panel-label-font-size: 13px;
+  --detail-panel-value-font-size: 14px;
+  --detail-panel-label-text-transform: none;
 }
 
 :root {
@@ -158,10 +165,11 @@
   --input-border-color: var(--color-gray-300);
   --input-text-color: var(--color-text-default);
   --input-placeholder-color: var(--color-gray-400);
+  --input-placeholder-font-size: var(--font-size-secondary);
   --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 6px;
-  --input-font-size: 15px;
+  --input-font-size: var(--font-size-default);
   --input-shadow: var(--shadow-xs-m);
   --input-ring-color: var(--color-primary-400);
   --input-ring-offset-color: var(--color-surface);
@@ -195,6 +203,29 @@
   --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
   --sheet-radius: 1rem;
 
+  --dialog-icon-size: 48px;
+  --dialog-icon-inner-size: 22px;
+  --dialog-icon-radius: 10px;
+
+  --dialog-media-bg-warning: color-mix(in srgb, var(--color-amber-500) 12%, white);
+  --dialog-media-bg-danger:  color-mix(in srgb, var(--color-red-500)   12%, white);
+  --dialog-media-bg-info:    color-mix(in srgb, var(--color-primary)   12%, white);
+  --dialog-media-bg-default: color-mix(in srgb, var(--color-gray-500)  10%, white);
+
+  --dialog-status-icon-size: 52px;
+  --dialog-status-icon-inner-size: 22px;
+  --dialog-status-icon-radius: 14px;
+
+  --dialog-title-font-size: var(--text-base);
+  --dialog-title-font-weight: 600;
+  --dialog-title-line-height: 1.3;
+  --dialog-body-font-size: var(--text-sm);
+  --dialog-body-font-weight: 400;
+  --dialog-body-line-height: 1.6;
+  
+  --dialog-footer-bg: var(--color-neutral-50);
+
+
   /* Popovers & Dropdowns */
   --popover-border-radius: 8px;
   --popover-border-color: var(--color-gray-300);
@@ -203,7 +234,7 @@
   --dropdown-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --dropdown-item-padding-x: 8px;
   --dropdown-item-padding-y: 6px;
-  --dropdown-item-font-size: 14px;
+  --dropdown-item-font-size: var(--font-size-default);
   --dropdown-item-hover-bg: var(--color-neutral-50);
   --dropdown-item-focus-bg: var(--color-neutral-100);
   --dropdown-separator-margin: 4px;
@@ -223,6 +254,8 @@
   /* Data Table specific */
   --data-table-max-height: calc(100vh - 300px);
   --data-table-header-sticky-bg: var(--color-neutral-200);
+  --data-tabe-font-size-default: 14px;
+  --data-tabe-font-size-secondary: 12px;
 
 
   --panel-card-radius: 8px;

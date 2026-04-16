@@ -1,16 +1,16 @@
-import type { DateRange } from "@/core/types/date-range";
 import { formatFullName } from "@/core/utils/name";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
 import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { toggleItem } from "@/features/common/advance-filter/pill-group";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors, loadPatients } from "@/features/common/appointment-filter/store";
+import { buildLocalDateRange, buildRangeValidationError } from "@/features/common/apptmgmt/appt-list/query-range-builder";
+import { type DateFilterErrors } from "@/domain/validation/date-filter-validations";
 import {
     apptPaymentStatusUIConfigs,
     apptStatusUIConfigs,
@@ -22,6 +22,7 @@ import { Label } from "@/ui/components/label";
 import { TimeInput } from "@/ui/components/time-input/time-input";
 import { cn } from "@/ui/utils/cn";
 import { AlertTriangle } from "lucide-react";
+import { FieldError, FieldWarning } from "@/ui/components/field/field";
 import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import React from "react";
@@ -67,6 +68,50 @@ export function ApptAdvancedFilterDrawer() {
         }
     }, [store.advancedFilterDrawerOpen]);
 
+    const revalidateDateFilter = (
+        column: 'apptDate' | 'created',
+        startTime?: typeof store.apptStartTime | typeof store.createdStartTime,
+        endTime?: typeof store.apptEndTime | typeof store.createdEndTime,
+    ) => {
+        const isApptDate = column === 'apptDate';
+        const errorString = buildRangeValidationError({
+            startDate: isApptDate ? store.startDateValue : store.createdStartDateValue,
+            endDate: isApptDate ? store.endDateValue : store.createdEndDateValue,
+            useTime: isApptDate ? store.useApptTime : store.useCreatedTime,
+            startTime: startTime !== undefined
+                ? startTime
+                : (isApptDate ? store.apptStartTime : store.createdStartTime),
+            endTime: endTime !== undefined
+                ? endTime
+                : (isApptDate ? store.apptEndTime : store.createdEndTime),
+        });
+
+        // Convert string | null to DateFilterErrors | null
+        const error: DateFilterErrors | null = errorString ? { start: errorString, end: errorString } : null;
+
+        runInAction(() => {
+            if (isApptDate) {
+                store.apptDateError = error;
+            } else {
+                store.createdDateError = error;
+            }
+        });
+    };
+
+    const syncDateFilterRange = (column: 'apptDate' | 'created') => {
+        const isApptDate = column === 'apptDate';
+        const startDate = isApptDate ? store.startDateValue : store.createdStartDateValue;
+        const endDate = isApptDate ? store.endDateValue : store.createdEndDateValue;
+        const sort = isApptDate ? store.apptDateSort : store.createdDateSort;
+
+        store.changeDateFilter(column, {
+            dateRange: buildLocalDateRange(startDate, endDate),
+            sort,
+        }, false);
+
+        revalidateDateFilter(column);
+    };
+
     return (
         <Observer>
             {() => (
@@ -81,9 +126,14 @@ export function ApptAdvancedFilterDrawer() {
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
                     title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
-                    onReset={() => store.clearAllFilters(false)}
+                    onReset={async () => {
+                        store.clearAllFilters(true);
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
+                        revalidateDateFilter('apptDate');
+                        revalidateDateFilter('created');
                         const success = await store.loadAppts();
                         if (success) {
                             store.setAdvancedFilterDrawerOpen(false);
@@ -192,7 +242,10 @@ export function ApptAdvancedFilterDrawer() {
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
-                                        onClick={() => store.setColumnDateToToday('apptDate', false)}
+                                        onClick={() => {
+                                            store.setColumnDateToToday('apptDate', false);
+                                            revalidateDateFilter('apptDate');
+                                        }}
                                         className="text-xs text-primary hover:underline font-medium"
                                     >
                                         Today
@@ -201,7 +254,10 @@ export function ApptAdvancedFilterDrawer() {
                                         id="use-appt-time"
                                         label={t("filters.setTime", { ns: apptMgmtNamespace })}
                                         checked={store.useApptTime}
-                                        onCheckedChange={() => store.toggleUseApptTime(false)}
+                                        onCheckedChange={() => {
+                                            store.toggleUseApptTime(false);
+                                            revalidateDateFilter('apptDate');
+                                        }}
                                         className="scale-90"
                                     />
                                 </div>
@@ -222,61 +278,22 @@ export function ApptAdvancedFilterDrawer() {
                                                     runInAction(() => {
                                                         store.startDateValue = date;
                                                     });
-
-                                                    let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
-                                                    let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
-
-                                                    if (startDateTime || endDateTime) {
-                                                        // Apply time if enabled, otherwise default to start/end of day
-                                                        if (startDateTime) {
-                                                            if (store.useApptTime && store.apptStartTime) {
-                                                                startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
-                                                            } else {
-                                                                startDateTime.setHours(0, 0, 0, 0);
-                                                            }
-                                                        }
-
-                                                        if (endDateTime) {
-                                                            if (store.useApptTime && store.apptEndTime) {
-                                                                endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
-                                                            } else {
-                                                                endDateTime.setHours(23, 59, 59, 999);
-                                                            }
-                                                        }
-
-                                                        // Swap if both present and start is after end
-                                                        let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                        if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                            dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                        }
-
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    } else {
-                                                        // Both cleared
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange: null,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    }
-
-                                                    runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
-                                                        store.syncDateFilterTabs();
-                                                    });
+                                                    syncDateFilterRange('apptDate');
                                                 }}
-                                                placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
                                                     className="w-[124px] flex-shrink-0"
                                                     value={store.apptStartTime}
-                                                    onTimeChange={(time) => store.changeApptStartTime(time, false)}
+                                                    onTimeChange={(time) => {
+                                                        store.changeApptStartTime(time, false);
+                                                        revalidateDateFilter('apptDate', time, undefined);
+                                                    }}
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.start && <div className="mt-1"><FieldError>{store.apptDateError.start}</FieldError></div>}
                                     </div>
 
                                     {store.useApptTime && <div className="my-0.5" />}
@@ -294,85 +311,36 @@ export function ApptAdvancedFilterDrawer() {
                                                     runInAction(() => {
                                                         store.endDateValue = date;
                                                     });
-
-                                                    let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
-                                                    let endDateTime = store.endDateValue ? new Date(store.endDateValue) : null;
-
-                                                    if (startDateTime || endDateTime) {
-                                                        // Apply time if enabled, otherwise default to start/end of day
-                                                        if (startDateTime) {
-                                                            if (store.useApptTime && store.apptStartTime) {
-                                                                startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
-                                                            } else {
-                                                                startDateTime.setHours(0, 0, 0, 0);
-                                                            }
-                                                        }
-
-                                                        if (endDateTime) {
-                                                            if (store.useApptTime && store.apptEndTime) {
-                                                                endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
-                                                            } else {
-                                                                endDateTime.setHours(23, 59, 59, 999);
-                                                            }
-                                                        }
-
-                                                        // Swap if both present and start is after end
-                                                        let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                        if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                            dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                        }
-
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    } else {
-                                                        // Both cleared
-                                                        store.changeDateFilter('apptDate', {
-                                                            dateRange: null,
-                                                            sort: store.apptDateSort,
-                                                        }, false);
-                                                    }
-
-                                                    runInAction(() => {
-                                                        store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
-                                                        store.syncDateFilterTabs();
-                                                    });
+                                                    syncDateFilterRange('apptDate');
                                                 }}
-                                                placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                                clearable
                                             />
                                             {store.useApptTime && (
                                                 <TimeInput
                                                     className="w-[124px] flex-shrink-0"
                                                     value={store.apptEndTime}
-                                                    onTimeChange={(time) => store.changeApptEndTime(time, false)}
+                                                    onTimeChange={(time) => {
+                                                        store.changeApptEndTime(time, false);
+                                                        revalidateDateFilter('apptDate', undefined, time);
+                                                    }}
                                                 />
                                             )}
                                         </div>
+                                        {store.apptDateError?.end && <div className="mt-1"><FieldError>{store.apptDateError.end}</FieldError></div>}
                                     </div>
                                 </div>
-
-                                {store.apptDateError && (
-                                    <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
-                                )}
-
+                                {/* 
                                 {store.startDateValue && !store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
-                                        </p>
-                                    </div>
-                                )}
+                                    <FieldWarning>
+                                        {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
+                                    </FieldWarning>
+                                )} */}
 
-                                {!store.startDateValue && store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                        </p>
-                                    </div>
-                                )}
+                                {/* {!store.startDateValue && store.endDateValue && (
+                                    <FieldWarning>
+                                        {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
+                                    </FieldWarning>
+                                )} */}
                             </div>
                         </FilterSection>
 
@@ -384,7 +352,10 @@ export function ApptAdvancedFilterDrawer() {
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
-                                        onClick={() => store.setColumnDateToToday('created', false)}
+                                        onClick={() => {
+                                            store.setColumnDateToToday('created', false);
+                                            revalidateDateFilter('created');
+                                        }}
                                         className="text-xs text-primary hover:underline font-medium"
                                     >
                                         Today
@@ -393,7 +364,10 @@ export function ApptAdvancedFilterDrawer() {
                                         id="use-created-time"
                                         label={t("filters.setTime", { ns: apptMgmtNamespace })}
                                         checked={store.useCreatedTime}
-                                        onCheckedChange={() => store.toggleUseCreatedTime(false)}
+                                        onCheckedChange={() => {
+                                            store.toggleUseCreatedTime(false);
+                                            revalidateDateFilter('created');
+                                        }}
                                         className="scale-90"
                                     />
                                 </div>
@@ -413,60 +387,22 @@ export function ApptAdvancedFilterDrawer() {
                                                 runInAction(() => {
                                                     store.createdStartDateValue = date;
                                                 });
-
-                                                let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                                let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
-
-                                                if (startDateTime || endDateTime) {
-                                                    // Apply time if enabled, otherwise default to start/end of day
-                                                    if (startDateTime) {
-                                                        if (store.useCreatedTime && store.createdStartTime) {
-                                                            startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
-                                                        } else {
-                                                            startDateTime.setHours(0, 0, 0, 0);
-                                                        }
-                                                    }
-
-                                                    if (endDateTime) {
-                                                        if (store.useCreatedTime && store.createdEndTime) {
-                                                            endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
-                                                        } else {
-                                                            endDateTime.setHours(23, 59, 59, 999);
-                                                        }
-                                                    }
-
-                                                    // Swap if both present and start is after end
-                                                    let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                    if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                        dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                    }
-
-                                                    store.changeDateFilter('created', {
-                                                        dateRange,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                } else {
-                                                    // Both cleared
-                                                    store.changeDateFilter('created', {
-                                                        dateRange: null,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                }
-
-                                                runInAction(() => {
-                                                    store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                                });
+                                                syncDateFilterRange('created');
                                             }}
-                                            placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
                                                 className="w-[124px] flex-shrink-0"
                                                 value={store.createdStartTime}
-                                                onTimeChange={(time) => store.changeCreatedStartTime(time, false)}
+                                                onTimeChange={(time) => {
+                                                    store.changeCreatedStartTime(time, false);
+                                                    revalidateDateFilter('created', time, undefined);
+                                                }}
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.start && <div className="mt-1"><FieldError>{store.createdDateError.start}</FieldError></div>}
                                 </div>
 
                                 {store.useCreatedTime && <div className="my-0.5" />}
@@ -484,84 +420,36 @@ export function ApptAdvancedFilterDrawer() {
                                                 runInAction(() => {
                                                     store.createdEndDateValue = date;
                                                 });
-
-                                                let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                                let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
-
-                                                if (startDateTime || endDateTime) {
-                                                    // Apply time if enabled, otherwise default to start/end of day
-                                                    if (startDateTime) {
-                                                        if (store.useCreatedTime && store.createdStartTime) {
-                                                            startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
-                                                        } else {
-                                                            startDateTime.setHours(0, 0, 0, 0);
-                                                        }
-                                                    }
-
-                                                    if (endDateTime) {
-                                                        if (store.useCreatedTime && store.createdEndTime) {
-                                                            endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
-                                                        } else {
-                                                            endDateTime.setHours(23, 59, 59, 999);
-                                                        }
-                                                    }
-
-                                                    // Swap if both present and start is after end
-                                                    let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                                    if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                        dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                                    }
-
-                                                    store.changeDateFilter('created', {
-                                                        dateRange,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                } else {
-                                                    // Both cleared
-                                                    store.changeDateFilter('created', {
-                                                        dateRange: null,
-                                                        sort: store.createdDateSort,
-                                                    }, false);
-                                                }
-
-                                                runInAction(() => {
-                                                    store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                                });
+                                                syncDateFilterRange('created');
                                             }}
-                                            placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
+                                            clearable
                                         />
                                         {store.useCreatedTime && (
                                             <TimeInput
                                                 className="w-[124px] flex-shrink-0"
                                                 value={store.createdEndTime}
-                                                onTimeChange={(time) => store.changeCreatedEndTime(time, false)}
+                                                onTimeChange={(time) => {
+                                                    store.changeCreatedEndTime(time, false);
+                                                    revalidateDateFilter('created', undefined, time);
+                                                }}
                                             />
                                         )}
                                     </div>
+                                    {store.createdDateError?.end && <div className="mt-1"><FieldError>{store.createdDateError.end}</FieldError></div>}
                                 </div>
                             </div>
 
-                            {store.createdDateError && (
-                                <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
-                            )}
-
-                            {store.createdStartDateValue && !store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
-                                    </p>
-                                </div>
-                            )}
-
+                            {/* {store.createdStartDateValue && !store.createdEndDateValue && (
+                                <FieldWarning>
+                                    {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
+                                </FieldWarning>
+                            )} */}
+                            {/* 
                             {!store.createdStartDateValue && store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                    </p>
-                                </div>
-                            )}
+                                <FieldWarning>
+                                    {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
+                                </FieldWarning>
+                            )} */}
                         </FilterSection>
 
                         {/* ─── Patient Filter ─── */}
@@ -587,7 +475,8 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                                 maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                getLabel={(p) => `${p.name} - ${p.phone}`}
+                                getLabel={(p) => p.name}
+                                getSecondaryLabel={(p) => p.phone || ""}
                                 initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                 pagination={{
                                     currentPage: store.patientPageNumber,
@@ -623,7 +512,8 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                                    getSecondaryLabel={(d) => d.phone || ""}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     pagination={{
                                         currentPage: store.doctorPageNumber,

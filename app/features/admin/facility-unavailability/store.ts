@@ -8,11 +8,21 @@ import type { TFunction } from "i18next";
 import { ClientSidePagination } from "@/features/shared/utils/pagination";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { toAppError } from "@/core/error/app-error-factory";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
+
+export type FacilityUnavailabilitySortField = 'startDate' | 'reason';
 
 export class FacilityUnavailabilityStore {
     searchQuery: string = '';
     pagination = new ClientSidePagination<FacilityUnavailability>();
     unavailabilityListState: DataState<QueryFacilityUnavailabilityRes> = DataState.init();
+
+    // Sort state — only one field active at a time (single-sort model)
+    startDateSort: SortDirection | null = null;
+    reasonSort: SortDirection | null = null;
+
+    // Original unsorted items, kept so we can re-sort without re-fetching
+    private _originalItems: FacilityUnavailability[] = [];
 
     isUpsertDrawerOpen: boolean = false;
     unavailabilityTransId: number | null = null;
@@ -30,9 +40,12 @@ export class FacilityUnavailabilityStore {
             unavailabilityListState: observable.ref,
             isUpsertDrawerOpen: observable,
             unavailabilityTransId: observable,
+            startDateSort: observable,
+            reasonSort: observable,
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
+            changeSort: action,
             openUpsertDrawer: action,
             closeUpsertDrawer: action,
 
@@ -85,6 +98,43 @@ export class FacilityUnavailabilityStore {
         this.pagination.changePage(page);
     }
 
+    changeSort(field: FacilityUnavailabilitySortField, direction: SortDirection | null) {
+        // Single-sort model: reset all sort fields first
+        this.startDateSort = null;
+        this.reasonSort = null;
+        switch (field) {
+            case 'startDate':
+                this.startDateSort = direction;
+                break;
+            case 'reason':
+                this.reasonSort = direction;
+                break;
+        }
+        this.applySortToPagination();
+    }
+
+    private applySortToPagination() {
+        const sorted = this.getSortedItems(this._originalItems);
+        this.pagination.setItems(sorted);
+        // Re-apply current search filter so the visible page remains consistent
+        this.pagination.setFilter((item) => {
+            if (!this.searchQuery) return true;
+            return item.reason.toLowerCase().includes(this.searchQuery.toLowerCase());
+        });
+    }
+
+    private getSortedItems(items: FacilityUnavailability[]): FacilityUnavailability[] {
+        if (this.startDateSort) {
+            const mult = this.startDateSort === 'ASC' ? 1 : -1;
+            return [...items].sort((a, b) => mult * (a.startDate.getTime() - b.startDate.getTime()));
+        }
+        if (this.reasonSort) {
+            const mult = this.reasonSort === 'ASC' ? 1 : -1;
+            return [...items].sort((a, b) => mult * a.reason.localeCompare(b.reason));
+        }
+        return items;
+    }
+
     async loadUnavailabilityList() {
         try {
             runInAction(() => {
@@ -98,9 +148,9 @@ export class FacilityUnavailabilityStore {
             const res = (await queryFacilityUnavailabilities(req)).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
-                this.pagination.setItems(res.items);
-                // Apply current search filter
-                this.changeSearchQuery(this.searchQuery);
+                this._originalItems = res.items;
+                // Apply sort (if any) before handing to pagination, then re-apply search filter
+                this.applySortToPagination();
             });
         }
         catch (error) {

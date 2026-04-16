@@ -1,7 +1,30 @@
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
+import { logger } from "@/core/utils/logger";
+
 /**
  * Print HTML content using a hidden iframe
  */
-export function printWithIframe(htmlContent: string): void {
+export function printWithIframe(htmlContent: string, onAfterPrint?: () => void): void {
+    // 1. Mobile/Tablet devices often block window.print() from an iframe.
+    // We use a new window fallback for mobile to ensure compatibility.
+    if (isMobileDevice()) {
+        logger.info('Mobile device detected, using direct print window');
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+
+            // Notify main window after the print dialog closes
+            if (onAfterPrint) {
+                printWindow.addEventListener('afterprint', () => {
+                    onAfterPrint();
+                });
+            }
+        }
+        return;
+    }
+
+    // 2. Desktop implementation using hidden iframe
     const overlay = document.createElement('div');
     overlay.style.cssText = `
         position: fixed;
@@ -26,44 +49,80 @@ export function printWithIframe(htmlContent: string): void {
     overlay.appendChild(overlayText);
     document.body.appendChild(overlay);
 
+    // Fail-safe timeout to remove overlay if something hangs
+    const timeoutId = setTimeout(() => {
+        if (overlay.parentNode) {
+            document.body.removeChild(overlay);
+            logger.warn('Print preparation timed out for desktop view');
+            
+            // Fallback: try to print anyway if it's already in the iframe
+            try {
+                iframe.contentWindow?.focus();
+                iframe.contentWindow?.print();
+            } catch (e) {
+                logger.error('Failed to trigger fallback print after timeout', e);
+            }
+        }
+    }, 20000); // Increased to 20 seconds for safer desktop rendering
+
     const iframe = document.createElement('iframe');
     iframe.style.cssText = `
         position: fixed; right: 0; bottom: 0; 
-        width: 0; height: 0; border: none;
+        width: 1px; height: 1px; border: none;
+        opacity: 0.01;
     `;
     document.body.appendChild(iframe);
 
-    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!iframeDoc) {
-        if (overlay.parentNode) document.body.removeChild(overlay);
-        if (iframe.parentNode) document.body.removeChild(iframe);
-        return;
-    }
+    // Detect if paged.js is used in the content
+    const needsPagedJs = htmlContent.includes('paged.polyfill.js') || htmlContent.includes('pagedjs');
 
-    iframeDoc.open();
-    iframeDoc.write(htmlContent);
-    iframeDoc.close();
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    iframe.src = url;
 
     iframe.onload = () => {
         const titleMatch = htmlContent.match(/<title>([\s\S]*?)<\/title>/i);
         const originalTitle = document.title;
+        
         const doPrint = () => {
+            clearTimeout(timeoutId);
             if (titleMatch) document.title = titleMatch[1].trim();
             iframe.contentWindow?.focus();
+            if (onAfterPrint) {
+                iframe.contentWindow?.addEventListener('afterprint', onAfterPrint);
+            }
             iframe.contentWindow?.print();
             if (titleMatch) document.title = originalTitle;
+
+            // Cleanup
             if (overlay.parentNode) document.body.removeChild(overlay);
-            if (iframe.parentNode) document.body.removeChild(iframe);
+            setTimeout(() => {
+                if (iframe.parentNode) {
+                    document.body.removeChild(iframe);
+                    URL.revokeObjectURL(url);
+                }
+            }, 1000);
         };
-        const win: any = iframe.contentWindow;
-        if (win && win.Paged && typeof win.Paged.on === 'function') {
-            win.Paged.on('rendered', doPrint);
-            return;
+
+        const checkPagedJs = (attempts = 0) => {
+            const win = iframe.contentWindow as any;
+            if (win?.PagedPolyfill?.on || win?.Paged?.on) {
+                const handler = win.PagedPolyfill || win.Paged;
+                handler.on('rendered', doPrint);
+                return;
+            }
+            
+            if (attempts < 20) { 
+                setTimeout(() => checkPagedJs(attempts + 1), 100);
+            } else {
+                doPrint();
+            }
+        };
+
+        if (needsPagedJs) {
+            checkPagedJs();
+        } else {
+            setTimeout(doPrint, 250);
         }
-        if (win && win.PagedPolyfill && typeof win.PagedPolyfill.on === 'function') {
-            win.PagedPolyfill.on('rendered', doPrint);
-            return;
-        }
-        doPrint();
     };
 }

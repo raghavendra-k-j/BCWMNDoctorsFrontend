@@ -88,9 +88,9 @@
 	--color-pink-on-soft: var(--color-pink-800);
 	--color-rose-soft: var(--color-rose-100);
 	--color-rose-on-soft: var(--color-rose-800);
-	
-	
-	--accordion-bg-hover:   oklch(0.36 0.145 260);
+
+
+	--accordion-bg-hover: oklch(0.36 0.145 260);
 }
 
 
@@ -161,9 +161,19 @@ body {
 }
 
 .custom-time-picker input[type="time"]::-ms-clear {
- 	display: none;
- }
- 
+	display: none;
+}
+
+/* Hide the default Microsoft Edge password reveal button */
+input[type="password"]::-ms-reveal {
+	display: none;
+}
+
+/* Hide the clear (X) button for password inputs */
+input[type="password"]::-ms-clear {
+	display: none;
+}
+
 /* Styling for date inputs when they are empty (acting as placeholders) */
 .custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-text,
 .custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-month-field,
@@ -171,7 +181,7 @@ body {
 .custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-year-field {
 	color: var(--color-gray-400);
 }
- 
+
 /* =========== */
 /* Scrollbar  */
 /* =========== */
@@ -220,6 +230,7 @@ body {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
 }
+
 .scrollbar-hide::-webkit-scrollbar {
 	display: none;
 }
@@ -227,18 +238,21 @@ body {
 .text-xxs {
 	font-size: 11px;
 }
+
 .text-tiny {
 	font-size: 10px;
 }
+
 .table-header {
-	font-size: 11px;
+	font-size: var(--font-size-secondary);
 	font-weight: 900;
 	text-transform: uppercase;
 	color: var(--color-text-secondary);
 }
-.text-header{
-	font-size:18px;
+
+.text-header {
+	font-size: 18px;
 }
 .text-content{
-	font-size:16px;
+	font-size: var(--font-size-default);
 }

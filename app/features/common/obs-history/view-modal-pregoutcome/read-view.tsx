@@ -64,32 +64,32 @@ export function ObstetricHistoryReadView({
         { id: "index", header: "#", width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
         {
             id: "outcome",
-            header: "Outcome",
+            header: t("fields.outcome.label"),
             cellRender: (item) => item.outCome || item.outcome || "-"
         },
         {
             id: "deliveryMode",
-            header: "Delivery Mode",
+            header: t("fields.delivery_mode.label"),
             cellRender: (item) => item.deliveryMode || "-"
         },
         {
             id: "gender",
-            header: "Gender",
+            header: t("fields.baby_gender.label"),
             cellRender: (item) => <span className="capitalize">{item.gender || "-"}</span>
         },
         {
             id: "weight",
-            header: "Birth Weight (g)",
+            header: t("fields.baby_weight.label"),
             cellRender: (item) => item.weight || "-"
         },
     ];
 
     const processedComplications = getProcessedComplications(row.risks.value, row.remarks.value, row.originalApiData);
     const complicationColumns: ReadViewTableColumn<any>[] = [
-        { id: "name", header: "Complication", cellRender: (comp) => <span className="text-destructive font-semibold">{comp.name}</span> },
+        { id: "name", header: t("drawer.complication"), cellRender: (comp) => <span className="text-destructive font-semibold">{comp.name}</span> },
         {
             id: "isRisk",
-            header: "Mark as Risk?",
+            header: t("drawer.mark_as_risk"),
             align: "center",
             cellRender: (comp) => (
                 <span className={cn(
@@ -98,12 +98,12 @@ export function ObstetricHistoryReadView({
                         ? "bg-green-100 text-green-700 border-green-300"
                         : "bg-gray-100 text-gray-500 border-gray-200"
                 )}>
-                    {comp.isRisk ? "YES" : "NO"}
+                    {comp.isRisk ? t("drawer.yes") : t("drawer.no")}
                 </span>
             )
         },
         {
-            id: "management", header: "Plan of Management", cellRender: (comp) => comp.management
+            id: "management", header: t("fields.planofmangement.label"), cellRender: (comp) => comp.management
         },
     ];
 
@@ -111,18 +111,18 @@ export function ObstetricHistoryReadView({
         <Drawer direction="right" open={open} onOpenChange={(val: boolean) => !val && onClose()}>
             <DrawerContent className="!max-w-3xl h-full flex flex-col">
                 <QuickDrawerHeader
-                    title={`${t("drawer.read_view_title", { defaultValue: "Pregnancy Details" })} - (${row.pregnancyNo.value})`}
+                    title={`${t("drawer.read_view_title")} - (${row.pregnancyNo.value})`}
                 />
                 <QuickDrawerBody className="p-0 space-y-6">
                     <div>
                         <DetailPanelHeader>
-                            <DetailPanelTitle>General Information</DetailPanelTitle>
+                            <DetailPanelTitle>{t("drawer.general_information")}</DetailPanelTitle>
                         </DetailPanelHeader>
                         <div className="px-4 pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <DetailPanelItem label="Pregnancy No" value={row.pregnancyNo.value} />
-                            <DetailPanelItem label="Year" value={row.pregnancyYear.value} />
-                            <DetailPanelItem label="Conception" value={row.conceptionMethod.value} />
-                            <DetailPanelItem label="GA" value={row.gestationalAge.value} />
+                            <DetailPanelItem label={t("fields.pregnancy_no.label")} value={row.pregnancyNo.value} />
+                            <DetailPanelItem label={t("fields.year.label")} value={row.pregnancyYear.value} />
+                            <DetailPanelItem label={t("fields.conception.label")} value={row.conceptionMethod.value} />
+                            <DetailPanelItem label={t("fields.gestational_age.label")} value={row.gestationalAge.value} />
                         </div>
                     </div>
 
@@ -141,26 +141,26 @@ export function ObstetricHistoryReadView({
                                         // Mobile: stacked cards
                                         <div className="divide-y divide-default">
                                             {fetusDetails.length === 0 ? (
-                                                <p className="text-center text-xs text-tertiary py-4">No entries</p>
+                                                <p className="text-center text-xs text-tertiary py-4">{t("drawer.no_entries")}</p>
                                             ) : (
                                                 fetusDetails.map((item: any, i: number) => (
                                                     <div key={i} className="p-3 space-y-2">
-                                                        <p className="text-xs font-bold text-primary">Fetus #{i + 1}</p>
+                                                        <p className="text-xs font-bold text-primary">{t("drawer.fetus_number")}{i + 1}</p>
                                                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                                                             <div>
-                                                                <p className="text-secondary font-medium">Outcome</p>
+                                                                <p className="text-secondary font-medium">{t("fields.outcome.label")}</p>
                                                                 <p className="font-semibold text-on-surface">{item.outCome || item.outcome || "-"}</p>
                                                             </div>
                                                             <div>
-                                                                <p className="text-secondary font-medium">Delivery Mode</p>
+                                                                <p className="text-secondary font-medium">{(item.outCome || item.outcome) === "Termination" ? "Termination Mode" : t("fields.delivery_mode.label")}</p>
                                                                 <p className="font-semibold text-on-surface">{item.deliveryMode || "-"}</p>
                                                             </div>
                                                             <div>
-                                                                <p className="text-secondary font-medium">Gender</p>
+                                                                <p className="text-secondary font-medium">{t("fields.baby_gender.label")}</p>
                                                                 <p className="font-semibold text-on-surface capitalize">{item.gender || "-"}</p>
                                                             </div>
                                                             <div>
-                                                                <p className="text-secondary font-medium">Birth Weight</p>
+                                                                <p className="text-secondary font-medium">{t("fields.baby_weight.label")}</p>
                                                                 <p className="font-semibold text-on-surface">{item.weight ? `${item.weight}g` : "-"}</p>
                                                             </div>
                                                         </div>
@@ -190,14 +190,14 @@ export function ObstetricHistoryReadView({
                                             <AlertTriangle className="w-4 h-4" />
                                         </div>
                                     </div>
-                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">Previous Pregnancy Complications</span>
+                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">{t("drawer.previous_pregnancy_complications")}</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-0 border border-strong border-t-0">
                                     {isMobile ? (
                                         // Mobile: stacked cards
                                         <div className="divide-y divide-default">
                                             {processedComplications.length === 0 ? (
-                                                <p className="text-center text-xs text-tertiary py-4">No complications</p>
+                                                <p className="text-center text-xs text-tertiary py-4">{t("drawer.no_complications")}</p>
                                             ) : (
                                                 processedComplications.map((comp: any, i: number) => (
                                                     <div key={i} className="p-3 space-y-1.5">
@@ -209,12 +209,12 @@ export function ObstetricHistoryReadView({
                                                                     ? "bg-green-100 text-green-700 border-green-300"
                                                                     : "bg-gray-100 text-gray-500 border-gray-200"
                                                             )}>
-                                                                {comp.isRisk ? "Risk: YES" : "Risk: NO"}
+                                                                {comp.isRisk ? t("drawer.risk_yes") : t("drawer.risk_no")}
                                                             </span>
                                                         </div>
                                                         {comp.management && comp.management !== "-" && (
                                                             <div className="text-xs">
-                                                                <span className="text-secondary font-medium">Plan: </span>
+                                                                <span className="text-secondary font-medium">{t("drawer.plan")}</span>
                                                                 <span className="text-on-surface">{comp.management}</span>
                                                             </div>
                                                         )}
@@ -227,7 +227,7 @@ export function ObstetricHistoryReadView({
                                         <ReadViewTable
                                             columns={complicationColumns}
                                             data={processedComplications}
-                                            emptyText="No complications"
+                                            emptyText={t("drawer.no_complications")}
                                         />
                                     )}
                                 </AccordionContent>
@@ -238,7 +238,7 @@ export function ObstetricHistoryReadView({
                     {/* Remarks Section */}
                     <div>
                         <DetailPanelHeader>
-                            <DetailPanelTitle>Remarks</DetailPanelTitle>
+                            <DetailPanelTitle>{t("fields.remarks.label")}</DetailPanelTitle>
                         </DetailPanelHeader>
                         <div className="px-4 py-4">
                             <DetailPanelItem
@@ -250,8 +250,8 @@ export function ObstetricHistoryReadView({
                     </div>
                 </QuickDrawerBody>
                 <QuickDrawerFooter>
-                    <Button variant="outline" onClick={onClose}>Close</Button>
-                    {!readonly && canEdit && <Button onClick={onEdit}>Edit Details</Button>}
+                    <Button variant="outline" onClick={onClose}>{t("actions.close")}</Button>
+                    {!readonly && canEdit && <Button onClick={onEdit}>{t("actions.edit_details")}</Button>}
                 </QuickDrawerFooter>
             </DrawerContent>
         </Drawer>

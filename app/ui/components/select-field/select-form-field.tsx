@@ -14,9 +14,10 @@ import {
   SelectValue,
 } from "@/ui/components/select/select"
 import type { FieldState } from "@/ui/forms/field-state"
+import { infoToast } from "@/ui/components/toast"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef, type ReactNode } from "react"
+import { forwardRef, type ReactNode, useState } from "react"
 
 export interface SelectFormFieldProps<T> {
   label: string
@@ -31,6 +32,8 @@ export interface SelectFormFieldProps<T> {
   name?: string
   id?: string
   disabled?: boolean
+  optionDisabled?: (option: T) => boolean
+  optionDisabledMessage?: (option: T) => string
   onValueChange?: (value: T | null) => void
 }
 
@@ -50,10 +53,14 @@ function SelectFormFieldInner<T>(
     name,
     id,
     disabled,
+    optionDisabled,
+    optionDisabledMessage,
     onValueChange,
   }: SelectFormFieldProps<T>,
   ref: React.ForwardedRef<HTMLButtonElement>
 ) {
+  const [disabledClickKey, setDisabledClickKey] = useState(0);
+
   const handleChange = (value: string) => {
     if (value === CLEAR_VALUE) {
       field.set(null);
@@ -64,6 +71,14 @@ function SelectFormFieldInner<T>(
     const selected = options.find(
       option => String(optionValue(option)) === value
     );
+
+    if (selected !== undefined && optionDisabled?.(selected)) {
+      if (optionDisabledMessage) {
+        infoToast(optionDisabledMessage(selected));
+      }
+      setDisabledClickKey(k => k + 1);
+      return;
+    }
 
     field.set(selected !== undefined ? selected : null);
     onValueChange?.(selected !== undefined ? selected : null);
@@ -90,7 +105,7 @@ function SelectFormFieldInner<T>(
           const currentValue = getCurrentValue();
           return (
             <Select
-              key={currentValue}
+              key={`${currentValue}-${disabledClickKey}`}
               value={getCurrentValue()}
               onValueChange={handleChange}
               name={name}
@@ -108,8 +123,9 @@ function SelectFormFieldInner<T>(
                 )}
                 {options.map((option) => {
                   const value = String(optionValue(option))
+                  const isDisabled = optionDisabled?.(option)
                   return (
-                    <SelectItem key={value} value={value}>
+                    <SelectItem key={value} value={value} className={isDisabled ? "opacity-50 cursor-not-allowed" : undefined}>
                       {optionLabel(option)}
                     </SelectItem>
                   )

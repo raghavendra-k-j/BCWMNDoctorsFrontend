@@ -7,7 +7,7 @@ import { cn } from "@/ui/utils/cn"
 import { Label } from "@/ui/components/label/label"
 import { Separator } from "@/ui/components/separator/separator"
 import { TooltipView } from "@/ui/components/tooltip"
-import { Info } from "lucide-react"
+import { AlertTriangle, Info } from "lucide-react"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -353,11 +353,36 @@ function FieldError({
   )
 }
 
+function FieldWarning({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  if (!children) {
+    return null
+  }
+
+  return (
+    <div
+      role="alert"
+      data-slot="field-warning"
+      className={cn(
+        "flex items-center gap-1.5 text-amber-600 text-xs font-medium tracking-wider",
+        className
+      )}
+      {...props}
+    >
+      <span>{children}</span>
+    </div>
+  )
+}
+
 export {
   Field,
   FieldLabel,
   FieldDescription,
   FieldError,
+  FieldWarning,
   FieldGroup,
   FieldLegend,
   FieldSeparator,

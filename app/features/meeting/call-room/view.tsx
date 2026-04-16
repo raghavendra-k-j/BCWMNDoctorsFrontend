@@ -1,8 +1,10 @@
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
 import { DataStatus } from "@/ui/utils/data-state";
+import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useMeetingStore } from "../context";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { ZoomMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
@@ -17,6 +19,7 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
     const meetingStore = useMeetingStore();
     const meetingZone = useMeetingZone();
     const contentRef = useRef<HTMLDivElement>(null);
+    const inAppStore = useOptionalInAppMeetingStore();
 
     const callRoomStore = useMemo(() => {
         return new CallRoomStore({
@@ -36,11 +39,38 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
         return () => callRoomStore.unmount();
     }, [callRoomStore]);
 
+    
+    useEffect(() => {
+        callRoomStore.onMaximizeMeeting = inAppStore ? () => inAppStore.maximize() : null;
+        const disposer = reaction(
+            () => inAppStore?.isMinimized ?? false,
+            (isMinimized) => {
+                callRoomStore.setViewMinimized(isMinimized);
+                if (isMinimized) {
+                    callRoomStore.spotlightStore.ensureTargetPinnedForMinimize();
+                }
+            },
+            { fireImmediately: true }
+        );
+        return () => {
+            disposer();
+            callRoomStore.onMaximizeMeeting = null;
+        };
+    }, [callRoomStore, inAppStore]);
+
     // Register content element ref with MiniPlayerStore for PiP DOM transfer
     useEffect(() => {
         callRoomStore.miniPlayerStore.setContentElement(contentRef.current);
         return () => callRoomStore.miniPlayerStore.setContentElement(null);
     }, [callRoomStore]);
+
+    // Register callRoomStore with InAppMeetingStore for external access (e.g., logout)
+    useEffect(() => {
+        inAppStore?.setCallRoomStore(callRoomStore);
+        return () => {
+            inAppStore?.setCallRoomStore(null);
+        };
+    }, [callRoomStore, inAppStore]);
 
     return (
         <CallRoomContext.Provider value={callRoomStore}>

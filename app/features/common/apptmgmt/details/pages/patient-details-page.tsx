@@ -9,17 +9,17 @@ import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
 import {
-    PatientAppBarButton,
-    PatientAppBarLeading,
-    PatientAppBarTitle,
-    PatientPageAppBar
-} from "@/features/shared/components/patient-containers/page-appbar";
+    PageAppBarButton,
+    PageAppBarLeading,
+    PageAppBarTitle,
+    PageAppBar
+} from "@/features/common/app-layout";
 import { PatientPageContainer, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PatientPageLoader } from "@/features/shared/components/states/patient-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
-import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, baseNamespace, meetingNamespace, patientApptNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -36,7 +36,7 @@ export function PatientAppointmentDetailsPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     const inAppMeetingStore = useOptionalInAppMeetingStore();
-    const { t } = useTranslation([patientApptNamespace, apptBaseNamespace, baseNamespace]);
+    const { t } = useTranslation([patientApptNamespace, apptBaseNamespace, baseNamespace, meetingNamespace]);
 
     const store = useMemo(() => new ApptDetailsStore({
         apptId: apptId,
@@ -171,15 +171,15 @@ function ApptDetailsPageHeader() {
     const { t } = store;
 
     return (
-        <PatientPageAppBar
+        <PageAppBar
             leading={
-                <PatientAppBarLeading>
-                    <PatientAppBarButton
+                <PageAppBarLeading>
+                    <PageAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
                     />
                     <div className="flex flex-col md:flex-row md:items-center md:gap-2">
-                        <PatientAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PatientAppBarTitle>
+                        <PageAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PageAppBarTitle>
                         <div className="flex items-center gap-2">
                             <span className="hidden md:inline text-secondary text-sm">/</span>
                             <span className="text-xs md:text-base-m text-muted-foreground md:text-default font-normal md:font-semibold whitespace-nowrap">
@@ -187,7 +187,7 @@ function ApptDetailsPageHeader() {
                             </span>
                         </div>
                     </div>
-                </PatientAppBarLeading>
+                </PageAppBarLeading>
             }
         />
     );
@@ -196,3 +196,4 @@ function ApptDetailsPageHeader() {
 
 // Default export for React Router
 export default PatientAppointmentDetailsPage;
+

@@ -3,24 +3,23 @@ import { AdminMain } from '@/features/shared/components/admin-containers/admin-m
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PageError } from "@/features/common/shared/components/page-error"
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
+import { RecordingPageNavigationGuard, useRecordingNavigationController } from "@/features/shared/components/recording-navigation"
 import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
 import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
-import { RecordButton, type RecordButtonRef, type TranscribeResult } from "@/features/transcribe"
+import { RecordButton, type TranscribeResult } from "@/features/transcribe"
 import { gynecologyNamespace } from "@/i18n/namespaces"
-import { DataState } from "@/ui/utils/data-state"
-import { runInAction } from "mobx"
 import { Observer } from 'mobx-react-lite'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from 'react-router'
 import { AddEditHeader } from "../../header"
 import type { VisitItem } from '../../store'
 import { GynacAddContext, usegyaneStore } from '../context'
 import { GynacAddStore } from '../stores/gynac-add-store'
-import { GlobalNavigationBlocker } from './globalNavigationblocker'
 
 // Restructured Imports
 import { PageForbidden } from '@/features/common/shared/components/page-forbidden'
+import { useOptPatientDetailsStore } from '@/features/common/profile-view/context'
 import { useVisitApptStore } from '../../../components/visit-appt/store'
 import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
@@ -95,12 +94,12 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
 
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
-  const recordButtonRef = useRef<RecordButtonRef>(null)
-  const [isRecordingActive, setIsRecordingActive] = useState(false)
+  const recordingController = useRecordingNavigationController()
   const { t } = useTranslation(gynecologyNamespace)
   const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
   const sessionStore = useSessionStore()
+  const patientDetailsStore = useOptPatientDetailsStore()
 
   // Permission check: User must have edit permission to access this page
   if (!canEditGynaeVisit(sessionStore.adminUser?.sessionRole)) {
@@ -140,7 +139,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     //  Pass navigation callback to submit
-    await store.submit(() => {
+    await store.submit(async () => {
+      // Refresh drug allergies summary in sidebar after saving medical history
+      await patientDetailsStore?.refreshDrugAllergiesSummary()
       // Navigate back using the same logic as the back button
       if (onBack) {
         onBack()
@@ -158,10 +159,10 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     <AdminContainer scrollable={false}>
       <Observer>
         {() => (
-          <GlobalNavigationBlocker
-            when={store.hasUnsavedChanges}
-            onProceed={() => store.markAsSaved()}
-            onCancel={() => { }}
+          <RecordingPageNavigationGuard
+            recordingController={recordingController}
+            hasUnsavedChanges={() => store.hasUnsavedChanges}
+            onDiscardUnsavedChanges={() => store.markAsSaved()}
           />
         )}
       </Observer>
@@ -184,19 +185,6 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               />
             )
 
-          if (store.submitState?.isError) {
-            return (
-              <PageError
-                error={store.submitState.error}
-                onRetry={() => {
-                  runInAction(() => {
-                    store.submitState = DataState.init();
-                  });
-                }}
-              />
-            );
-          }
-
           return (
             <AddEditHeader
               mode='edit'
@@ -207,25 +195,26 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
                 store.submitState.isLoading ? t("actions.updating") : t("actions.update")
               }
               isLoading={store.submitState.isLoading}
+              recordingController={recordingController}
               headerActions={
                 <Observer>
                   {() =>
                     !store.medicalHistoryStore.isMounted ? (
                       <RecordButton
-                        ref={recordButtonRef}
+                        ref={recordingController.recordButtonRef}
                         prompt={() => generateFormFillingPrompt(
                           store.activeDiagnoses.map((d) => d.diagnosis),
                           store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
                         )}
                         onResult={handleTranscription}
-                        onStateChange={setIsRecordingActive}
+                        onStatusChange={recordingController.handleStatusChange}
+                        onCompletionChange={recordingController.handleCompletionChange}
+                        onTranscriptionError={({ error }) => recordingController.handleErrorChange(error)}
                       />
                     ) : null
                   }
                 </Observer>
               }
-              isRecordingActive={isRecordingActive}
-              onStopRecording={() => recordButtonRef.current?.cancel()}
               hopiContent={
                 <>
                   <HOPiFormView />

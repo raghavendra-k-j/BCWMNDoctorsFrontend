@@ -7,25 +7,28 @@ export interface ComponentEmptyProps {
     description?: string;
     actions?: React.ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
+    hideIcon?: boolean;
     className?: string;
 }
 
 /** A compact empty display block for placing within smaller components like cards.
  * Can be used in both admin and patient modules for consistent empty state presentation. */
-export function ComponentEmpty({ message, description, actions, icon: Icon, className }: ComponentEmptyProps) {
+export function ComponentEmpty({ message, description, actions, icon: Icon, hideIcon = false, className }: ComponentEmptyProps) {
     const EmptyIcon = Icon || Inbox;
 
     return (
         <div className={cn("flex flex-col items-center gap-4 p-6 text-center", className)}>
 
             {/* Icon Badge */}
-            <div className="flex items-center justify-center size-12 rounded-full bg-neutral-200 text-default shrink-0">
-                <EmptyIcon className="size-6" strokeWidth={2} />
-            </div>
+            {!hideIcon && (
+                <div className="flex items-center justify-center size-12 rounded-full bg-neutral-200 text-default shrink-0">
+                    <EmptyIcon className="size-6" strokeWidth={2} />
+                </div>
+            )}
 
             {/* Text Hierarchy */}
             <div className="flex flex-col items-center gap-1.5 w-full max-w-sm">
-                <p className="text-sm font-semibold text-strong leading-snug">
+                <p className="text-sm text-default leading-snug">
                     {message || "No data available"}
                 </p>
                 {description && (

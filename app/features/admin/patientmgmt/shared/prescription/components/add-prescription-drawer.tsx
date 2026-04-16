@@ -13,8 +13,8 @@ import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
-import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
+import { DurationUnit } from '@/domain/common/models/gyanerecord'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
@@ -42,6 +42,8 @@ export function generateSinglePrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract structured medicine prescription data from the doctor's dictation.
 
 Return ONLY a valid JSON object with EXACTLY these fields:
+- noVoiceDetected: boolean
+- contentMismatch: boolean
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
 - medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
@@ -49,12 +51,12 @@ Return ONLY a valid JSON object with EXACTLY these fields:
 - duration: string e.g. "5 days" or ""
 - instructions: string or ""
 
-Example: {"medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
+Example: {"noVoiceDetected": false, "contentMismatch": false, "medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
 IMPORTANT: Return ONLY the JSON object.`
 }
 
 export function generateMultiPrescriptionPrompt(): string {
-    return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "prescriptions": [...] }.
+    return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "noVoiceDetected": false, "contentMismatch": false, "prescriptions": [...] }.
 
 Each object must have: medName, dose, medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
 
@@ -63,28 +65,9 @@ Return ONLY raw JSON. No markdown, no explanation.`
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function extractPrescriptionItems(result: TranscribeResult): any[] {
-    if (Array.isArray(result.data)) return result.data
-    if (result.data && Array.isArray((result.data as any).prescriptions)) return (result.data as any).prescriptions
-    if (result.data && Array.isArray((result.data as any).data)) return (result.data as any).data
-
-    const tryParse = (str: string) => {
-        try {
-            const parsed = JSON.parse(str.replace(/```(?:json)?\s*([\s\S]*?)```/, '$1').trim())
-            if (parsed?.prescriptions) return parsed.prescriptions
-            if (parsed?.data) return parsed.data
-            return Array.isArray(parsed) ? parsed : [parsed]
-        } catch { return null }
-    }
-
-    const legacyText = (result.data as any)?._text?.trim()
-    if (legacyText) { const r = tryParse(legacyText); if (r) return r }
-
-    for (const val of Object.values(result as any)) {
-        if (typeof val === 'string' && (val.trim().startsWith('[') || val.trim().startsWith('{'))) {
-            const r = tryParse(val.trim())
-            if (r?.length > 0 && r[0]?.medName) return r
-        }
-    }
+    const data = result.data as { prescriptions?: any[]; medName?: string } & Record<string, any>
+    if (Array.isArray(data.prescriptions)) return data.prescriptions
+    if (data.medName) return [data]
     return []
 }
 
@@ -117,14 +100,16 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             || queue.some(q => q.id !== ignoreId && q.medName.trim().toLowerCase() === n)
     }
 
-    const parseDuration = (duration: string) => duration?.match(/^(\d+)\s*(days?|weeks?|months?|years?)$/i)
-
+    const parseDuration = (duration: string) => {
+        const units = DurationUnit.getValues().join('|')
+        return duration?.match(new RegExp(`^([\\d.]+)\\s*(${units})$`, 'i'))
+    }
     const setFormFromEntry = (e: QueuedPrescription) => {
         const f = store.prescriptionModalFields
         f.medicineName?.set(e.medName); f.dose?.set(e.dose)
         f.medIntakeTiming?.set(e.medIntakeTiming); f.frequency?.set(e.frequency)
         const p = parseDuration(e.duration)
-        f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(p?.[2] ?? 'days')
+        f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
         f.instructions?.set(e.instructions)
     }
 
@@ -184,14 +169,14 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             f.medIntakeTiming?.set(normalized);
         }
         if (d.frequency) f.frequency?.set(d.frequency)
-        if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days') }
+        if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value)) }
         if (d.instructions) f.instructions?.set(d.instructions)
     }
 
     const snapshotForm = (): Omit<QueuedPrescription, 'id'> | null => {
         const f = store.prescriptionModalFields
         const medName = f.medicineName?.value?.trim(); if (!medName) return null
-        const dv = f.durationValue?.value?.trim() ?? '', du = f.durationUnit?.value?.trim() ?? 'days'
+        const dv = f.durationValue?.value?.trim() ?? '', du = f.durationUnit?.value?.trim() ?? DurationUnit.DAYS.value
         return { medName, dose: f.dose?.value ?? '', medIntakeTiming: f.medIntakeTiming?.value ?? '', frequency: f.frequency?.value ?? '', duration: dv ? `${dv} ${du}` : '', instructions: f.instructions?.value ?? '', source: 'manual' }
     }
 
@@ -236,7 +221,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             for (const e of queue) {
                 const f = store.prescriptionModalFields; const p = parseDuration(e.duration)
                 f.medicineName?.set(e.medName); f.dose?.set(e.dose); f.medIntakeTiming?.set(e.medIntakeTiming)
-                f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days')
+                f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
                 f.instructions?.set(e.instructions)
                 await store.savePrescriptionModalData(null, true)
             }
@@ -251,11 +236,6 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             return
         }
         if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
-        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
-        if (invalidEntry) {
-            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
-            return
-        }
 
         // Show warning if there is unqueued data in the form (unsaved changes in the input fields)
         if (store.hasUnsavedPrescriptionModalChanges) {

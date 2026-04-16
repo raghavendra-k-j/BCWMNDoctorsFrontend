@@ -359,7 +359,7 @@ export function VISComment({ text, className }: {
 
     return (
         <div className={cn(
-            "rounded-md p-2 border-l-2 text-sm italic bg-neutral-50 border-default text-default",
+            "rounded-md p-2 border-l-2 text-xs italic bg-neutral-50 border-default text-default",
             className
         )}>
             {text}

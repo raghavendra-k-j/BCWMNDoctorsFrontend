@@ -1,4 +1,3 @@
-// Base AlertDialog components
 export {
   AlertDialog,
   AlertDialogPortal,
@@ -13,7 +12,6 @@ export {
   AlertDialogCancel,
 } from "./alert-dialog";
 
-// Easy-to-use wrapper components
 export {
   ConfirmationDialog,
   type ConfirmationDialogProps,
@@ -26,10 +24,21 @@ export {
   type DeleteConfirmationTriggerProps,
 } from "./delete-confirmation-dialog";
 
-// Programmatic dialog hook
 export {
   useConfirmDialog,
   type ConfirmDialogOptions,
   type DeleteConfirmDialogOptions,
 } from "./use-confirm-dialog";
 
+export {
+  StandardizedAlertDialog,
+  type StandardizedAlertDialogProps,
+  type StandardizedAlertAction,
+  type StandardizedAlertVariant,
+} from "./standardized-alert-dialog";
+
+export {
+  CalloutCard,
+  type CalloutCardProps,
+  type CalloutCardIntent,
+} from "./callout-card";

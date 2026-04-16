@@ -1,6 +1,7 @@
 {
     "actions": {
         "create": "Create",
+        "add": "Add",
         "save": "Save",
         "cancel": "Cancel",
         "back": "Back",
@@ -27,7 +28,15 @@
         "showLess": "Show less",
         "deactivate": "Deactivate",
         "view": "View",
-        "download": "Download"
+        "download": "Download",
+        "reloadPage": "Reload Page",
+        "endMeetingAndLogout": "End Meeting & Logout"
+    },
+    "logoutWarning": {
+        "title": "Active Meeting in Progress",
+        "description": "You are currently in a meeting. Logging out will end your meeting session.",
+        "confirmLabel": "End Meeting & Logout",
+        "cancelLabel": "Cancel"
     },
     "common": {
         "yes": "Yes",
@@ -88,6 +97,7 @@
     },
     "labels": {
         "staff": "Staff",
+        "doctor": "Doctor",
         "patient": "Patient",
         "staffId": "Staff ID",
         "patientId": "Patient ID",
@@ -132,6 +142,25 @@
         "connectionError": {
             "title": "Unable to Connect",
             "description": "Please check your internet connection and try again. If the issue persists, our server may be temporarily down."
+        },
+        "sessionExpired": {
+            "generic": {
+                "title": "You've Been Logged Out",
+                "description": "This happens automatically from time to time. Log in again to continue."
+            },
+            "timeout": {
+                "title": "You've Been Logged Out",
+                "description": "For security, you are automatically logged out after {{timeout}}. Log in again to continue.",
+                "descriptionWithoutTimeout": "For security, you are automatically logged out after a period of inactivity. Log in again to continue."
+            },
+            "loggedInElsewhere": {
+                "title": "You've Been Logged Out",
+                "description": "Your account was opened in another browser or device, so you've been logged out here. Log in again to continue."
+            },
+            "sessionEnded": {
+                "title": "Your Session Has Ended",
+                "description": "Your session was ended by the system or an administrator. Log in again to continue."
+            }
         }
     },
     "addressFields": {
@@ -174,10 +203,10 @@
             "placeholder": "Website URL"
         }
     },
-    "recordingInProgressWarning": {
-        "title": "Recording in Progress",
-        "description": "You have an active recording that may still be recording or processing. Switching tabs now will cause the current recording to be lost.",
-        "confirmLabel": "Stop & Switch",
-        "cancelLabel": "Keep Recording"
+    "unsavedChangesDialog": {
+        "title": "You have unsaved changes",
+        "description": "Your changes haven't been saved yet. If you leave now, they will be lost.",
+        "primaryAction": "Stay here",
+        "secondaryAction": "Leave without saving"
     }
 }

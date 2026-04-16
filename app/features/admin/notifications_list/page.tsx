@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { Button } from "@/ui/components/button";
 import { Bell, Edit, Trash2 } from "lucide-react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -145,7 +145,7 @@ function PageInner({
 
     const actionsColumn: ColumnDef<NotificationUseCaseItem> = {
       id: "actions",
-      headerRenderFn: () => "Actions",
+      headerRenderFn: () => "",
       width: { kind: "fixed", value: 200, min: 120 },
       cellRenderFn: (item) => {
         return (
@@ -198,7 +198,7 @@ function PageInner({
   return (
     <AdminFixedMain>
       <AdminHeaderContainer>
-        <AdminPageTitle title="Notification Use Cases" icon={Bell} />
+        <PageTitle title="Notification Use Cases" icon={Bell} />
         <div className="flex items-center gap-3">
           <Button onClick={onAddClick}>Add</Button>
         </div>
@@ -237,3 +237,4 @@ function PageInner({
     </AdminFixedMain>
   );
 }
+

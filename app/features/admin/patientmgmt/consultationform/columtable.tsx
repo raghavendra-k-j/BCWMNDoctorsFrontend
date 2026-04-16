@@ -10,6 +10,22 @@ import { Observer } from "mobx-react-lite";
 import { useSessionStore } from "@/features/session/context";
 import { canEditAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions/patient-permissions";
 import { TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
+import { AscDescSort, AscDescSortValue } from "@/features/shared/components/datatable";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
+
+export type ConsultationSortField = "visitId" | "visitDate" | "followUpDate" | "doctorName";
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+  if (dir === "ASC") return AscDescSortValue.ASC;
+  if (dir === "DESC") return AscDescSortValue.DESC;
+  return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+  if (value === AscDescSortValue.ASC) return "ASC";
+  if (value === AscDescSortValue.DESC) return "DESC";
+  return null;
+}
 
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
@@ -19,6 +35,9 @@ interface UseConsultationColumnsProps {
   onTriage?: (row: ConsultationRecord) => void;
   onReportsReview?: (row: ConsultationRecord) => void;
   isPatientContext?: boolean;
+  sortField?: ConsultationSortField | null;
+  sortDirection?: SortDirection | null;
+  onSortChange?: (field: ConsultationSortField, dir: SortDirection | null) => void;
 }
 
 
@@ -30,7 +49,12 @@ export function useConsultationColumns({
   onTriage,
   onReportsReview,
   isPatientContext = false,
+  sortField = null,
+  sortDirection = null,
+  onSortChange,
 }: UseConsultationColumnsProps) {
+  const getSortDir = (field: ConsultationSortField): SortDirection | null =>
+    sortField === field ? sortDirection : null;
 
   const sessionStore = useSessionStore();
   const { t } = useTranslation("visithistory");
@@ -82,6 +106,13 @@ export function useConsultationColumns({
           id: "visitId",
           width: { kind: "fixed", value: 60 },
           headerRenderFn: () => "V No.",
+          headerTrailing: onSortChange ? () => (
+            <AscDescSort
+              key={getSortDir("visitId") ?? "NONE"}
+              value={toAscDescValue(getSortDir("visitId"))}
+              onChange={(v) => onSortChange("visitId", fromAscDescValue(v))}
+            />
+          ) : undefined,
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={`${row.visitId}`}
@@ -95,6 +126,13 @@ export function useConsultationColumns({
           id: "visitDateTime",
           width: { kind: "flex", min: 200 },
           headerRenderFn: () => t("date.header"),
+          headerTrailing: onSortChange ? () => (
+            <AscDescSort
+              key={getSortDir("visitDate") ?? "NONE"}
+              value={toAscDescValue(getSortDir("visitDate"))}
+              onChange={(v) => onSortChange("visitDate", fromAscDescValue(v))}
+            />
+          ) : undefined,
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.visitDate) return "-";
             const dateStr = formatDate(new Date(row.visitDate));
@@ -212,6 +250,13 @@ export function useConsultationColumns({
           id: "followUpDate",
           width: { kind: "flex", min: 160 },
           headerRenderFn: () => t("follow.up.header"),
+          headerTrailing: onSortChange ? () => (
+            <AscDescSort
+              key={getSortDir("followUpDate") ?? "NONE"}
+              value={toAscDescValue(getSortDir("followUpDate"))}
+              onChange={(v) => onSortChange("followUpDate", fromAscDescValue(v))}
+            />
+          ) : undefined,
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.followUpDate) return "-";
             const dateStr = formatDate(new Date(row.followUpDate));
@@ -229,6 +274,13 @@ export function useConsultationColumns({
           id: "SeenBy",
           width: { kind: "flex", min: 160 },
           headerRenderFn: () => t("seen.by"),
+          headerTrailing: onSortChange ? () => (
+            <AscDescSort
+              key={getSortDir("doctorName") ?? "NONE"}
+              value={toAscDescValue(getSortDir("doctorName"))}
+              onChange={(v) => onSortChange("doctorName", fromAscDescValue(v))}
+            />
+          ) : undefined,
           cellRenderFn: (row: ConsultationRecord) => {
             const fallback = !isPatientContext ? store.sessionStore?.adminUser?.fullName : "";
             const displayDoctor = row.doctorName || fallback || "";
@@ -243,6 +295,8 @@ export function useConsultationColumns({
           }
 
         },
+
+
       ];
 
       // Only add Action column if there are actions to display
@@ -251,7 +305,7 @@ export function useConsultationColumns({
           id: "actions",
           sticky: 'right',
           width: { kind: "flex", min: 0 },
-          headerRenderFn: () => t("actions"),
+          headerRenderFn: () => "",
           cellRenderFn: (row: ConsultationRecord) => {
             // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
             const recordId = row.visitHistoryId || row.visitId;
@@ -304,7 +358,7 @@ export function useConsultationColumns({
 
       return cols;
     },
-    [onEdit, onPrint, onFollowUp, onTriage, onReportsReview, isPatientContext, canEdit, canPrint, hasAnyActions, t]
+    [onEdit, onPrint, onFollowUp, onTriage, onReportsReview, isPatientContext, canEdit, canPrint, hasAnyActions, t, sortField, sortDirection, onSortChange]
 
   );
 }

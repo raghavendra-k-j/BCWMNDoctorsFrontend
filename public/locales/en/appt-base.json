@@ -55,7 +55,11 @@
         "calculatedRefund": "Calculated Refund",
         "yourRefund": "Your Refund",
         "refundMode": "Refund Mode",
-        "ineligibleReason": "Ineligible Reason"
+        "ineligibleReason": "Ineligible Reason",
+        "staffOverride": "Staff Override",
+        "finalRefundAmount": "Final Refund Amount",
+        "paymentProcessingFee": "Payment Processing Fee",
+        "netRefundableAmount": "Net Refundable Amount"
     },
     "refundTier": {
         "EARLY": "Early Refund",
@@ -85,6 +89,7 @@
         "freeApptStaff": "This is a free appointment. No fee was collected.",
         "linkCopied": "Link copied to clipboard",
         "refundInDays": "Your amount will be refunded within {{days}}.",
+        "staffOverrideNote": "The calculated refund was {{calculated}}, but a staff member overrode it to {{final}}.",
         "fullRefundSoon": "A full refund will be issued shortly.",
         "noPaymentMade": "No payment was made for this appointment.",
         "reconcileSuccess": "Payment status verified successfully.",
@@ -112,6 +117,8 @@
         "uploadReports": "Upload Reports",
         "viewReports": "View Reports",
         "joinMeeting": "Join Meeting",
+        "maximizeMeeting": "Maximize",
+        "meetingInProgress": "In Progress",
         "joinMeetingNewTab": "Join Meeting in New Tab",
         "copyMeetingLink": "Copy Meeting Link",
         "viewLocation": "View on Map",
@@ -200,18 +207,18 @@
         },
         "approvedPendingReceipt": {
             "title": "Processing Payment",
-            "patient": "Your payment is being processed. Please wait.",
-            "staff": "Payment authorized, awaiting capture."
+            "patient": "Your payment has been approved and is being confirmed. This usually updates shortly.",
+            "staff": "The patient's payment has been approved and is being confirmed by the system."
         },
         "approvedCancelled": {
             "title": "Cancelled - Auto Refund",
-            "patient": "This appointment was cancelled. The held amount will be automatically released.",
-            "staff": "Cancelled after authorization. Gateway will auto-release held amount."
+            "patient": "This appointment was cancelled while your payment was still being confirmed. If any amount was temporarily held, it will be returned automatically.",
+            "staff": "This appointment was cancelled while payment confirmation was still in progress. If any amount was temporarily held, it should be returned automatically."
         },
         "approvedExpired": {
             "title": "Expired - Auto Refund",
-            "patient": "Reservation expired. The held amount will be automatically released.",
-            "staff": "Slot expired after authorization. Gateway will auto-release held amount."
+            "patient": "This booking expired while your payment was still being confirmed. If any amount was temporarily held, it will be returned automatically.",
+            "staff": "This booking expired while payment confirmation was still in progress. If any amount was temporarily held, it should be returned automatically."
         },
         "receivedConfirmed": {
             "title": "Payment Received",
@@ -259,7 +266,8 @@
         "cancelledAt": "Cancelled At",
         "cancelledBy": "Cancelled By",
         "system": "System",
-        "reason": "Reason"
+        "reason": "Cancellation Reason",
+        "reasonType": "Cancellation Reason Type"
     },
     "rescheduleDetails": {
         "previousSlot": "Previous Slot",

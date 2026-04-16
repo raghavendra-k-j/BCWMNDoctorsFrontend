@@ -1,5 +1,8 @@
+import type { AppError } from "@/core/error/app-error";
+import { ResEither } from "@/core/utils/res-either";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
+import type { PatientMedHistoryRes } from "@/domain/medical-history/models/patient-med-history";
 import { queryMedHistoryMastersByCategory } from "@/domain/medical-history/services/med-history-master-service";
 import { queryPatientMedHistory, queryVisitCategoryMedHistorySummary } from "@/domain/medical-history/services/patient-med-history-service";
 import { getPrescriptions, getPrescriptionSummaryByPatient } from "@/domain/prescriptions/services/prescription-service";
@@ -14,85 +17,67 @@ export function buildDataProviders({
     patientId,
     visitCategory,
     visitHeaderId,
+    previousVisitHeaderId,
     visitId,
     pregnancyEpisodeId
 }: {
     patientId: string;
     visitCategory: VisitInternalCategory;
     visitHeaderId: string | null;
+    previousVisitHeaderId: string | null;
     visitId: string | null;
     pregnancyEpisodeId: string | null,
 }): AllMedicalHistoryDataProvider {
 
     const pastHistoryProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.PAST_MEDICAL_HISTORY),
-        loadPatientData: () => queryPatientMedHistory({
-            patientId: patientId,
-            visitCategory: visitCategory.value,
-            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
-                pregnancyEpisodeId: pregnancyEpisodeId,
-                visitCategory: visitCategory,
-            }),
-            visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
-                visitCategory: visitCategory,
-                visitId: visitHeaderId,
-            }),
-            category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY.value,
+        loadPatientData: () => loadPatientMedHistoryData({
+            patientId,
+            tab: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
+            category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY,
+            visitCategory,
+            visitHeaderId,
+            previousVisitHeaderId,
+            pregnancyEpisodeId,
         })
     };
 
     const surgicalHistoryProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.SURGICAL_HISTORY),
-        loadPatientData: () => queryPatientMedHistory({
-            patientId: patientId,
-            visitCategory: visitCategory.value,
-            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
-                pregnancyEpisodeId: pregnancyEpisodeId,
-                visitCategory: visitCategory,
-            }),
-            visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.SURGICAL_HISTORY,
-                visitCategory: visitCategory,
-                visitId: visitHeaderId,
-            }),
-            category: MedicalHistoryCategory.SURGICAL_HISTORY.value,
+        loadPatientData: () => loadPatientMedHistoryData({
+            patientId,
+            tab: MedicalHistoryTab.SURGICAL_HISTORY,
+            category: MedicalHistoryCategory.SURGICAL_HISTORY,
+            visitCategory,
+            visitHeaderId,
+            previousVisitHeaderId,
+            pregnancyEpisodeId,
         })
     };
 
     const familyHistoryProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.FAMILY_HISTORY),
-        loadPatientData: () => queryPatientMedHistory({
-            patientId: patientId,
-            visitCategory: visitCategory.value,
-            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
-                pregnancyEpisodeId: pregnancyEpisodeId,
-                visitCategory: visitCategory,
-            }),
-            visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.FAMILY_HISTORY,
-                visitCategory: visitCategory,
-                visitId: visitHeaderId,
-            }),
-            category: MedicalHistoryCategory.FAMILY_HISTORY.value,
+        loadPatientData: () => loadPatientMedHistoryData({
+            patientId,
+            tab: MedicalHistoryTab.FAMILY_HISTORY,
+            category: MedicalHistoryCategory.FAMILY_HISTORY,
+            visitCategory,
+            visitHeaderId,
+            previousVisitHeaderId,
+            pregnancyEpisodeId,
         })
     };
 
     const personalHistoryProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.PERSONAL_HISTORY),
-        loadPatientData: () => queryPatientMedHistory({
-            patientId: patientId,
-            visitCategory: visitCategory.value,
-            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
-                pregnancyEpisodeId: pregnancyEpisodeId,
-                visitCategory: visitCategory,
-            }),
-            visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.PERSONAL_HISTORY,
-                visitCategory: visitCategory,
-                visitId: visitHeaderId,
-            }),
-            category: MedicalHistoryCategory.PERSONAL_HISTORY.value,
+        loadPatientData: () => loadPatientMedHistoryData({
+            patientId,
+            tab: MedicalHistoryTab.PERSONAL_HISTORY,
+            category: MedicalHistoryCategory.PERSONAL_HISTORY,
+            visitCategory,
+            visitHeaderId,
+            previousVisitHeaderId,
+            pregnancyEpisodeId,
         }),
         loadVisitCategoryMedHistorySummary: () => queryVisitCategoryMedHistorySummary({
             patientId: patientId,
@@ -123,19 +108,14 @@ export function buildDataProviders({
 
     const drugAllergiesProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.DRUG_ALLERGIES),
-        loadPatientData: () => queryPatientMedHistory({
-            patientId: patientId,
-            visitCategory: visitCategory.value,
-            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
-                pregnancyEpisodeId: pregnancyEpisodeId,
-                visitCategory: visitCategory,
-            }),
-            visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.DRUG_ALLERGIES,
-                visitCategory: visitCategory,
-                visitId: visitHeaderId,
-            }),
-            category: MedicalHistoryCategory.DRUG_ALLERGIES.value,
+        loadPatientData: () => loadPatientMedHistoryData({
+            patientId,
+            tab: MedicalHistoryTab.DRUG_ALLERGIES,
+            category: MedicalHistoryCategory.DRUG_ALLERGIES,
+            visitCategory,
+            visitHeaderId,
+            previousVisitHeaderId,
+            pregnancyEpisodeId,
         }),
     };
 
@@ -173,17 +153,121 @@ export function buildDataProviders({
 
 // Determine weather the tab is visit scoped or not
 export function isVisitScopedTab(tab: MedicalHistoryTab, visitCategory: VisitInternalCategory): boolean {
-    // For gynae visit, current medications is visit scoped
     if (tab == MedicalHistoryTab.CURRENT_MEDICATIONS && visitCategory == VisitInternalCategory.GYNAE) {
         return true;
     }
-    // For gynae visit, personal history is visit scoped
     if (tab == MedicalHistoryTab.PERSONAL_HISTORY && visitCategory == VisitInternalCategory.GYNAE) {
         return true;
     }
     return false;
 }
 
+/** Whether the tab is a medical-history category that uses visitHeaderId for gynae visits */
+function isGyneVisitHeaderScopedHistoryTab(tab: MedicalHistoryTab): boolean {
+    return tab === MedicalHistoryTab.PAST_MEDICAL_HISTORY
+        || tab === MedicalHistoryTab.SURGICAL_HISTORY
+        || tab === MedicalHistoryTab.FAMILY_HISTORY
+        || tab === MedicalHistoryTab.PERSONAL_HISTORY
+        || tab === MedicalHistoryTab.DRUG_ALLERGIES;
+}
+
+/**
+ * Loads patient medical history data, handling the gynae seed-from-previous-visit logic.
+ * When a new gynae visit has no visitHeaderId yet, pre-fills from the previous visit's data
+ * (stripped of IDs so items appear as new/unselected).
+ */
+async function loadPatientMedHistoryData({
+    patientId,
+    tab,
+    category,
+    visitCategory,
+    visitHeaderId,
+    previousVisitHeaderId,
+    pregnancyEpisodeId,
+}: {
+    patientId: string;
+    tab: MedicalHistoryTab;
+    category: MedicalHistoryCategory;
+    visitCategory: VisitInternalCategory;
+    visitHeaderId: string | null;
+    previousVisitHeaderId: string | null;
+    pregnancyEpisodeId: string | null;
+}): Promise<ResEither<AppError, PatientMedHistoryRes>> {
+    const resolvedPregnancyEpisodeId = getResolvedPregnancyEpisodeIdForPatientDataLoading({
+        pregnancyEpisodeId,
+        visitCategory,
+    });
+
+    if (shouldUsePreviousGyneSeed(tab, visitCategory, visitHeaderId)) {
+        if (!previousVisitHeaderId) {
+            return ResEither.data<PatientMedHistoryRes, AppError>(createEmptyPatientMedHistoryRes());
+        }
+        const response = await queryPatientMedHistory({
+            patientId,
+            visitCategory: visitCategory.value,
+            pregnancyEpisodeId: resolvedPregnancyEpisodeId,
+            visitId: previousVisitHeaderId,
+            category: category.value,
+        });
+        if (response.isError()) {
+            return response;
+        }
+        return ResEither.data<PatientMedHistoryRes, AppError>(sanitizeSeedPatientMedHistoryRes(response.getData()));
+    }
+
+    return queryPatientMedHistory({
+        patientId,
+        visitCategory: visitCategory.value,
+        pregnancyEpisodeId: resolvedPregnancyEpisodeId,
+        visitId: getResolvedVisitIdForDataLoading({
+            tab,
+            visitCategory,
+            visitId: visitHeaderId,
+        }),
+        category: category.value,
+    });
+}
+
+/** Returns an empty PatientMedHistoryRes with no items and no comments */
+function createEmptyPatientMedHistoryRes(): PatientMedHistoryRes {
+    return {
+        items: [],
+        comments: null,
+    };
+}
+
+/**
+ * Strips patientMedHistoryId and createdAt from seed data so the UI treats items
+ * as new/unselected (not tied to the previous visit).
+ */
+function sanitizeSeedPatientMedHistoryRes(data: PatientMedHistoryRes): PatientMedHistoryRes {
+    return {
+        comments: data.comments,
+        items: data.items.map((item) => ({
+            ...item,
+            patientMedHistoryId: null,
+            createdAt: null,
+        })),
+    };
+}
+
+/**
+ * For new gynae visits (no visitHeaderId yet), determines if patient med history
+ * should be seeded from the previous gynae visit's data.
+ */
+function shouldUsePreviousGyneSeed(
+    tab: MedicalHistoryTab,
+    visitCategory: VisitInternalCategory,
+    visitHeaderId: string | null,
+) {
+    if (visitCategory !== VisitInternalCategory.GYNAE || visitHeaderId) {
+        return false;
+    }
+    return tab === MedicalHistoryTab.PAST_MEDICAL_HISTORY
+        || tab === MedicalHistoryTab.SURGICAL_HISTORY
+        || tab === MedicalHistoryTab.FAMILY_HISTORY
+        || tab === MedicalHistoryTab.DRUG_ALLERGIES;
+}
 
 function getResolvedVisitIdForDataLoading({
     tab,
@@ -202,9 +286,12 @@ function getResolvedVisitIdForDataLoading({
         }
         return null;
     }
-    //For GYNAE visit, except personal history and current medications, everything is visit scoped
+    // For GYNAE visit, current medications use visit number while all patient-med-history categories use visitHeaderId.
     if (visitCategory === VisitInternalCategory.GYNAE) {
-        if (tab === MedicalHistoryTab.PERSONAL_HISTORY || tab === MedicalHistoryTab.CURRENT_MEDICATIONS) {
+        if (tab === MedicalHistoryTab.CURRENT_MEDICATIONS) {
+            return visitId;
+        }
+        if (isGyneVisitHeaderScopedHistoryTab(tab)) {
             return visitId;
         }
         return null;

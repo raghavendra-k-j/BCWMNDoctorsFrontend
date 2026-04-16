@@ -1,5 +1,5 @@
 // import { useSessionStore } from "@/features/session/context";
-// import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
+// import { PageSubAppBar, PageSubAppBarActions, PageSubAppBarTitle } from "@/features/common/app-layout";
 // import { PageForbiddenView } from "@/features/common/shared/components/page-forbidden";
 // import { canEditPatient } from "@/features/shared/permission/patientmgmt";
 // import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
@@ -37,12 +37,12 @@
 
 //     return (
 //         <>
-//             <AdminSubAppBar>
-//                 <AdminSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</AdminSubAppBarTitle>
-//                 <AdminSubAppBarActions>
+//             <PageSubAppBar>
+//                 <PageSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</PageSubAppBarTitle>
+//                 <PageSubAppBarActions>
 //                     <Button size={"sm"} onClick={() => store.savePatient()}>{t('action_save_changes', { ns: commonNamespace })}</Button>
-//                 </AdminSubAppBarActions>
-//             </AdminSubAppBar>
+//                 </PageSubAppBarActions>
+//             </PageSubAppBar>
 //             <PatientUpsertView store={store} />
 //         </>
 //     );

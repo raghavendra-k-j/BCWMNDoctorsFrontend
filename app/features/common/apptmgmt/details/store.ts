@@ -4,11 +4,13 @@ import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { computeApptComputedPaymentStatus, computeApptComputedStatus, getPaymentStatusCategory } from "@/domain/appt/utils/appt-common-utils";
+import type { ApptMeetingPrimaryState } from "@/features/common/apptmgmt/models/appt-meeting-primary-state";
+import { requestConfirmedMeetingSwitch } from "@/features/meeting/in-app/request-confirmed-meeting-switch";
 import type { InAppMeetingStore } from "@/features/meeting/in-app";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
 import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
@@ -70,6 +72,10 @@ export class ApptDetailsStore {
             _apptDetails: observable.ref,
             _computedApptStatus: observable,
             _computedPaymentStatus: observable,
+            meetingPrimaryState: computed,
+            isAnotherMeetingOpenInApp: computed,
+            meetingActionState: computed,
+            hasCurrentUserJoinedMeeting: computed,
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
             isCancellationDetailsDialogOpen: observable,
@@ -166,6 +172,138 @@ export class ApptDetailsStore {
 
     get computedPaymentStatusCategory() {
         return this._computedPaymentStatusCategory!;
+    }
+
+    /**
+     * Determines the unified meeting state from two possible sources:
+     * 1. In-app meeting store (if open for this appointment)
+     * 2. Appointment HTTP polling API (if in-app is not open)
+     *
+     * Priority: In-app state takes precedence when available
+     *
+     * @returns The unified meeting state: "inProgress" | "maximize" | "join"
+     * @readonly
+     */
+    private getUnifiedMeetingState(): ApptMeetingPrimaryState {
+        const meetingId = this.apptDetails.meetingDetails?.apptMeetingId;
+
+        // If in-app meeting store is available, check if it has this meeting open
+        if (this.inAppMeetingStore && meetingId) {
+            const runtimeState = this.inAppMeetingStore.getMeetingRuntimeState(meetingId);
+
+            // If in-app has this meeting open (not "closed"), use in-app state
+            if (runtimeState !== "closed") {
+                switch (runtimeState) {
+                    case "inProgress":
+                        return "inProgress";
+                    case "open":
+                        return "maximize";
+                    default:
+                        return "join";
+                }
+            }
+        }
+
+        // In-app meeting view is not open for this appointment
+        // Fall back to HTTP polling API state
+        const isMeetingLiveFromApi = this.apptDetails.meetingDetails?.isLiveNow === true;
+
+        if (isMeetingLiveFromApi) {
+            return "inProgress";
+        }
+
+        return "join";
+    }
+
+    /**
+     * Determines the primary action state for this appointment's meeting.
+     *
+     * Uses a single source of truth by combining:
+     * - In-app meeting store state (when available)
+     * - HTTP polling API state (when in-app is not open)
+     *
+     * Used by {@link ApptStatusHeader} to determine the header display.
+     *
+     * @readonly
+     */
+    get meetingPrimaryState(): ApptMeetingPrimaryState {
+        return this.getUnifiedMeetingState();
+    }
+
+    /**
+     * Checks if the current user (patient or doctor viewing the appointment)
+     * has joined the meeting.
+     *
+     * @returns true if the current user's presenceLocation === "IN_CALL"
+     * @readonly
+     */
+    get hasCurrentUserJoinedMeeting(): boolean {
+        const meetingDetails = this.apptDetails.meetingDetails;
+        if (!meetingDetails) return false;
+
+        // Find the current user's participant by matching userType
+        const currentUserParticipant = meetingDetails.participants.find(
+            (p) => p.userType === this.actor.userType
+        );
+
+        return currentUserParticipant?.presenceLocation === "IN_CALL";
+    }
+
+    /**
+     * Determines the meeting action state for the primary button.
+     *
+     * Logic:
+     * - If in-app meeting store is open → use in-app state
+     * - Otherwise → check if CURRENT USER has joined (not just anyone)
+     *
+     * This is different from the header which uses isLiveNow (anyone in call).
+     *
+     * Used by {@link ApptActionsView} to determine the button label and style.
+     *
+     * @readonly
+     */
+    get meetingActionState(): ApptMeetingPrimaryState {
+        const meetingId = this.apptDetails.meetingDetails?.apptMeetingId;
+
+        // If in-app meeting store is available, check if it has this meeting open
+        if (this.inAppMeetingStore && meetingId) {
+            const runtimeState = this.inAppMeetingStore.getMeetingRuntimeState(meetingId);
+
+            // If in-app has this meeting open (not "closed"), use in-app state
+            if (runtimeState !== "closed") {
+                switch (runtimeState) {
+                    case "inProgress":
+                        return "inProgress";
+                    case "open":
+                        return "maximize";
+                    default:
+                        return "join";
+                }
+            }
+        }
+
+        // In-app meeting view is not open for this appointment
+        // Check if CURRENT USER has joined (not just anyone)
+        if (this.hasCurrentUserJoinedMeeting) {
+            return "inProgress";
+        }
+
+        return "join";
+    }
+
+    /**
+     * Checks if a different meeting is currently open in the in-app store.
+     *
+     * Returns true when the doctor has a meeting open that is NOT this
+     * appointment's meeting. This is used to trigger the meeting switch
+     * confirmation flow.
+     *
+     * @readonly
+     * @see handleMeetingPrimaryAction
+     */
+    get isAnotherMeetingOpenInApp() {
+        const meetingId = this.apptDetails.meetingDetails?.apptMeetingId;
+        return this.inAppMeetingStore?.isDifferentMeetingOpen(meetingId) ?? false;
     }
 
     updateAppointmentDetails() {
@@ -303,17 +441,53 @@ export class ApptDetailsStore {
     //#endregion
 
     //#region Actions
-    joinMeetingInApp() {
+
+    /**
+     * Handles the primary meeting action based on the current meeting state.
+     *
+     * This is the main entry point for the meeting button on appointment cards.
+     * The action taken depends on the {@link meetingPrimaryState}:
+     *
+     * - **"join"**: Attempts to join the meeting. If another meeting is open,
+     *   shows a confirmation toast via {@link requestConfirmedMeetingSwitch}
+     * - **"maximize" / "inProgress"**: Maximizes the in-app meeting window
+     *
+     * @see meetingPrimaryState
+     * @see isAnotherMeetingOpenInApp
+     * @see requestConfirmedMeetingSwitch
+     */
+    handleMeetingPrimaryAction() {
         if (!this.inAppMeetingStore) return;
+
+        if (this.meetingPrimaryState !== "join") {
+            this.inAppMeetingStore.maximize();
+            return;
+        }
+
         const meetingDetails = this.apptDetails.meetingDetails;
-        if(!meetingDetails) return;
-        const participant = meetingDetails?.participants?.find(p => p.userType !== null && p.userType.isStaff);
-        if (!participant) return;
-        this.inAppMeetingStore.joinMeeting({
+        if (!meetingDetails) return;
+
+        const participant = meetingDetails.participants.find(
+            (p) => p.userType !== null && p.userType.isStaff && !!p.password
+        );
+        if (!participant || !participant.password) return;
+
+        const targetJoinParams = {
             meetingLink: meetingDetails.apptMeetingId,
             participantId: participant.meetingParticipantId,
-            password: participant.password!
-        });
+            password: participant.password
+        };
+
+        if (this.isAnotherMeetingOpenInApp) {
+            requestConfirmedMeetingSwitch({
+                t: this.t,
+                inAppStore: this.inAppMeetingStore,
+                targetJoinParams,
+            });
+            return;
+        }
+
+        this.inAppMeetingStore.joinMeeting(targetJoinParams);
     }
 
     viewVisit() {

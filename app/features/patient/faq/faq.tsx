@@ -6,7 +6,7 @@ import {
   AdminPageHeaderBar,
   AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 
 import {
   Accordion,
@@ -33,7 +33,7 @@ const FAQ = () => {
       {/* HEADER */}
       <AdminPageHeaderBar>
         <AdminTitleGroup>
-          <AdminPageCrumb
+          <PageCrumb
             title="Frequently Asked Questions"
             icon={HelpCircle}
           />
@@ -65,18 +65,18 @@ const FAQ = () => {
                 className="bg-card border border-border rounded-lg faq-card-shadow"
               >
                 <AccordionTrigger className="px-6 py-4 bg-primary-50 rounded-lg">
-                  <span className="text-left font-medium text-foreground">
+                  <span className="text-sm">
                     {index + 1}. {faq.question}
                   </span>
                 </AccordionTrigger>
 
                 <AccordionContent
-  className="px-6 pb-4 text-muted-foreground leading-relaxed"
->
-  <div
-    dangerouslySetInnerHTML={{ __html: faq.answer }}
-  />
-</AccordionContent>
+                  className="px-6 pb-4 text-sm leading-relaxed"
+                >
+                  <div
+                    dangerouslySetInnerHTML={{ __html: faq.answer }}
+                  />
+                </AccordionContent>
 
               </AccordionItem>
             ))}
@@ -88,3 +88,4 @@ const FAQ = () => {
 };
 
 export default FAQ;
+

@@ -30,6 +30,7 @@ export interface PersonSelectorProps<T> {
     limitErrorMessage?: string;
     initialMessage?: string;
     className?: string;
+    countLabel?: string;
 }
 
 export function PersonSelector<T>({
@@ -49,6 +50,7 @@ export function PersonSelector<T>({
     limitErrorMessage,
     initialMessage,
     className,
+    countLabel = "selected",
 }: PersonSelectorProps<T>) {
     const localLabelCacheRef = React.useRef<Record<string, string>>({});
     const effectiveLabelCache = { ...localLabelCacheRef.current, ...externalLabelCache };
@@ -96,16 +98,16 @@ export function PersonSelector<T>({
                             <Button
                                 variant="outline"
                                 className={cn(
-                                    "w-full justify-between font-normal h-auto py-2 px-3 min-h-[40px] items-start whitespace-normal min-w-0",
+                                    "w-full justify-between font-normal py-0 px-3 items-center whitespace-normal min-w-0",
                                     selectedIds.length > 0 ? "border-primary ring-1 ring-primary/20" : "border-default",
                                     className
                                 )}
                             >
-                                <div className="flex min-w-0 gap-1.5 items-center">
+                                <div className="flex flex-wrap min-w-0 gap-1.5 items-center">
                                     {selectedIds.length === 0 ? (
                                         <span className="text-secondary py-0.5 truncate min-w-0">{placeholder}</span>
                                     ) : displayMode === 'count' ? (
-                                        <span className="text-primary font-medium py-0.5">{selectedIds.length} selected</span>
+                                        <span className="text-primary font-medium py-0.5">{selectedIds.length} {countLabel}</span>
                                     ) : (
                                         selectedIds.map(id => (
                                             <span
@@ -129,7 +131,7 @@ export function PersonSelector<T>({
                                         ))
                                     )}
                                 </div>
-                                <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2 mt-1.5" />
+                                <ChevronDown className="shrink-0 opacity-50 ml-2" />
                             </Button>
                         }
                         itemRenderer={(item, isSelected, toggle) => (

@@ -1,4 +1,4 @@
-// GynacFilter.tsx - COMPLETE UPDATED VERSION WITH STANDARD SIZING
+// GynacFilter.tsx - UPDATED VERSION WITHOUT SELECT ALL & SIMPLIFIED COUNTER
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Checkbox } from "@/ui/components/checkbox";
@@ -10,7 +10,6 @@ import { FilterConsultationMode } from "@/domain/common/models/gyanerecord";
 import { FilterCard } from "@/ui/components/filter/card";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
-
 export function GynacFilter() {
     const store = useVisitListStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -18,28 +17,29 @@ export function GynacFilter() {
     const [open, setOpen] = useState(false);
 
     // Local state for filters to apply only on "Apply"
-    const [selectedVisitType, setSelectedVisitType] = useState<string>("");
+    const [selectedModes, setSelectedModes] = useState<string[]>([]);
     const [dateFrom, setDateFrom] = useState<string>("");
     const [dateTo, setDateTo] = useState<string>("");
 
     // Sync state when popover opens
     useEffect(() => {
         if (open) {
-            setSelectedVisitType(store.filterVisitType || "");
+            // Restore array state from store.filterConsultationModes
+            setSelectedModes([...store.filterConsultationModes]);
             setDateFrom(store.filterDateFrom || "");
             setDateTo(store.filterDateTo || "");
         }
-    }, [open, store.filterVisitType, store.filterSeenBy, store.filterDateFrom, store.filterDateTo]);
+    }, [open, store.filterConsultationModes, store.filterDateFrom, store.filterDateTo]);
 
     const apply = () => {
-        store.setFilterVisitType(selectedVisitType);
+        store.setFilterConsultationModes(selectedModes);
         store.setFilterDateRange(dateFrom, dateTo || dateFrom);
         store.applyFilters();
         setOpen(false);
     };
 
     const clearAll = () => {
-        setSelectedVisitType("");
+        setSelectedModes([]);
         setDateFrom("");
         setDateTo("");
         store.clearFilters();
@@ -47,15 +47,9 @@ export function GynacFilter() {
         setOpen(false);
     };
 
-    // Calculate total active filters count
-    const getActiveFiltersCount = () => {
-        let count = 0;
-        if (store.filterVisitType) count++;
-        if (store.filterDateFrom || store.filterDateTo) count++;
-        return count;
-    };
-
-    const activeCount = getActiveFiltersCount();
+    const activeCount =
+        (dateFrom || dateTo ? 1 : 0) +
+        (selectedModes.length > 0 ? 1 : 0);
 
     return (
         <Observer>
@@ -69,11 +63,12 @@ export function GynacFilter() {
                     clearLabel={t("filter.clear.all")}
                     applyLabel={t("filter.apply")}
                     width="w-80"
+                    align="end"
                 >
                     {/* DATE RANGE */}
                     <FilterSection
                         label="Date Range"
-                        count={(dateFrom || dateTo) ? 1 : 0}
+
                     >
                         <div className="grid grid-cols-2 gap-3">
                             <div>
@@ -82,7 +77,7 @@ export function GynacFilter() {
                                 </label>
                                 <Input
                                     type="date"
-                                    className="text-sm h-9"
+                                    className="text-sm h-9 "
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
                                 />
@@ -104,19 +99,23 @@ export function GynacFilter() {
                     {/* Consultation Mode */}
                     <FilterSection
                         label={t("filter.consultation.mode")}
-                        count={selectedVisitType ? 1 : 0}
+
                     >
                         <div className="space-y-2">
-                            {FilterConsultationMode.values.map((mode) => (
+                            {FilterConsultationMode.values.map((mode: any) => (
                                 <label
                                     key={mode.value}
                                     className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors"
                                 >
                                     <Checkbox
-                                        checked={selectedVisitType === mode.value}
-                                        onCheckedChange={(checked) =>
-                                            setSelectedVisitType(checked ? mode.value : "")
-                                        }
+                                        checked={selectedModes.includes(mode.value)}
+                                        onCheckedChange={(checked) => {
+                                            if (checked) {
+                                                setSelectedModes([...selectedModes, mode.value]);
+                                            } else {
+                                                setSelectedModes(selectedModes.filter(m => m !== mode.value));
+                                            }
+                                        }}
                                     />
                                     <span className="text-sm text-gray">{mode.label}</span>
                                 </label>

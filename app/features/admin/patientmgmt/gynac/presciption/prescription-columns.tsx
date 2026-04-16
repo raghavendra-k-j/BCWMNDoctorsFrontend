@@ -1,6 +1,6 @@
 // prescription-columns.tsx
 import { useMemo } from "react";
-import { Edit } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { PrescriptionRow } from "./prescription-store";
@@ -10,12 +10,14 @@ import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
 interface UsePrescriptionColumnsProps {
     onEdit: (index: number, row: PrescriptionRow) => void;
+    onDelete: (index: number, row: PrescriptionRow) => void;
     data: PrescriptionRow[];
     disabled?: boolean;
 }
 
 export function usePrescriptionColumns({
     onEdit,
+    onDelete,
     data,
     disabled = false
 }: UsePrescriptionColumnsProps) {
@@ -71,7 +73,7 @@ export function usePrescriptionColumns({
                 id: "actions",
                 sticky: "right",
                 width: { kind: "fixed", value: 30 },
-                headerRenderFn: () => t("columns.actions"),
+                headerRenderFn: () => "",
                 cellRenderFn: (row: PrescriptionRow) => {
                     // Find the actual index in the array
                     const actualIndex = data.indexOf(row);
@@ -85,13 +87,20 @@ export function usePrescriptionColumns({
                                     onClick: () => onEdit(actualIndex, row),
                                     disabled
                                 },
+                                {
+                                    label: t("columns.delete"),
+                                    icon: Trash2,
+                                    onClick: () => onDelete(actualIndex, row),
+                                    disabled,
+                                    variant: "destructive"
+                                }
                             ]}
                         />
                     );
                 }
             }
         ],
-        [onEdit, data, disabled]
+        [onEdit, onDelete, data, disabled]
     );
 
     return columns;

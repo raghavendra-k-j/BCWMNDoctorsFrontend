@@ -1,22 +1,22 @@
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { AttendeeRole, PresenceLocation, type MeetingToken } from "@/domain/appt/models/meeting-details";
-import { leaveMeeting } from "@/domain/appt/services/meeting-service";
+import { PresenceLocation, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES } from "../constants";
 import type { MeetingClient } from "../core";
 import type { LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
+import { CallExitCoordinator } from "./call-exit-coordinator";
 import { ChatStore } from "./chat-store";
 import { MeetingEventsManager } from "./events-manager";
 import { MediaStore } from "./media-store";
 import { MeetingHealthStore } from "./meeting-health-store";
 import { MiniPlayerStore } from "./mini-player-store";
-import { OpenedCallPanel } from "./models";
+import { OpenedCallPanel, type CallExitRequest } from "./models";
 import { ParticipantStore } from "./participant-store";
 import { SpotlightStore } from "./spotlight-store";
 import { MeetingTimerStore } from "./meeting-timer-store";
@@ -58,6 +58,8 @@ export class CallRoomStore {
     spotlightStore: SpotlightStore;
     eventsManager: MeetingEventsManager;
     timerStore: MeetingTimerStore;
+    /** Single execution pipeline for all exit flows. */
+    exitCoordinator: CallExitCoordinator;
 
     // Init, Join and Leave States
     clientSetupState: DataState<void> = DataState.init();
@@ -66,6 +68,12 @@ export class CallRoomStore {
 
     // UI State
     openedPanel: OpenedCallPanel = OpenedCallPanel.NONE;
+
+    // Minimization Bridge State (synced from InAppMeetingStore)
+    isViewMinimized: boolean = false;
+
+    /** Callback to restore the meeting window from minimized state. Set by view.tsx. */
+    onMaximizeMeeting: (() => void) | null = null;
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
@@ -89,6 +97,7 @@ export class CallRoomStore {
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
         this.eventsManager = new MeetingEventsManager({ callRoomStore: this });
         this.timerStore = new MeetingTimerStore({ callRoomStore: this });
+        this.exitCoordinator = new CallExitCoordinator(this);
 
         // Only observe high-level lifecycle state
         makeObservable(this, {
@@ -96,6 +105,8 @@ export class CallRoomStore {
             joinStatus: observable.ref,
             leaveState: observable.ref,
             openedPanel: observable.ref,
+            isViewMinimized: observable,
+            setViewMinimized: action,
         });
     }
 
@@ -107,6 +118,13 @@ export class CallRoomStore {
 
     get meetingDetails() {
         return this.meetingStore.meetingDetails;
+    }
+    //#endregion
+
+
+    //#region View Minimized State
+    setViewMinimized(value: boolean) {
+        this.isViewMinimized = value;
     }
     //#endregion
 
@@ -212,50 +230,13 @@ export class CallRoomStore {
 
 
     //#region Leave Meeting
-    async leave(options?: { shouldEndMeeting?: boolean }) {
-        try {
-            logger.debug("Leaving meeting...");
-
-            // Exit PiP before leaving — ensures DOM is moved back to main window
-            // before React unmounts CallRoomView on phase transition to POST_CALL
-            if (this.miniPlayerStore.isInPipMode) {
-                this.miniPlayerStore.togglePip();
-            }
-
-            runInAction(() => {
-                this.leaveState = DataState.loading();
-            });
-            this.meetingZone.playSound(CALL_SOUND_FILES.CALL_END);
-
-            // Determine if we should end the meeting
-            // If explicitly provided, use that; otherwise default based on role
-            const shouldEndMeeting = options?.shouldEndMeeting
-                ?? (this.localParticipant.role === AttendeeRole.DOCTOR);
-
-            logger.debug(`Leaving meeting (shouldEndMeeting: ${shouldEndMeeting})`);
-
-            // Notify backend about leaving
-            if (this.meetingToken.sessionToken) {
-                leaveMeeting(this.meetingToken.sessionToken).catch(err => {
-                    logger.error("Failed to notify backend about leaving meeting", err);
-                });
-            }
-
-            await this.meetingClient.leave({ end: shouldEndMeeting });
-            await new Promise(resolve => setTimeout(resolve, 500));
-            logger.debug("Left meeting successfully");
-            runInAction(() => {
-                this.leaveState = DataState.data(undefined);
-            });
-        }
-        catch (error) {
-            logger.error("Failed to leave meeting", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.leaveState = DataState.error(appError);
-            });
-        }
+    /**
+     * Forwards typed exit requests to the shared coordinator.
+     */
+    requestCallExit(request: CallExitRequest) {
+        return this.exitCoordinator.requestExit(request);
     }
+
     //#endregion
 
 

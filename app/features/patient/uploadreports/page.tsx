@@ -7,15 +7,16 @@ import { UploadFileContext } from "@/features/common/upload report/context";
 import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
 
 import {
-  AdminPageCrumb,
-  AdminPageCrumbSeparator,
-} from "@/features/shared/components/patient-containers/patient-page-title";
+  PageCrumb,
+  PageCrumbSeparator,
+} from "@/features/common/app-layout";
 import { cn } from "@/ui/utils/cn";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { useSessionStore } from "@/features/session/context";
 import { CommonUploadReport } from "@/features/common/upload report/page";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 /* ------------------------------------------------------------------ */
 
@@ -87,15 +88,15 @@ const UploadFilePageInner: React.FC = observer(() => {
       <div className="bg-surface border-b border-default flex flex-col">
         {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
-          <AdminPageCrumb
+          <PageCrumb
             title="Appointments"
             variant="inactive"
             to={PatientAppointmentsRoute}
           />
 
-          <AdminPageCrumbSeparator />
+          <PageCrumbSeparator />
 
-          <AdminPageCrumb
+          <PageCrumb
             title="Upload Report"
             variant="active"
           />
@@ -103,14 +104,19 @@ const UploadFilePageInner: React.FC = observer(() => {
           {/* Show Appointment Info */}
           {store.appointment && (
             <>
-              <AdminPageCrumbSeparator />
+              <PageCrumbSeparator />
 
               <div className="flex items-center gap-3">
                 <PageTitleItem
                   label="Doctor Name"
-                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
+                  value={
+                    <OverflowText
+                      text={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`.trim()}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                 />
-                
+
 
                 <span className="text-secondary">|</span>
 
@@ -126,15 +132,15 @@ const UploadFilePageInner: React.FC = observer(() => {
         {/* Mobile view */}
         <div className="sm:hidden">
           <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
-            <AdminPageCrumb
+            <PageCrumb
               title="Appointments"
               variant="inactive"
               to="/patient/appointments"
             />
 
-            <AdminPageCrumbSeparator />
+            <PageCrumbSeparator />
 
-            <AdminPageCrumb
+            <PageCrumb
               title="Upload Report"
               variant="active"
             />
@@ -147,7 +153,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Doctor"
-                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
+                  value={
+                    <OverflowText
+                      text={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`.trim()}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
@@ -204,3 +215,4 @@ const UploadFilePage: React.FC = () => {
 };
 
 export default UploadFilePage;
+

@@ -6,7 +6,7 @@ import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models
 import type { SharedMedicalHistoryStore } from "@/features/admin/patientmgmt/medical-history/shared-tab/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import dayjs from "dayjs";
-import { action, makeObservable, reaction, runInAction } from "mobx";
+import { action, computed, makeObservable, reaction, runInAction } from "mobx";
 
 import { ExaminationReqSchema } from "../../../api/models/gynac-models/examination-req";
 import { GynaecologyReqSchema } from "../../../api/models/gynac-models/gynaecology-req";
@@ -60,7 +60,7 @@ export class GynacFormStore {
     //endregion
 
     //region Presenting Complaints Additional Fields
-    micturition!: FieldState<string | null>;
+    micturition!: FieldState<string[]>;
     micturitionComments!: FieldState<string>;
     bowels!: FieldState<string | null>;
     bowelsComments!: FieldState<string>;
@@ -103,13 +103,19 @@ export class GynacFormStore {
     scans!: FieldState<string>;
     //endregion
 
+    get menarcheAgeWarning() {
+        return this.menarcheAge.warning;
+    }
+
+
     constructor(parentStore: GynacAddStore) {
         this.parentStore = parentStore;
         this.initFields();
         this.setupReactions();
         makeObservable(this, {
             resetForm: action,
-            populateForm: action
+            populateForm: action,
+            menarcheAgeWarning: computed
         });
     }
 
@@ -120,15 +126,19 @@ export class GynacFormStore {
         this.visitNumber = this.form.field<string>("visitNumber", "");
         this.visitDate = this.form.field<Date | null>("visitDate", new Date());
         this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
-        const defaultSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
+        //27-03-2026 current-user doctor saluation is added
+        const session = this.parentStore.sessionStore;
+        const defaultSeenBy = session.isAdminLoggedIn ? session.adminUser.staffId : "";
+        const defaultDoctorName = session.isAdminLoggedIn ? session.adminUser.fullNameWithSalutation : (session.isLoggedIn ? session.currentUser.fullName : "");
         this.seenBy = this.form.field<string>("seenBy", defaultSeenBy);
+        this.doctorName = this.form.field<string>("doctorName", defaultDoctorName);
+
         this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
         this.branchName = this.form.field<string>("branchName", "");
 
         this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "", { validator: GynacValidators.buildComplaintsValidator() });
-        // this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
@@ -165,7 +175,8 @@ export class GynacFormStore {
             validator: GynacValidators.buildMenstrualPatternValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
         });
         this.menarcheAge = this.form.field<string>("menarcheAge", "", {
-            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" }),
+            warningValidator: GynacValidators.getMenarcheAgeWarning
         });
         this.flow = this.form.field<string | null>("flow", null, {
             validator: GynacValidators.buildFlowValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
@@ -184,7 +195,7 @@ export class GynacFormStore {
         this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
 
         // Presenting Complaints Additional
-        this.micturition = this.form.field<string | null>("micturition", null);
+        this.micturition = this.form.field<string[]>("micturition", []);
         this.micturitionComments = this.form.field<string>("micturitionComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Micturition comments" }) });
         this.bowels = this.form.field<string | null>("bowels", null);
         this.bowelsComments = this.form.field<string>("bowelsComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Bowels comments" }) });
@@ -303,8 +314,11 @@ export class GynacFormStore {
         this.visitTime.set(dayjs().format("HH:mm"));
 
         if (this.parentStore.sessionStore.isLoggedIn) {
-            const user = this.parentStore.sessionStore.currentUser;
-            this.doctorName.set(user.fullName);
+            //27-03-2026 current-user doctor saluation is added
+            const session = this.parentStore.sessionStore;
+            const user = session.currentUser;
+            const doctorName = session.isAdminLoggedIn ? session.adminUser.fullNameWithSalutation : user.fullName;
+            this.doctorName.set(doctorName);
             if (user.isStaff) {
                 // seenBy expects a numeric ID for the API
                 this.seenBy.set((user as any).staffId || "");
@@ -329,7 +343,6 @@ export class GynacFormStore {
             const h = data.visitHeaderEntity;
             this.visitDate.set(h.visitDate ? new Date(h.visitDate) : new Date());
             this.visitTime.set(h.visitTime || dayjs().format("HH:mm"));
-            const fallbackSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
             this.seenBy.set(h.seenBy?.toString() || "");
             this.doctorName.set(h.doctorName || "");
             this.consultationMode.set(h.consultationMode || "");
@@ -365,10 +378,10 @@ export class GynacFormStore {
             this.cycleLength.set(gyn.cycleLength ?? "");
             this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
             this.painWithPeriods.set(gyn.painWithPeriods || "");
-            this.durationOfPain.set(gyn.painDuration ? Array(gyn.painDuration).fill("Day") : []);
+            this.durationOfPain.set(gyn.painDuration || []);
             this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
             this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
-            this.micturition.set(gyn.micturition || null);
+            this.micturition.set(gyn.micturition || []);
             this.micturitionComments.set(gyn.micturitionComments || "");
             this.bowels.set(gyn.bowels || null);
             this.bowelsComments.set(gyn.bowelsComments || "");
@@ -504,10 +517,10 @@ export class GynacFormStore {
             cycleLength: this.cycleLength.value || undefined,
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
-            painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
+            painDuration: this.durationOfPain.value || undefined,
             interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
             postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
-            micturition: this.micturition.value,
+            micturition: this.micturition.value || undefined,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,
             micturitionComments: this.micturitionComments.value,
@@ -557,14 +570,14 @@ export class GynacFormStore {
             items: store.getUpsertItems(),
         });
 
-        // PERSONAL_HISTORY is visit-specific (requires visitId)
-        // Other categories are patient-level (visitId should be null)
+        const visitScopedVisitId = this.parentStore.currentVisitId?.toString() || null;
+
         return [
-            buildReq(this.parentStore.medicalHistoryStore.pastMedicalHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.surgicalHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.familyHistoryStore, null),
-            buildReq(this.parentStore.medicalHistoryStore.personalHistoryStore, this.parentStore.currentVisitId?.toString() || null),
-            buildReq(this.parentStore.medicalHistoryStore.drugAllergiesStore, null),
+            buildReq(this.parentStore.medicalHistoryStore.pastMedicalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.surgicalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.familyHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.personalHistoryStore, visitScopedVisitId),
+            buildReq(this.parentStore.medicalHistoryStore.drugAllergiesStore, visitScopedVisitId),
         ];
     }
     //endregion

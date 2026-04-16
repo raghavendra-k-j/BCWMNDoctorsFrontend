@@ -8,11 +8,12 @@ import { AudioRecorder } from "./audio-recorder";
 import { BackendTranscriber } from "./backend-transcriber";
 import { DEFAULT_MAX_DURATION_SECONDS, DEFAULT_MIN_DURATION_SECONDS } from "./constants";
 import { ProcessingState } from "./processing-state";
-import type { RecordButtonCallbacks, RecordButtonConfig } from "./record-button.types";
+import type { RecordButtonCallbacks, RecordButtonConfig, RecordButtonStatus } from "./record-button.types";
 import { isRecordingActive, isRecordingIdle, isRecordingPaused, isRecordingRecording, RecordingState } from "./recording-state";
+import { showContentMismatchWarning, showNoVoiceDetectedWarning } from "./toast";
 import type { PromptProvider, Transcriber } from "./transcriber";
 import { resolvePrompt } from "./transcriber";
-import { RecordingErrorKeys } from "./translation-keys";
+import { TranscriberErrorKeys } from "./translation-keys";
 import { toAppError } from "@/core/error/app-error-factory";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,6 +75,10 @@ export class RecordButtonStore {
     private timerInterval: ReturnType<typeof setInterval> | null = null;
     private isCancelled: boolean = false;
     private currentAudioBlob: Blob | null = null;
+    private activeTranscriptionId: number | null = null;
+    private transcriptionSequence: number = 0;
+    private lastNotifiedStatus: RecordButtonStatus | null = null;
+    private lastNotifiedIsActive: boolean | null = null;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Constructor
@@ -121,8 +126,32 @@ export class RecordButtonStore {
         return this.processingState.isProcessing;
     }
 
+    get isError(): boolean {
+        return this.processingState.isError;
+    }
+
+    get error(): AppError | null {
+        return this.processingState.error;
+    }
+
     get isBusy(): boolean {
         return this.isActive || this.isProcessing;
+    }
+
+    get status(): RecordButtonStatus {
+        if (this.processingState.isProcessing) {
+            return "processing";
+        }
+        if (this.processingState.isError) {
+            return "error";
+        }
+        if (this.isRecording) {
+            return "recording";
+        }
+        if (this.isPaused) {
+            return "paused";
+        }
+        return "idle";
     }
 
     get formattedElapsedTime(): string {
@@ -193,8 +222,33 @@ export class RecordButtonStore {
      */
     cancel = (): void => {
         this.isCancelled = true;
-        this.audioRecorder.cancel();
-        this.callbacks.onStateChange?.(false);
+
+        if (isRecordingActive(this.recordingState)) {
+            this.audioRecorder.cancel();
+        } else {
+            this.abandonCurrentTranscription();
+        }
+
+        this.reset();
+    };
+
+    /**
+     * Retries transcription using the stored audio blob.
+     */
+    retry = (): void => {
+        if (this.processingState.isProcessing) return;
+        if (this.currentAudioBlob) {
+            this.transcribe(this.currentAudioBlob);
+        } else {
+            this.reset();
+        }
+    };
+
+    /**
+     * Discards the current error and resets to idle.
+     */
+    discard = (): void => {
+        this.abandonCurrentTranscription();
         this.reset();
     };
 
@@ -202,9 +256,11 @@ export class RecordButtonStore {
      * Cleans up resources when the component unmounts.
      */
     dispose = (): void => {
-        if (isRecordingActive(this.recordingState)) {
+        if (!this.isIdle) {
             this.cancel();
+            return;
         }
+
         this.clearTimer();
         this.audioAnalyzer.disconnect();
     };
@@ -238,7 +294,7 @@ export class RecordButtonStore {
             this.elapsedSeconds = 0;
         });
         this.startTimer();
-        this.callbacks.onStateChange?.(true);
+        this.notifyStatusChange();
     }
 
     private onRecordingPause(): void {
@@ -247,6 +303,7 @@ export class RecordButtonStore {
             this.audioData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
         });
         this.clearTimer();
+        this.notifyStatusChange();
     }
 
     private onRecordingResume(): void {
@@ -254,6 +311,7 @@ export class RecordButtonStore {
             this.recordingState = RecordingState.RECORDING;
         });
         this.startTimer();
+        this.notifyStatusChange();
     }
 
     private onRecordingStop(audioBlob: Blob): void {
@@ -271,16 +329,16 @@ export class RecordButtonStore {
         // Validate recording
         if (audioBlob.size === 0) {
             this.handleError(new AppError({
-                message: this.t(RecordingErrorKeys.noAudio.message),
-                description: this.t(RecordingErrorKeys.noAudio.description),
+                message: this.t(TranscriberErrorKeys.noAudio.message),
+                description: this.t(TranscriberErrorKeys.noAudio.description),
             }));
             return;
         }
 
         if (this.elapsedSeconds < this.minDurationSeconds) {
             this.handleError(new AppError({
-                message: this.t(RecordingErrorKeys.tooShort.message),
-                description: this.t(RecordingErrorKeys.tooShort.description, { minSeconds: this.minDurationSeconds }),
+                message: this.t(TranscriberErrorKeys.tooShort.message),
+                description: this.t(TranscriberErrorKeys.tooShort.description, { minSeconds: this.minDurationSeconds }),
             }));
             return;
         }
@@ -290,61 +348,94 @@ export class RecordButtonStore {
     }
 
     private async transcribe(audioBlob: Blob): Promise<void> {
+        const transcriptionId = ++this.transcriptionSequence;
+        this.activeTranscriptionId = transcriptionId;
+
         runInAction(() => {
             this.processingState = ProcessingState.processing();
         });
+        this.notifyStatusChange();
 
         try {
             const prompt = resolvePrompt(this.promptProvider);
             const result = await this.transcriber.transcribe({ audio: audioBlob, prompt });
 
+            if (!this.isTranscriptionStillActive(transcriptionId)) {
+                return;
+            }
+
             if (result.isError()) {
-                this.handleTranscriptionError(result.getError(), audioBlob);
+                this.handleTranscriptionError(result.getError());
                 return;
             }
 
             const transcribeResult = result.getData();
-            
+
+            if (transcribeResult.noVoiceDetected) {
+                showNoVoiceDetectedWarning();
+                this.callbacks.onCompletionChange?.("success");
+                this.reset();
+                return;
+            }
+
+            if (transcribeResult.contentMismatch) {
+                showContentMismatchWarning();
+                this.callbacks.onCompletionChange?.("success");
+                this.reset();
+                return;
+            }
+
             runInAction(() => {
                 this.processingState = ProcessingState.success(transcribeResult);
             });
 
             this.callbacks.onResult?.(transcribeResult);
-            this.callbacks.onStateChange?.(false);
-            
+            this.callbacks.onCompletionChange?.("success");
+
             // Reset after successful transcription
             this.reset();
         } catch (error) {
+            if (!this.isTranscriptionStillActive(transcriptionId)) {
+                return;
+            }
+
             const appError = toAppError(error);
-            this.handleTranscriptionError(appError, audioBlob);
+            this.handleTranscriptionError(appError);
         }
     }
 
-    private handleTranscriptionError(error: AppError, audioBlob: Blob): void {
+    private handleTranscriptionError(error: AppError): void {
         runInAction(() => {
             this.processingState = ProcessingState.failure(error);
         });
+        this.notifyStatusChange();
 
+        // Show error toast automatically
+        this.callbacks.onErrorToast?.(error);
+
+        // Delegate to external handler if provided
         if (this.callbacks.onTranscriptionError) {
             this.callbacks.onTranscriptionError({
                 error,
-                retry: () => this.transcribe(audioBlob),
-                discard: () => this.reset(),
+                retry: () => this.retry(),
+                discard: () => this.discard(),
             });
-        } else {
-            this.handleError(error);
         }
+
+        this.callbacks.onCompletionChange?.("error");
+        // Do NOT reset — keep error state visible for built-in retry UI
     }
 
     private handleError(error: AppError): void {
         this.callbacks.onError?.(error);
-        this.callbacks.onStateChange?.(false);
+        this.callbacks.onCompletionChange?.("error");
         this.reset();
     }
 
     private reset(): void {
         this.clearTimer();
         this.audioAnalyzer.disconnect();
+        this.activeTranscriptionId = null;
         runInAction(() => {
             this.recordingState = RecordingState.IDLE;
             this.processingState = ProcessingState.idle();
@@ -354,11 +445,34 @@ export class RecordButtonStore {
         });
         this.isCancelled = false;
         this.currentAudioBlob = null;
+        this.notifyStatusChange();
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Timer Management
     // ─────────────────────────────────────────────────────────────────────────
+
+    private abandonCurrentTranscription(): void {
+        this.activeTranscriptionId = null;
+    }
+
+    private isTranscriptionStillActive(transcriptionId: number): boolean {
+        return this.activeTranscriptionId === transcriptionId;
+    }
+
+    private notifyStatusChange(): void {
+        const nextStatus = this.status;
+        if (this.lastNotifiedStatus !== nextStatus) {
+            this.lastNotifiedStatus = nextStatus;
+            this.callbacks.onStatusChange?.(nextStatus);
+        }
+
+        const isActive = nextStatus === "recording" || nextStatus === "paused" || nextStatus === "processing";
+        if (this.lastNotifiedIsActive !== isActive) {
+            this.lastNotifiedIsActive = isActive;
+            this.callbacks.onStateChange?.(isActive);
+        }
+    }
 
     private startTimer(): void {
         this.clearTimer();

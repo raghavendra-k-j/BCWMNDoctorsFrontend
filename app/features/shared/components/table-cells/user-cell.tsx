@@ -1,5 +1,6 @@
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { Avatar } from "@/ui/components/avatar";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
 import type { ReactNode } from "react";
@@ -40,10 +41,10 @@ export function AdminUserTableCell({
                 name={profileAvatarName}
                 sizeClass="size-7 shrink-0"
             />
-            <div className="flex flex-col">
-                <span className="font-medium">{name}</span>
+            <div className="flex flex-col min-w-0">
+                <OverflowText text={name} className="text-[length:var(--data-tabe-font-size-default)] font-medium" />
                 {secondaryText && (
-                    <span className="text-sm text-secondary">{secondaryText}</span>
+                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary">{secondaryText}</span>
                 )}
             </div>
         </Comp>

@@ -9,8 +9,12 @@ import { observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useOptionalInAppMeetingStore } from "../in-app";
+import { createUserExitRequest } from "../call-room/call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy } from "../call-room/models";
+import { requestConfirmedInAppExit } from "../call-room/request-confirmed-in-app-exit";
 import { useOptionalCallRoomStore } from "../call-room/store";
+import { useOptionalInAppMeetingStore } from "../in-app";
+import { showEndCallConfirmationToast } from "./toast";
 
 interface WindowControlButtonProps {
     onClick: () => void;
@@ -75,11 +79,25 @@ export const DragHandle = observer(function DragHandle() {
         }
     };
 
+    const requestWindowExit = async () => {
+        if (!callRoomStore || !inAppStore) return;
+
+        await callRoomStore.requestCallExit(
+            createUserExitRequest({
+                source: CallExitSource.IN_APP_WINDOW_CONTROL,
+                shouldEndMeeting: callRoomStore.participantStore.isCurrentParticipantDoctor,
+                closePolicy: inAppStore.isMinimized ? InAppClosePolicy.IF_MINIMIZED : InAppClosePolicy.NEVER,
+            })
+        );
+    };
+
     // Auto-navigate doctor to patient profile on first minimize
+    // Skip if minimize was triggered by user's explicit navigation click (hasNavigationIntent)
     useEffect(() => {
         if (
             inAppStore?.isMinimized &&
             !inAppStore.hasNavigatedToPatientProfile &&
+            !inAppStore.hasNavigationIntent &&
             meetingStore?.localParticipant?.role === AttendeeRole.DOCTOR
         ) {
             const patientId = meetingStore.meetingDetails?.patientInfo?.patientId;
@@ -88,7 +106,7 @@ export const DragHandle = observer(function DragHandle() {
                 inAppStore.markNavigatedToPatientProfile();
             }
         }
-    }, [inAppStore, meetingStore, navigate, inAppStore?.isMinimized, inAppStore?.hasNavigatedToPatientProfile]);
+    }, [inAppStore, meetingStore, navigate, inAppStore?.isMinimized, inAppStore?.hasNavigatedToPatientProfile, inAppStore?.hasNavigationIntent]);
 
     return (
         <div 
@@ -126,27 +144,50 @@ export const DragHandle = observer(function DragHandle() {
                         {inAppStore.isMaximized ? t("window.minimize") : t("window.maximize")}
                     </WindowControlButton>
 
-                    {/* Hide end call/close button when minimized to prevent accidental clicks */}
-                    {inAppStore.isMaximized && (
-                        <WindowControlButton
-                            onClick={async () => {
-                                // Leave the meeting first if in an active call
-                                if (callRoomStore) {
-                                    await callRoomStore.leave();
-                                }
-                                inAppStore.close();
-                            }}
-                            isMaximized={inAppStore.isMaximized}
-                            icon={isInCall ? <PhoneOff className="size-3.5" /> : <X className="size-3.5" />}
-                            tooltip={isInCall ? t("footer.endCall") : t("window.close")}
-                            className={isInCall
-                                ? "bg-(--meeting-action-btn-destructive-soft-bg) border-(--meeting-action-btn-destructive-soft-text) text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
-                                : "hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
+                    {/* End call/close button - shown in both minimized and maximized */}
+                    <WindowControlButton
+                        onClick={() => {
+                            if (!inAppStore) {
+                                return;
                             }
-                        >
-                            {isInCall ? t("footer.endCall") : t("window.close")}
-                        </WindowControlButton>
-                    )}
+
+                            if (isInCall) {
+                                if (callRoomStore?.participantStore.isCurrentParticipantDoctor) {
+                                    requestConfirmedInAppExit({
+                                        t,
+                                        inAppStore,
+                                        callRoomStore,
+                                        source: CallExitSource.IN_APP_WINDOW_CONTROL,
+                                        closeWindowAfterConfirm: true,
+                                    });
+                                } else if (!inAppStore.isMaximized) {
+                                    // In active call
+                                    // Minimized - show confirmation toast
+                                    inAppStore.setEndCallToastActive(true);
+                                    showEndCallConfirmationToast(t, async () => {
+                                        await requestWindowExit();
+                                        inAppStore.close();
+                                    });
+                                } else {
+                                    // Already maximized - end directly (no toast needed)
+                                    void requestWindowExit();
+                                    inAppStore.close();
+                                }
+                            } else {
+                                // Pre-call or post-call - just close without confirmation
+                                inAppStore.close();
+                            }
+                        }}
+                        isMaximized={inAppStore.isMaximized}
+                        icon={isInCall ? <PhoneOff className="size-3.5" /> : <X className="size-3.5" />}
+                        tooltip={isInCall ? t("footer.endCall") : t("window.close")}
+                        className={isInCall
+                            ? "bg-(--meeting-action-btn-destructive-soft-bg) border-(--meeting-action-btn-destructive-soft-text) text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
+                            : "hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
+                        }
+                    >
+                        {inAppStore.isMaximized && (isInCall ? t("footer.endCall") : t("window.close"))}
+                    </WindowControlButton>
                 </div>
             )}
         </div>

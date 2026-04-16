@@ -6,6 +6,8 @@ import { errorToast, loadingToast, successToast, warningToast, validationErrorTo
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
+import { GynacBranchStore } from "../gynac/gynaecological-visit-form/stores/gynac-branch-store";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import type { VisitApptStore } from "../components/visit-appt/store";
 import { PrescriptionStore } from "../shared/prescription/prescription-store";
 import { generateConsultationPrintHTML } from "./print-utils";
@@ -36,6 +38,7 @@ import type { PrescriptionData } from "../shared/prescription/types";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
 import { runInAction } from "mobx";
 
 import {
@@ -67,6 +70,7 @@ export class ConsultationFormStore {
   visitForm: VisitFormStore;
   labsScans: LabsScansStore;
   nextAppointment: NextAppointmentStore;
+  branchStore: GynacBranchStore;
 
   // Shortcuts for backward compatibility or ease of access if needed
   // (Ideally UI should bind to store.visitForm.visitNumber)
@@ -88,6 +92,7 @@ export class ConsultationFormStore {
   // UI State
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
+  fallbackApptId: string | null = null;
   selectedItems: Set<number> = new Set();
   activeTab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment' = 'form';
 
@@ -227,10 +232,25 @@ export class ConsultationFormStore {
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
     this.nextAppointment = new NextAppointmentStore(this.form, () => this.visitForm.visitDate.value);
+    this.branchStore = new GynacBranchStore();
 
     this.initFields();
     this.prescriptionStore = new PrescriptionStore("Anc");
     this.setupReactions();
+    this.loadBranchOptions();
+  }
+
+  async loadBranchOptions() {
+    await this.branchStore.loadBranchOptions();
+    if (!this.isEditMode) {
+      const onlineBranch = this.branchStore.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+      if (onlineBranch) {
+        runInAction(() => {
+          this.visitForm.branch.set(parseInt(onlineBranch.branchId));
+          this.visitForm.branchName.set(onlineBranch.branchId); // matches optionValue in SelectFormField
+        });
+      }
+    }
   }
 
   setActiveTab(tab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment') {
@@ -382,9 +402,13 @@ export class ConsultationFormStore {
 
     logger.debug("Form populated with consultation data:", { consultationData });
 
-    // Load appointment details into visitApptStore if consultation has an appointment
-    if (consultationData.appointmentId && consultationData.appointmentId !== 0) {
-      await this.visitApptStore.onVisitDetailsLoaded(String(consultationData.appointmentId));
+    this.fallbackApptId =
+      consultationData.appointmentId && consultationData.appointmentId !== 0
+        ? String(consultationData.appointmentId)
+        : null;
+
+    if (this.fallbackApptId) {
+      await this.visitApptStore.onVisitDetailsLoaded(this.fallbackApptId);
     }
 
     // Load previous visit data for sidebar display
@@ -625,6 +649,15 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
+      // If no patient details were found, printing the record will fail to produce a meaningful preview
+      if (!patientDetails) {
+        errorToast( "Strict Validation Error", {
+          description: "Required patient template data (name/WNID) missing. Preview failed."
+        });
+        runInAction(() => { this.loadState = DataState.data(undefined); });
+        return;
+      }
+
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -651,8 +684,17 @@ export class ConsultationFormStore {
         printDateTime,
         printDateFull,
         currentUserFullName,
-        this.appStore.logoPath
+        this.appStore.logoPath,
+        isMobileDevice()
       );
+
+      if (!html) {
+        errorToast("Print failed", {
+          description: "No data available in print template. Preview cannot be loaded."
+        });
+        runInAction(() => { this.loadState = DataState.data(undefined); });
+        return;
+      }
 
       // Print using iframe
       printWithIframe(html);
@@ -807,8 +849,19 @@ export class ConsultationFormStore {
 
     this.parentVisitId = consultation.parentVisitId || 0;
 
+    if (consultation.branchId) {
+      const branchOpt = this.branchStore.branchOptions.find(b => Number(b.branchId) === consultation.branchId);
+      if (branchOpt) {
+        this.visitForm.branchName.set(branchOpt.name);
+      }
+    }
+
     this.form.captureInitialState();
     logger.info("Form populated with consultation data");
+  }
+
+  private getLinkedApptIdForSave(): string | null {
+    return this.visitApptStore.optApptDetails?.apptId || this.fallbackApptId || null;
   }
 
   resetForm() {
@@ -818,6 +871,14 @@ export class ConsultationFormStore {
 
     this.prescriptionStore.clearPrescriptions();
     this.parentVisitId = 0;
+    this.fallbackApptId = null;
+
+    // Reset branch to default online
+    const onlineBranch = this.branchStore.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+    if (onlineBranch) {
+      this.visitForm.branch.set(parseInt(onlineBranch.branchId));
+      this.visitForm.branchName.set(onlineBranch.branchId); // matches optionValue in SelectFormField
+    }
 
     this.form.captureInitialState();
   }
@@ -915,6 +976,15 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
+      // Check if critical template data exists
+      if (!patientDetails) {
+        errorToast("Print failed", {
+          description: "Patient template record missing. Preview cannot be loaded."
+        });
+        runInAction(() => { this.loadState = DataState.data(undefined); });
+        return;
+      }
+
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -941,11 +1011,14 @@ export class ConsultationFormStore {
         printDateTime,
         printDateFull,
         currentUserFullName,
-        this.appStore.logoPath
+        this.appStore.logoPath,
+        isMobileDevice()
       );
 
-      // 4. Print using iframe
-      printWithIframe(html);
+      if (html) {
+          // 4. Print using iframe
+          printWithIframe(html);
+      }
     } catch (error) {
       console.error("Print error", error);
       const appError = toAppError(error);
@@ -1075,14 +1148,13 @@ export class ConsultationFormStore {
 
     // Use visitApptStore for apptId and completeAppt
     // When apptId is null, completeAppt should also be null (domain-oriented)
-    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const apptId: string | null = this.getLinkedApptIdForSave();
     const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
 
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
       visitId: Number(this.visitForm.visitNumber.value) || 0,
       parentVisitId: this.parentVisitId,
-      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
@@ -1103,6 +1175,8 @@ export class ConsultationFormStore {
       paymentAmount: 0,
       followUpDate: localFollowUpDate,
       patientStatus: this.visitForm.status.value || "",
+      consultationMode: this.visitForm.consultationMode.value || "",
+      branchId: this.visitForm.branch.value || 0,
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,
@@ -1211,7 +1285,7 @@ export class ConsultationFormStore {
 
     // Use visitApptStore for apptId and completeAppt
     // When apptId is null, completeAppt should also be null (domain-oriented)
-    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const apptId: string | null = this.getLinkedApptIdForSave();
     const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
 
     // Build request body directly from current form state
@@ -1219,7 +1293,6 @@ export class ConsultationFormStore {
       visitHistoryId: Number(this.editingConsultationId),
       visitId: Number(this.visitForm.visitNumber.value),
       parentVisitId: this.parentVisitId,
-      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
@@ -1242,6 +1315,8 @@ export class ConsultationFormStore {
         ? formatLocalDateIso(this.nextAppointment.followUpDate.value)
         : undefined,
       patientStatus: this.visitForm.status.value || "",
+      consultationMode: this.visitForm.consultationMode.value || "",
+      branchId: this.visitForm.branch.value || 0,
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,

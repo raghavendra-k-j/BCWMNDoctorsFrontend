@@ -2,7 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { transcribeNamespace } from "@/i18n/namespaces";
 import { errorToast, warningToast } from "@/ui/components/toast";
 import { TooltipView } from "@/ui/components/tooltip";
-import { Check, Loader2, Mic, Pause, Play, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Mic, Pause, Play, RotateCcw, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,17 +52,24 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
                 onResult: props.onResult,
                 onError: props.onError ?? defaultErrorHandler,
                 onTranscriptionError: props.onTranscriptionError,
+                onErrorToast: (error: AppError) => {
+                    errorToast(error.message, {
+                        description: error.description ?? undefined,
+                    });
+                },
                 onStateChange: props.onStateChange,
+                onStatusChange: props.onStatusChange,
+                onCompletionChange: props.onCompletionChange,
                 onMaxDurationReached: () => {
                     warningToast(
-                        t("recording.notifications.maxDurationReached.message"),
-                        { description: t("recording.notifications.maxDurationReached.description") }
+                        t("recording.errors.maxDurationReached.message"),
+                        { description: t("recording.errors.maxDurationReached.description") }
                     );
                 },
                 onResumeBlocked: () => {
                     warningToast(
-                        t("recording.notifications.resumeBlocked.message"),
-                        { description: t("recording.notifications.resumeBlocked.description") }
+                        t("recording.errors.resumeBlocked.message"),
+                        { description: t("recording.errors.resumeBlocked.description") }
                     );
                 },
             }
@@ -75,6 +82,7 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
     useImperativeHandle(ref, () => ({
         stop: () => store.stop(),
         cancel: () => store.cancel(),
+        retry: () => store.retry(),
     }), [store]);
 
     // Cleanup on unmount
@@ -104,6 +112,9 @@ function RecordButtonContent() {
                 if (store.isProcessing) {
                     return <ProcessingIndicator />;
                 }
+                if (store.isError) {
+                    return <ErrorOverlay />;
+                }
                 if (store.isActive) {
                     return <ActiveControls />;
                 }
@@ -132,13 +143,12 @@ function IdleButton() {
                                 onClick={store.start}
                                 disabled={store.isProcessing}
                                 className={`${styles.coreButton} ${styles.startButton}`}
-                                aria-label={t("recording.actions.start")}
                             >
                                 <Mic size={14} className={styles.micIcon} />
                             </button>
                         </div>
                     }
-                    content={t("recording.tooltips.startRecording")}
+                    content={t("recording.actions.startRecording")}
                     contentProps={{ variant: "dark" }}
                 />
             )}
@@ -169,12 +179,11 @@ function ActiveControls() {
                         type="button"
                         onClick={store.cancel}
                         className={`${styles.iconButton} ${styles.discardButton}`}
-                        aria-label={t("recording.actions.discard")}
                     >
                         <Trash2 size={14} />
                     </button>
                 )}
-                content={t("recording.tooltips.discardRecording")}
+                content={t("recording.actions.discardRecording")}
                 contentProps={{ variant: "dark" }}
             />
 
@@ -185,12 +194,11 @@ function ActiveControls() {
                         type="button"
                         onClick={store.stop}
                         className={`${styles.iconButton} ${styles.doneButton}`}
-                        aria-label={t("recording.actions.stop")}
                     >
                         <Check size={14} />
                     </button>
                 )}
-                content={t("recording.tooltips.stopAndTranscribe")}
+                content={t("recording.actions.stopAndTranscribe")}
                 contentProps={{ variant: "dark" }}
             />
         </div>
@@ -228,8 +236,8 @@ function WhisperOrb() {
                 ].filter(Boolean).join(" ");
 
                 const tooltipContent = isRecording
-                    ? t("recording.tooltips.pauseRecording")
-                    : t("recording.tooltips.resumeRecording");
+                    ? t("recording.actions.pauseRecording")
+                    : t("recording.actions.resumeRecording");
 
                 return (
                     <TooltipView
@@ -246,7 +254,6 @@ function WhisperOrb() {
                                 onClick={handleClick}
                                 role="button"
                                 tabIndex={0}
-                                aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
                             >
                                 {/* Pulse rings */}
                                 <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
@@ -338,12 +345,8 @@ function TimerWithWaveform() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ProcessingIndicator() {
-    const { t } = useTranslation(transcribeNamespace);
-
     return (
         <div className={styles.processingOverlay}>
-            <Loader2 size={18} className={styles.loadingSpinner} />
-            <span>{t("recording.status.processing")}</span>
             <div className={styles.processingDots}>
                 <div className={styles.processingDot} />
                 <div className={styles.processingDot} />
@@ -354,9 +357,58 @@ function ProcessingIndicator() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Re-exports for convenience
+// Error Overlay - Retry / Discard
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type { RecordButtonProps, RecordButtonRef } from "./record-button.types";
-export type { Transcriber, TranscribeResult } from "./transcriber";
+function ErrorOverlay() {
+    const store = useRecordButtonStore();
+    const { t } = useTranslation(transcribeNamespace);
+
+    return (
+        <div className={styles.errorOverlay}>
+            <div className={styles.errorActions}>
+                <TooltipView
+                    trigger={
+                        <button
+                            type="button"
+                            onClick={store.retry}
+                            className={`${styles.iconButton} ${styles.retryButton}`}
+                        >
+                            <RotateCcw size={14} />
+                        </button>
+                    }
+                    content={
+                        <div className={styles.errorTooltip}>
+                            <div className={styles.errorTooltipHeader}>
+                                <AlertCircle size={12} />
+                                <span>{store.error?.message ?? t("recording.errors.couldntFillFallback.message")}</span>
+                            </div>
+                            {store.error?.description && (
+                                <p className={styles.errorTooltipDesc}>{store.error.description}</p>
+                            )}
+                            <div className={styles.errorTooltipFooter}>
+                                <button type="button" className={styles.errorTooltipRetry} onClick={store.retry}>{t("recording.actions.retryTranscription")}</button>
+                            </div>
+                        </div>
+                    }
+                    contentProps={{ variant: "dark" }}
+                />
+                <TooltipView
+                    trigger={
+                        <button
+                            type="button"
+                            onClick={store.discard}
+                            className={`${styles.iconButton} ${styles.discardButton}`}
+                        >
+                            <Trash2 size={14} />
+                        </button>
+                    }
+                    content={t("recording.actions.discardRecording")}
+                    contentProps={{ variant: "dark" }}
+                />
+            </div>
+        </div>
+    );
+}
+
 

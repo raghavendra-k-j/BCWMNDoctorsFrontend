@@ -7,8 +7,9 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/ui/components/dialog"
+import { TooltipView } from "@/ui/components/tooltip/tooltip"
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden"
-import { Check, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react"
+import { Check, RefreshCw, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Cropper, type CropperRef } from "react-advanced-cropper"
 import "react-advanced-cropper/dist/style.css"
@@ -101,10 +102,15 @@ export function ImageCropperDialog({
     const handleZoomOut = () => {
         cropperRef.current?.zoomImage(0.9)
     }
+
+    const handleResetZoom = () => {
+        cropperRef.current?.reset()
+    }
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 className="w-full max-w-xl p-4 h-full max-h-[400px] flex flex-col"
+                onOpenAutoFocus={(e) => e.preventDefault()}
             >
                 <VisuallyHidden>
                     <DialogHeader>
@@ -112,7 +118,7 @@ export function ImageCropperDialog({
                         <DialogDescription>Adjust the image cropping area and click Done when satisfied.</DialogDescription>
                     </DialogHeader>
                 </VisuallyHidden>
-                <div className="flex-1 border border-default rounded overflow-hidden">
+                <div className="flex-1 min-h-0 border border-default rounded overflow-hidden relative">
                     <Cropper
                         ref={cropperRef}
                         src={imageUrl || ""}
@@ -135,26 +141,43 @@ export function ImageCropperDialog({
                     </div>
                 )}
 
-                <div className="flex flex-row justify-between items-center">
-                    <ButtonGroup>
-                        <Button onClick={handleZoomOut} variant="outline" size="icon" title="Zoom Out" disabled={isCropping}>
-                            <ZoomOut className="size-4" />
-                        </Button>
-                        <Button onClick={handleZoomIn} variant="outline" size="icon" title="Zoom In" disabled={isCropping}>
-                            <ZoomIn className="size-4" />
-                        </Button>
-                        <Button onClick={handleRotateLeft} variant="outline" size="icon" title="Rotate Left" disabled={isCropping}>
-                            <RotateCcw className="size-4" />
-                        </Button>
-                        <Button onClick={handleRotateRight} variant="outline" size="icon" title="Rotate Right" disabled={isCropping}>
-                            <RotateCw className="size-4" />
-                        </Button>
-                    </ButtonGroup>
-                    <div className="flex flex-row gap-2">
-                        <Button variant="outline" onClick={handleCancel} disabled={isCropping}>
+                <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center">
+                    <div className="flex flex-row items-center justify-center gap-2 sm:justify-start">
+                        <ButtonGroup>
+                            <TooltipView trigger={
+                                <Button onClick={handleZoomOut} variant="outline" size="icon" disabled={isCropping}>
+                                    <ZoomOut className="size-4" />
+                                </Button>
+                            } content="Zoom Out" />
+                            <TooltipView trigger={
+                                <Button onClick={handleZoomIn} variant="outline" size="icon" disabled={isCropping}>
+                                    <ZoomIn className="size-4" />
+                                </Button>
+                            } content="Zoom In" />
+                        </ButtonGroup>
+                        <ButtonGroup>
+                            <TooltipView trigger={
+                                <Button onClick={handleRotateLeft} variant="outline" size="icon" disabled={isCropping}>
+                                    <RotateCcw className="size-4" />
+                                </Button>
+                            } content="Rotate Left" />
+                            <TooltipView trigger={
+                                <Button onClick={handleRotateRight} variant="outline" size="icon" disabled={isCropping}>
+                                    <RotateCw className="size-4" />
+                                </Button>
+                            } content="Rotate Right" />
+                        </ButtonGroup>
+                        <TooltipView trigger={
+                            <Button onClick={handleResetZoom} variant="outline" size="icon" disabled={isCropping}>
+                                <RefreshCw className="size-4" />
+                            </Button>
+                        } content="Reset Image" />
+                    </div>
+                    <div className="flex flex-row justify-center gap-2 sm:justify-end">
+                        <Button className="flex-1 sm:flex-none" variant="outline" onClick={handleCancel} disabled={isCropping}>
                             Cancel
                         </Button>
-                        <Button onClick={handleDone} loading={isCropping}>
+                        <Button className="flex-1 sm:flex-none" onClick={handleDone} loading={isCropping}>
                             Done
                             <Check className="size-4" />
                         </Button>

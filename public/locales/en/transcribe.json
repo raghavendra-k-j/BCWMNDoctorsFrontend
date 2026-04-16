@@ -1,79 +1,90 @@
 {
     "recording": {
         "actions": {
-            "start": "Start recording",
-            "pause": "Pause recording",
-            "resume": "Resume recording",
-            "stop": "Stop and transcribe",
-            "discard": "Discard recording"
-        },
-        "tooltips": {
-            "startRecording": "Start voice recording",
-            "pauseRecording": "Pause recording",
-            "resumeRecording": "Resume recording",
-            "stopAndTranscribe": "Stop and transcribe audio",
-            "discardRecording": "Discard recording"
-        },
-        "notifications": {
-            "maxDurationReached": {
-                "message": "Maximum recording duration reached",
-                "description": "You've hit the recording limit. Tap Done to transcribe."
-            },
-            "resumeBlocked": {
-                "message": "Cannot resume recording",
-                "description": "Maximum duration reached. Tap Done to transcribe."
-            }
-        },
-        "status": {
-            "processing": "Processing..."
+            "startRecording": "Tap to start voice recording",
+            "pauseRecording": "Pause your recording",
+            "resumeRecording": "Continue recording",
+            "stopAndTranscribe": "Finish and fill the form",
+            "discardRecording": "Delete this recording",
+            "retryTranscription": "Try again"
         },
         "timer": {
             "separator": "/"
         },
         "errors": {
+            "maxDurationReached": {
+                "message": "Recording Limit Reached",
+                "description": "You've reached the maximum recording length and no more can be added. Tap Done to apply your recording to the form."
+            },
+            "resumeBlocked": {
+                "message": "Recording Already at Limit",
+                "description": "You've already reached the recording limit and can't record more. Tap Done to apply your recording to the form."
+            },
+            "noChange": {
+                "message": "No Changes Made",
+                "description": "Your recording was understood but didn't update any fields. This may happen when the fields already contain the values you mentioned. Try again with new or updated details."
+            },
+            "noVoice": {
+                "message": "No Voice Detected",
+                "description": "The recording was silent and no voice was picked up. Check that your microphone is working and try again."
+            },
+            "contentMismatch": {
+                "message": "Recording Doesn't Match Form",
+                "description": "What you said doesn't match the fields on this form. Please try again with details relevant to the fields currently on screen."
+            },
+            "couldntFillFallback": {
+                "message": "Couldn't fill the form",
+                "description": "An unexpected error occurred. Please try again."
+            },
             "microphoneBlocked": {
-                "message": "Microphone access blocked",
-                "description": "Please enable microphone permissions in your browser settings to use voice input."
+                "message": "Microphone Access Blocked",
+                "description": "Microphone access is blocked in your browser and recording can't start. Enable it in your browser settings and try again."
             },
             "microphoneFailed": {
-                "message": "Failed to access microphone",
-                "description": "Could not get access to your microphone. Please check your browser permissions."
+                "message": "Microphone Unavailable",
+                "description": "Your microphone couldn't be accessed because it may be in use or not permitted. Check your browser permissions and try again."
             },
             "startFailed": {
-                "message": "Failed to start recording",
-                "description": "Could not initialize the audio recorder."
+                "message": "Recorder Failed to Start",
+                "description": "The recorder failed to start due to an unexpected error. Please try again."
             },
             "recordingError": {
-                "message": "Recording error",
-                "description": "An error occurred during recording."
+                "message": "Recording Interrupted",
+                "description": "Your recording was cut off before it could finish. Please try again."
             },
             "noAudio": {
-                "message": "No audio recorded",
-                "description": "The recording appears to be empty. Please try again."
+                "message": "No Audio Captured",
+                "description": "No audio was captured, and the recording appears to be empty. Please speak clearly into your microphone and try again."
             },
             "tooShort": {
-                "message": "Recording too short",
-                "description": "Please record for at least {{minSeconds}} seconds."
+                "message": "Recording Too Short",
+                "description": "Your recording is too short to process. Please record for at least {{minSeconds}} seconds and try again."
             }
         }
     },
-    "global": {
-        "selector": {
-            "title": "Select Form",
-            "subtitle": "Choose which form to fill with voice"
+    "recordingTabSwitch": {
+        "recording": {
+            "title": "Recording still in progress",
+            "description": "You're actively recording right now. Finish to fill the form before leaving.",
+            "primaryAction": "Finish and fill the form",
+            "secondaryAction": "Keep Recording"
         },
-        "tooltips": {
-            "startRecording": "Start voice recording to fill form",
-            "pauseRecording": "Pause recording",
-            "resumeRecording": "Resume recording",
-            "stopAndTranscribe": "Stop and transcribe audio",
-            "discardRecording": "Discard recording"
+        "paused": {
+            "title": "You have a paused recording",
+            "description": "Your recording is paused and hasn't been applied to the form yet. Finish to fill the form before leaving.",
+            "primaryAction": "Finish and fill the form",
+            "secondaryAction": "Close"
         },
-        "errors": {
-            "noForms": {
-                "message": "No forms available",
-                "description": "There are no forms on this page that support voice input."
-            }
+        "processing": {
+            "title": "Filling your form…",
+            "description": "Your recording is being processed and the form is being filled right now. This will only take a moment.",
+            "primaryAction": "Got it"
+        },
+        "error": {
+            "title": "Recording couldn't be processed",
+            "description": "Something went wrong and your recording couldn't be applied to the form. Try again or close this and fill the form manually.",
+            "primaryAction": "Try Again",
+            "secondaryAction": "Close"
         }
     }
 }

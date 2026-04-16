@@ -113,6 +113,7 @@ export const ConsultationRecordSchema = z.object({
     followUpDate: z.string().default("").nullable().transform(val => val ?? ""),
     status: z.string().optional().nullable().transform(val => val ?? ""), // Mapped from visitPatientStatus
     consultationMode: z.string().optional().nullable().transform(val => val ?? ""),
+    branchId: z.number().optional().nullable().transform(val => val ?? 0),
     visitTime: z.string().optional().nullable().transform(val => val ?? ""),
     patientStatus: z.string().optional().nullable().transform(val => val ?? ""),
     test: z.string().optional().nullable().transform(val => val ?? ""),
@@ -230,6 +231,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         doctorName: entity.doctorName,
         visitDate: entity.visitDate,
         consultationMode: entity.consultationMode || "",
+        branchId: entity.branchId || 0,
         visitTime: entity.visitTime || "",
         patientStatus: entity.patientStatus || "",
         test: entity.test || apiResponse.investigations?.map(inv => inv.test).filter(Boolean).join(", ") || "",
@@ -294,7 +296,6 @@ export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
     parentVisitId: number;
-    appointmentId: string | null;
     visitCategory: string;
     visitType: string;
     patientId: string;
@@ -315,6 +316,8 @@ export interface CreateConsultationRequest {
     paymentStatus: string;
     paymentAmount: number;
     patientStatus?: string;
+    consultationMode: string;
+    branchId: number;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];
     apptId: string | null;

@@ -77,6 +77,23 @@ function AlertDialogHeader({
   )
 }
 
+function AlertDialogMedia({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-media"
+      className={cn(
+        "flex items-center justify-center [&>svg]:size-5",
+        className
+      )}
+      aria-hidden
+      {...props}
+    />
+  )
+}
+
 function AlertDialogFooter({
   className,
   ...props
@@ -156,6 +173,7 @@ export {
   AlertDialogTrigger,
   AlertDialogContent,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogDescription,

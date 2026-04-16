@@ -5,7 +5,8 @@
       "Bash(findstr:*)",
       "Bash(npm install:*)",
       "Bash(npm uninstall:*)",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(node -e \"const a = require\\(''@react-aria/datepicker''\\); console.log\\(Object.keys\\(a\\).filter\\(k => k.includes\\(''ime''\\) || k.includes\\(''ield''\\) || k.includes\\(''Date''\\) || k.includes\\(''Range''\\)\\).join\\(''\\\\n''\\)\\)\")"
     ]
   }
 }

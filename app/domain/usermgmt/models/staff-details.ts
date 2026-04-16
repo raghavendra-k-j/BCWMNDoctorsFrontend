@@ -1,3 +1,5 @@
+import { DoctorProfileSetupStatusSchema } from "@/domain/common/models/doctor-profile-setup-status";
+import { EmailVerificationStatusSchema, PhoneVerificationStatusSchema } from "@/domain/common/models/verification-status";
 import { Gender } from "@/domain/common/models/gender";
 import { StaffActor } from "@/domain/common/models/staff-actor";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
@@ -28,6 +30,9 @@ export const StaffDetailsSchema = z.object({
     // Status
     isActive: z.boolean().nullable(),
     accountSetupCompleted: z.boolean(),
+    emailVerification: EmailVerificationStatusSchema,
+    phoneVerification: PhoneVerificationStatusSchema,
+    doctorProfileSetup: DoctorProfileSetupStatusSchema.nullable(),
     inactivatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     inactivatedReason: z.string().nullable(),
 

@@ -111,8 +111,7 @@ export class UpsertDoctorUnavailabilityStore {
                 this.form.setFieldActive("startTime", !isFullDate);
                 this.form.setFieldActive("endTime", !isFullDate);
                 if (isFullDate) {
-                    this.startTime.set(null);
-                    this.endTime.set(null);
+                    this.clearTimeFields();
                 }
             },
             { fireImmediately: true }
@@ -122,8 +121,10 @@ export class UpsertDoctorUnavailabilityStore {
             () => this.startDate.value,
             () => {
                 if (this.endDate.error) this.endDate.validate();
-                if (this.startTime.error || this.startDate.value) this.startTime.validate();
-                if (this.endTime.error) this.endTime.validate();
+                if (!this.isFullDate) {
+                    if (this.startTime.error || this.startDate.value) this.startTime.validate();
+                    if (this.endTime.error) this.endTime.validate();
+                }
             }
         );
 
@@ -141,8 +142,10 @@ export class UpsertDoctorUnavailabilityStore {
                     }
                 }
                 if (this.startDate.error) this.startDate.validate();
-                if (this.startTime.error || this.endDate.value) this.startTime.validate();
-                if (this.endTime.error) this.endTime.validate();
+                if (!this.isFullDate) {
+                    if (this.startTime.error || this.endDate.value) this.startTime.validate();
+                    if (this.endTime.error) this.endTime.validate();
+                }
             }
         );
 
@@ -163,10 +166,6 @@ export class UpsertDoctorUnavailabilityStore {
 
     setFullDate(isFullDate: boolean) {
         this.isFullDate = isFullDate;
-        if (this.isFullDate) {
-            this.startTime.set(null);
-            this.endTime.set(null);
-        }
     }
 
     async loadInitialData() {
@@ -205,10 +204,19 @@ export class UpsertDoctorUnavailabilityStore {
             runInAction(() => {
                 this.isFullDate = this.unavailability!.isFullDate;
             });
-            this.startTime.set(this.unavailability.startTime);
-            this.endTime.set(this.unavailability.endTime);
+            if (this.unavailability.isFullDate) {
+                this.clearTimeFields();
+            } else {
+                this.startTime.set(this.unavailability.startTime);
+                this.endTime.set(this.unavailability.endTime);
+            }
             this.description.set(this.unavailability.description || "");
         }
+    }
+
+    private clearTimeFields() {
+        this.startTime.clearField(null);
+        this.endTime.clearField(null);
     }
 
     validateForm(): boolean {

@@ -1,12 +1,11 @@
-
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { SessionStore } from "@/features/session/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
-import { toast } from "sonner";
+import i18n from "@/i18n/i18n";
+import { gynecologyNamespace, medHistoryNamespace } from "@/i18n/namespaces";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
@@ -23,7 +22,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { errorToast, successToast, validationErrorToast } from "@/ui/components/toast";
+import { errorToast, successToast, validationErrorToast, warningToast } from "@/ui/components/toast";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import { GynacService } from "../../../api/services/gynac-services/services";
 
@@ -57,6 +56,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  isSavedSuccessfully: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -86,6 +86,8 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      isSavedSuccessfully: observable,
+      clearSubmitError: action,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
@@ -173,33 +175,75 @@ export class GynacAddStore {
   //endregion
 
   //region Operations
-  async submit(onSuccess: () => void) {
+  clearSubmitError() {
+    runInAction(() => {
+      if (this.submitState.isError) {
+        this.submitState = DataState.init();
+      }
+    });
+  }
+
+  async submit(onSuccess: () => void | Promise<void>) {
     logger.debug("Submitting gynac visit");
-    // Validate form and show error if validation fails
-    if (!this.form.validateForm()) {
+    this.clearSubmitError();
+    const isFormValid = this.form.validateForm();
+    const errorMessages: string[] = [];
+
+    if (!isFormValid) {
       const errors = this.form.getErrors();
-      const errorMessages = Object.values(errors).filter(Boolean) as string[];
-      validationErrorToast(errorMessages);
-      return;
+      errorMessages.push(...(Object.values(errors).filter(Boolean) as string[]));
+    }
+
+    // Menarche age warning (If <9 or >15, show warning but let them save)
+    const menarcheWarning = this.formStore.menarcheAgeWarning;
+    if (menarcheWarning) {
+      warningToast(menarcheWarning);
     }
 
     // Validate diagnosis rows - ensure all added rows have a diagnosis name
     if (this.diagnosisStore.diagnosisRows.length > 0) {
-      const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
-      if (hasEmptyDiagnosis) {
-        errorToast("Please select a diagnosis name for all added rows before saving.");
-        return;
+      const emptyRows = this.diagnosisStore.diagnosisRows.filter(row => !row.diagnosis?.trim());
+      if (emptyRows.length > 0) {
+        runInAction(() => {
+          emptyRows.forEach(row => { row.error = i18n.t(`${gynecologyNamespace}:validation.diagnosis.required`); });
+        });
+        errorMessages.push(i18n.t(`${gynecologyNamespace}:validation.diagnosis.missing_in_capture`));
+      } else {
+        runInAction(() => {
+          this.diagnosisStore.diagnosisRows.forEach(row => { row.error = undefined; });
+        });
       }
     }
 
     if (this.diagnosisStore.hasAdviceErrors) {
-      errorToast("Advice must be between 2 and 500 characters.");
-      return;
+      errorMessages.push(i18n.t(`${gynecologyNamespace}:validation.diagnosis.advice_range`));
     }
 
     if (this.prescriptionStore.hasPrescriptionErrors) {
-      const errs = this.prescriptionStore.getPrescriptionErrorMessages();
-      errorToast(`Please fix the following prescription errors:\n${errs.join("\n")}`);
+      errorMessages.push(...this.prescriptionStore.getPrescriptionErrorMessages());
+    }
+
+    const emptyCategories = this.medicalHistoryStore.getEmptySelectionCategories();
+    const unresolvedVoiceCategories = this.medicalHistoryStore.getUnresolvedVoiceCategories();
+    if (unresolvedVoiceCategories.length > 0) {
+      unresolvedVoiceCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("unresolvedVoiceToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
+    }
+
+    const filteredEmptyCategories = emptyCategories.filter(name => !unresolvedVoiceCategories.includes(name));
+    if (filteredEmptyCategories.length > 0) {
+      filteredEmptyCategories.forEach(name => {
+        errorMessages.push(
+          i18n.t("categoryYesNoItemsToast", { ns: medHistoryNamespace, sectionName: name })
+        );
+      });
+    }
+
+    if (errorMessages.length > 0) {
+      validationErrorToast(errorMessages);
       return;
     }
 
@@ -217,10 +261,13 @@ export class GynacAddStore {
         result = await GynacService.createVisit(payload);
       }
       if (result.isError()) throw result.getError();
-      runInAction(() => this.submitState = DataState.data(undefined));
+      runInAction(() => {
+        this.submitState = DataState.data(undefined);
+        this.isSubmitting = false;
+      });
       successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
-      onSuccess();
+      await onSuccess();
     } catch (error) {
       logger.error("Error submitting gynac visit:", error);
       const appError = toAppError(error);
@@ -244,10 +291,13 @@ export class GynacAddStore {
   resetForm() { this.formStore.resetForm(); }
   markAsSaved() {
     this.form.captureInitialState();
+    runInAction(() => {
+        this.isSavedSuccessfully = true;
+    });
   }
   get hasUnsavedChanges() {
-    if (this.isSubmitting) return false;
-    return this.form.hasChanges;
+    if (this.isSubmitting || this.isSavedSuccessfully) return false;
+    return this.form.hasChanges || this.medicalHistoryStore.hasUnsavedChanges;
   }
   private setupChangeTracking() { reaction(() => this.formStore.stateForChanges, () => { }); }
   //endregion
@@ -260,10 +310,12 @@ export class GynacAddStore {
 
   setupMedicalHistoryDataProvider() {
     const visitHeaderId = this.isEdit ? this.visitHeaderId!.toString() : null;
+    const previousVisitHeaderId = this.previousVisitData?.visitHeaderEntity?.visitHeaderId?.toString() ?? null;
     const dataProviders = buildDataProviders({
       patientId: this.currentPatientId,
       visitCategory: VisitInternalCategory.GYNAE,
       visitHeaderId: visitHeaderId,
+      previousVisitHeaderId: previousVisitHeaderId,
       visitId: this.currentVisitId?.toString() ?? null,
       pregnancyEpisodeId: null,
     });
@@ -275,6 +327,7 @@ export class GynacAddStore {
   setFollowUpUnit = (unit: string) => this.followUpStore.setFollowUpUnit(unit);
   addDiagnosisRow = (d = "", i = "") => this.diagnosisStore.addDiagnosisRow(d, i);
   removeDiagnosisRow = (id: string) => this.diagnosisStore.removeDiagnosisRow(id);
+  removeDiagnosisRowAsync = async (id: string) => await this.diagnosisStore.removeDiagnosisRowAsync(id, this.currentPatientId);
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);
   updateActiveDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateActiveDiagnosisRow(id, f, v);
   clearAllDiagnoses = () => this.diagnosisStore.clearAllDiagnoses();

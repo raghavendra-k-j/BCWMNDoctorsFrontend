@@ -13,7 +13,14 @@
     "searchPlaceholderStaff": "Search appointments by ID, Patient Name, Doctor Name...",
     "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name.",
     "noDataDescription": "No appointments found.",
-    "noResultsDescription": "No appointments match your search or filters."
+    "noResultsDescription": "No appointments match your search or filters.",
+    "expiredReminder": {
+      "title": "{{count}} appointments need your attention",
+      "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
+      "viewAction": "View Expired Appointments",
+      "laterAction": "Remind Me Later"
+    },
+    "expiredNotificationLabel": "{{count}} expired appointment(s) — click to view"
   },
   "apptDetails": {
     "pageTitle": "Appointment Details"
@@ -192,7 +199,9 @@
       "title": "Cannot Reschedule",
       "description": "This appointment cannot be rescheduled at this time.",
       "deadlinePassed": "This appointment can no longer be rescheduled. Rescheduling must be done at least {{leadTime}} before the appointment start time.",
-      "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}."
+      "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}.",
+      "meetingLive": "This appointment cannot be rescheduled because the consultation is already live.",
+      "staffOnlyAfterBothJoined": "Once the consultation has started and both doctor and patient have joined, this appointment can only be rescheduled by the clinic staff. Please contact the clinic staff for help."
     },
     "actions": {
       "reviewconfirm": "Review & Confirm",
@@ -215,21 +224,39 @@
     "common": {
       "actions": {
         "confirm": "Cancel Appointment",
-        "close": "Close"
+        "close": "Close",
+        "keepAppointment": "Keep Appointment"
+      },
+      "blocked": {
+        "meetingTitle": "Cancellation is unavailable right now",
+        "meetingDescription": "This appointment cannot be cancelled because the consultation is already live.",
+        "meetingHelper": "If you still need help, please contact the clinic.",
+        "staffOnlyTitle": "Only clinic staff can cancel this appointment now",
+        "staffOnlyHelper": "Please contact the clinic staff if you still need help with this appointment.",
+        "windowHelper": "If you still need help, please contact the clinic.",
+        "unavailableTitle": "Cancellation is unavailable right now",
+        "unavailableDescription": "We couldn't find a valid cancellation option for this appointment at the moment.",
+        "unavailableHelper": "Please close this window and contact the clinic if you need help with this appointment."
       },
       "refund": {
         "paidAmount": "Amount paid",
         "lessPgFee": "Processing fee",
-        "netRefundable": "Net refundable",
+        "paymentProcessingFee": "Payment processing fee",
+        "netRefundable": "Net Refundable Amount",
         "refundRate": "Refund rate",
+        "refundBasis": "Refund basis",
+        "cancellationCharges": "Cancellation charges",
         "calculatedRefund": "Calculated refund",
         "yourRefund": "Final Refund Amount",
-        "viewPolicy": "View policy",
+        "viewPolicy": "View Refund Policy",
         "hidePolicy": "Hide",
         "policyInfo": "Cutoff: {{cutoffTime}}",
-        "belowMinThreshold": "Below ₹{{threshold}} minimum threshold. No refund will be processed.",
+        "belowMinThreshold": "Refund amount too low to process",
         "refundEligible": "{{percentage}}% Refund",
-        "refundNote": "Refunds are applicable as per refund policy."
+        "noRefundEligible": "No refund will be processed",
+        "refundNote": "Refunds are applicable as per refund policy.",
+        "fixedPercentageIncludesPgFee": "This reason refunds a fixed percentage of the full amount paid, including processing fee.",
+        "fixedPercentageExcludesPgFee": "This reason refunds a fixed percentage after the processing fee is deducted."
       }
     },
     "patient": {
@@ -239,19 +266,25 @@
       "loading": "Just a moment...",
       "blocked": {
         "title": "Cancellation Unavailable",
-        "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
+        "description": "This appointment cannot be cancelled right now.",
+        "deadlinePassed": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "leadTimeRequired": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
+        "reasonCode": "Cancellation reason type",
+        "reasonCodePlaceholder": "Select a reason type",
         "reason": "Why are you cancelling?",
-        "reasonPlaceholder": "Share your reason so we can improve..."
+        "reasonPlaceholder": "Share your reason so we can improve...",
+        "additionalComments": "Reason:",
+        "additionalCommentsPlaceholder": "Describe the specific reason for cancelling"
       },
       "refund": {
+        "amountPaid": "You paid",
         "title": "Your Refund",
         "subtitle": "Here's what you'll receive back"
       },
-      "success": "Your appointment has been cancelled. We hope to see you again soon!"
+      "success": "Your appointment has been cancelled."
     },
     "staff": {
       "subtitle": "Cancel patient appointment",
@@ -260,15 +293,21 @@
       "loading": "Loading cancellation details...",
       "blocked": {
         "title": "Cancellation Unavailable",
-        "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
+        "description": "This appointment cannot be cancelled right now.",
+        "deadlinePassed": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "leadTimeRequired": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
+        "reasonCode": "Cancellation reason type",
+        "reasonCodePlaceholder": "Select a reason type",
         "reason": "Cancellation Reason",
-        "reasonPlaceholder": "Enter the reason for cancellation..."
+        "reasonPlaceholder": "Enter the reason for cancellation...",
+        "additionalComments": "Reason:",
+        "additionalCommentsPlaceholder": "Describe the specific reason for cancelling"
       },
       "refund": {
+        "amountPaid": "Amount paid",
         "title": "Refund Details",
         "subtitle": "Payment and refund breakdown",
         "noPayment": "No payment recorded.",
@@ -280,13 +319,23 @@
         "title": "Override Refund",
         "description": "Set a custom refund amount if needed.",
         "customRefund": "Custom Refund Amount",
-        "hint": "Leave empty to use calculated amount",
+        "hint": "Enter ₹0 to refund nothing, or up to {{max}}",
+        "placeholder": "Enter amount between 0 to {{max}}",
+        "breakdownAmountPaid": "Amount Paid",
+        "breakdownCancellationCharges": "Cancellation Charges",
+        "breakdownPgFee": "Processing Fee",
+        "breakdownNetAmount": "Amount after Processing Fee",
+        "breakdownFinalRefund": "Final Refund Amount",
+        "hospitalCoversWarning": "This refund exceeds what's available after the processing fee. The facility will bear {{diff}} from its own funds.",
+        "modeCalculated": "Auto Calculated",
+        "modeCustom": "Custom Amount",
         "editReason": "Reason for Editing",
         "editReasonPlaceholder": "Explain why the refund amount was changed..."
       },
       "success": "Appointment cancelled successfully."
     },
     "validation": {
+      "reasonCodeRequired": "Please select a cancellation reason",
       "reasonRequired": "Please provide a cancellation reason",
       "reasonMinLength": "Reason must be at least {{min}} characters",
       "reasonMaxLength": "Reason must not exceed {{max}} characters",
@@ -313,7 +362,7 @@
     "status": "Status",
     "paymentStatus": "Payment Status",
     "createdAt": "Created Date",
-    "actions": "",
+    "actions": "Actions",
     "actionView": "View",
     "actionCancel": "Cancel",
     "actionReschedule": "Reschedule",
@@ -335,10 +384,10 @@
     "closeBtn": "Close"
   },
   "refundPolicyPoints": {
-    "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",
-    "point2": "Late cancellations: {{latePercent}}% refund.",
-    "point3": "Processing fees: Non-refundable.",
-    "point4": "Refunds less than ₹{{threshold}} will not be processed."
+    "point1": "Cancellation {{cutoffTime}} before appointment → {{earlyPercent}}% refund",
+    "point2": "Cancellation less than {{cutoffTime}} before appointment → {{latePercent}}% refund",
+    "point3": "Processing fees are non-refundable",
+    "point4": "Refunds under ₹{{threshold}} are not processed"
   },
   "filters": {
     "advancedTitle": "Advanced Filters",
@@ -355,8 +404,8 @@
     "appointmentType": "Appointment Type",
     "medicalReports": "Medical Reports",
     "setTime": "Set time",
-    "startRange": "Start Range",
-    "endRange": "End Range",
+    "startRange": "Start Date",
+    "endRange": "End Date",
     "pickStartDate": "Pick start date",
     "pickEndDate": "Pick end date",
     "dateFormatPlaceholder": "dd-mm-yyyy",
@@ -371,6 +420,7 @@
     "personSelectorInitialMessage": "Please type the name to be searched in search bar",
     "patientListPageSearchPlaceholder": "Appointment Id, Doctor Name",
     "adminListPageSearchPlaceholder": "Search by Appointment Id, Doctor Name, Patient name, Email or Phone number",
+    "adminListPageSearchPlaceholderDoctor": "Search by Appointment Id, Patient name, Email or Phone number",
     "statusTabs": {
       "all": "All",
       "pendingPayment": "Pending Payment",

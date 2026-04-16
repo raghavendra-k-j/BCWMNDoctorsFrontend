@@ -4,6 +4,7 @@ import { getMeetingParticipantForUserType, isCancellableInThisState, isReschedul
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import type { ApptMeetingPrimaryState } from "@/features/common/apptmgmt/models/appt-meeting-primary-state";
 import { joinMeetingFullURL, joinMeetingInNewTab } from "@/features/meeting/utils";
 import { canCancelAppt, canCompleteAppt, canRescheduleAppt } from "@/features/shared/permissions";
 import { apptBaseNamespace } from "@/i18n/namespaces";
@@ -13,6 +14,7 @@ import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action
 import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 import type { TFunction } from "i18next";
 import { CalendarClock, Check, ChevronDown, Copy, ExternalLink, FileText, type LucideIcon, MapPin, Video, X } from "lucide-react";
+import type { ComponentProps } from "react";
 
 interface ApptActionsViewProps {
     status: ApptStatus;
@@ -24,7 +26,12 @@ interface ApptActionsViewProps {
     hasVisitInfo: boolean;
     isSlotExpired?: boolean;
     isApptExpired?: boolean;
-    onJoinMeetingInApp?: () => void;
+    /** The primary action state for the meeting button ("join" | "maximize" | "inProgress") */
+    meetingActionState?: ApptMeetingPrimaryState;
+    /** Whether a different meeting is currently open in the in-app store */
+    isAnotherMeetingOpenInApp?: boolean;
+    /** Handler for the primary meeting action (join or maximize) */
+    onMeetingPrimaryAction?: () => void;
     onViewVisit?: () => void;
     onReschedule: () => void;
     onCancel: () => void;
@@ -47,35 +54,31 @@ export function ApptActionsView({
     hasVisitInfo,
     isSlotExpired = false,
     isApptExpired = false,
-    onJoinMeetingInApp,
+    meetingActionState = "join",
+    isAnotherMeetingOpenInApp = false,
+    onMeetingPrimaryAction,
     onViewVisit,
     onReschedule,
     onCancel,
     onComplete,
     t
 }: ApptActionsViewProps) {
-    if (isApptExpired) {
-        return null;
-    }
-
     const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasCompletePermission = actor.isStaff ? canCompleteAppt((actor as CurrentStaffUser).sessionRole) : false;
+    const canStaffManageExpiredAppt = isApptExpired && actor.isStaff;
 
-    // Status Logic
-    const isSlotExpiredOrPassed = isSlotExpired; // Logic might need refinement if slot expiry is different from "passed" time
-
-    const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission;
-    const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission;
-    const canComplete = status.isConfirmed && hasCompletePermission && hasVisitInfo && !!onComplete;
+    const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission && (!isApptExpired || canStaffManageExpiredAppt);
+    const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission && (!isApptExpired || canStaffManageExpiredAppt);
+    const canComplete = !isApptExpired && status.isConfirmed && hasCompletePermission && hasVisitInfo && !!onComplete;
 
     const isDoctor = actor.isStaff && actor.userId === doctorId;
     const isPatient = actor.isPatient && actor.userId === patientId;
     const isApptRelatedUser = isDoctor || isPatient;
 
     // Status Logic
-    const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
-    const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
+    const showJoinMeeting = !isApptExpired && isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
+    const showViewLocation = !isApptExpired && isPatient && consultationMode.isOffline && status.isConfirmed;
     const showViewVisit = !!hasVisitInfo && status.isCompleted && false;
 
     let primaryActionConfig: ActionButtonConfig | null = null;
@@ -101,14 +104,23 @@ export function ApptActionsView({
             copyToClipboard(url, { message: t("messages.linkCopied", { ns: apptBaseNamespace }) });
         };
 
-        const canJoinInApp = !!onJoinMeetingInApp;
+        const canUseInAppMeetingAction = !!onMeetingPrimaryAction;
+        const primaryLabel =
+            meetingActionState === "join"
+                ? t("actions.joinMeeting", { ns: apptBaseNamespace })
+                : meetingActionState === "inProgress"
+                    ? t("labels.inProgress", { ns: apptBaseNamespace })
+                    : t("actions.maximizeMeeting", { ns: apptBaseNamespace });
+        const shouldShowJoinInNewTab = !canUseInAppMeetingAction
+            || (meetingActionState === "join" && !isAnotherMeetingOpenInApp);
 
         primaryActionConfig = {
-            label: t("actions.joinMeeting", { ns: apptBaseNamespace }),
+            label: primaryLabel,
             icon: Video,
-            onClick: canJoinInApp ? onJoinMeetingInApp! : handleJoinInNewTab,
+            variant: meetingActionState === "inProgress" ? "success" : "default",
+            onClick: canUseInAppMeetingAction ? onMeetingPrimaryAction! : handleJoinInNewTab,
             options: [
-                ...(canJoinInApp ? [{
+                ...(shouldShowJoinInNewTab ? [{
                     label: t("actions.joinMeetingNewTab", { ns: apptBaseNamespace }),
                     icon: ExternalLink,
                     onClick: handleJoinInNewTab
@@ -217,6 +229,8 @@ interface ActionOption {
 interface ActionButtonConfig {
     label: string;
     icon: LucideIcon;
+    variant?: ComponentProps<typeof Button>["variant"];
+    pulseIcon?: boolean;
     onClick: () => void;
     options: ActionOption[];
 }
@@ -226,18 +240,18 @@ interface ActionButtonConfig {
  * Code Review: COMPLETED
  */
 function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
-    const { label, icon: Icon, onClick, options } = config;
+    const { label, icon: Icon, onClick, options, variant = "default", pulseIcon = false } = config;
     const showDropdown = options && options.length > 0;
 
     if (!showDropdown) {
         return (
             <Button
-                variant="default"
+                variant={variant}
                 size="lg"
                 className="w-full @2xl/appt-actions:w-auto font-bold"
                 onClick={onClick}
             >
-                <Icon className="size-4" />
+                <ActionButtonIcon icon={Icon} pulse={pulseIcon} />
                 {label}
             </Button>
         );
@@ -246,18 +260,18 @@ function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
     return (
         <ButtonGroup className="w-full @2xl/appt-actions:w-auto shadow-sm shrink-0 flex">
             <Button
-                variant="default"
+                variant={variant}
                 size="lg"
                 className="flex-1 font-bold"
                 onClick={onClick}
             >
-                <Icon className="size-4" />
+                <ActionButtonIcon icon={Icon} pulse={pulseIcon} />
                 {label}
             </Button>
             <ActionPopover
                 trigger={
                     <Button
-                        variant="default"
+                        variant={variant}
                         size="lg"
                         className="px-2"
                     >
@@ -276,6 +290,26 @@ function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
                 ))}
             </ActionPopover>
         </ButtonGroup>
+    );
+}
+
+function ActionButtonIcon({
+    icon: Icon,
+    pulse = false,
+}: {
+    icon: LucideIcon;
+    pulse?: boolean;
+}) {
+    return (
+        <span className="relative inline-flex size-4 items-center justify-center">
+            {pulse && (
+                <span
+                    aria-hidden="true"
+                    className="absolute inline-flex size-4 rounded-full bg-current opacity-35 motion-safe:animate-ping motion-reduce:hidden"
+                />
+            )}
+            <Icon className="relative z-10 size-4" />
+        </span>
     );
 }
 //#endregion

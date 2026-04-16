@@ -19,6 +19,7 @@ export interface PasswordFormFieldProps extends Omit<InputProps, 'onChange' | 'v
     placeholder?: string
     description?: React.ReactNode
     tooltip?: React.ReactNode
+    autoFocus?: boolean
 }
 
 const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
@@ -33,14 +34,32 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
             description,
             tooltip,
             className,
+            autoFocus,
             ...props
         },
         ref
     ) => {
         const [showPassword, setShowPassword] = useState(false)
+        const [showLimitWarning, setShowLimitWarning] = useState(false);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             field.set(e.target.value);
+            // Hide the warning if they're no longer at the limit
+            if (props.maxLength && e.target.value.length < props.maxLength) {
+                setShowLimitWarning(false);
+            }
+        };
+
+        const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+            // If we're already at the limit and they try to type a normal character, trigger the warning
+            if (
+                props.maxLength &&
+                e.currentTarget.value.length >= props.maxLength &&
+                e.key.length === 1 &&
+                !e.ctrlKey && !e.metaKey && !e.altKey
+            ) {
+                setShowLimitWarning(true);
+            }
         };
 
         const handleBlur = () => {
@@ -66,11 +85,14 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
                                 type={showPassword ? "text" : "password"}
                                 value={field.value}
                                 onChange={handleChange}
+                                onKeyDown={handleKeyDown}
                                 onBlur={handleBlur}
                                 name={name}
                                 placeholder={placeholder}
                                 disabled={field.isDisabled}
                                 className="pr-10"
+                                maxLength={props.maxLength}
+                                autoFocus={autoFocus}
                                 {...props}
                             />
                         )}
@@ -99,11 +121,17 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
                 </div>
                 {description && <FieldDescription>{description}</FieldDescription>}
                 <Observer>
-                    {() =>
-                        field.errorMessage ? (
-                            <FieldError errors={[{ message: field.errorMessage }]} />
-                        ) : null
-                    }
+                    {() => {
+                        const error = field.errorMessage;
+                        const displayError = error || (showLimitWarning && props.maxLength && field.value.length >= props.maxLength ? `Cannot exceed ${props.maxLength} Characters` : null);
+
+                        return displayError ? (
+                            <FieldError
+                                errors={[{ message: displayError }]}
+                                className={cn(!error && showLimitWarning ? "text-warning-500 " : "")}
+                            />
+                        ) : null;
+                    }}
                 </Observer>
             </Field>
         );

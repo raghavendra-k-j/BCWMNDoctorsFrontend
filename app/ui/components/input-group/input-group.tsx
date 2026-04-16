@@ -1,11 +1,23 @@
 "use client"
 
-import * as React from "react"
+import { Field, FieldDescription, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field"
+import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Observer, observer } from "mobx-react-lite"
+import * as React from "react"
 import { Button } from "../button"
 import { Input, type InputProps } from "../input"
 import { Textarea, type TextareaProps } from "../textarea"
+
+interface InputGroupContextValue {
+  field: FieldState<string>
+  maxLength?: number
+  showLimitWarning: boolean
+  setShowLimitWarning: (show: boolean) => void
+}
+
+const InputGroupContext = React.createContext<InputGroupContextValue | null>(null)
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -125,8 +137,41 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, ...props }, ref) => {
+const InputGroupInput = observer(React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, onChange, onKeyDown, onBlur, value, ...props }, ref) => {
+    const ctx = React.useContext(InputGroupContext);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (ctx) {
+        ctx.field.set(e.target.value);
+        if (ctx.maxLength && e.target.value.length < ctx.maxLength) {
+          ctx.setShowLimitWarning(false);
+        }
+      }
+      onChange?.(e);
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (ctx) {
+        if (
+          ctx.maxLength &&
+          e.currentTarget.value.length >= ctx.maxLength &&
+          (e.key.length === 1 || e.key === "Unidentified") &&
+          !e.ctrlKey && !e.metaKey && !e.altKey
+        ) {
+          ctx.setShowLimitWarning(true);
+        }
+      }
+      onKeyDown?.(e);
+    }
+
+    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+      if (ctx) {
+        ctx.field.touch();
+      }
+      onBlur?.(e);
+    }
+
     return (
       <Input
         ref={ref}
@@ -135,15 +180,53 @@ const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
           "text-default text-(--input-font-size) flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
           className
         )}
+        value={ctx ? ctx.field.value : value}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+        maxLength={ctx ? ctx.maxLength : props.maxLength}
         {...props}
       />
     )
   }
-)
+))
 InputGroupInput.displayName = "InputGroupInput";
 
-const InputGroupTextarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, ...props }, ref) => {
+const InputGroupTextarea = observer(React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, onChange, onKeyDown, onBlur, value, ...props }, ref) => {
+    const ctx = React.useContext(InputGroupContext);
+
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      if (ctx) {
+        ctx.field.set(e.target.value);
+        if (ctx.maxLength && e.target.value.length < ctx.maxLength) {
+          ctx.setShowLimitWarning(false);
+        }
+      }
+      onChange?.(e);
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (ctx) {
+        if (
+          ctx.maxLength &&
+          e.currentTarget.value.length >= ctx.maxLength &&
+          (e.key.length === 1 || e.key === "Unidentified") &&
+          !e.ctrlKey && !e.metaKey && !e.altKey
+        ) {
+          ctx.setShowLimitWarning(true);
+        }
+      }
+      onKeyDown?.(e);
+    }
+
+    const handleBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+      if (ctx) {
+        ctx.field.touch();
+      }
+      onBlur?.(e);
+    }
+
     return (
       <Textarea
         ref={ref}
@@ -152,15 +235,79 @@ const InputGroupTextarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           "text-default text-(--input-font-size) flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
           className
         )}
+        value={ctx ? ctx.field.value : value}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+        maxLength={ctx ? ctx.maxLength : props.maxLength}
         {...props}
       />
     )
   }
-)
+))
 InputGroupTextarea.displayName = "InputGroupTextarea";
+
+export interface InputGroupFormFieldProps extends Omit<InputProps, 'onChange' | 'value'> {
+  label: React.ReactNode
+  field: FieldState<string>
+  required?: boolean
+  description?: React.ReactNode
+  tooltip?: React.ReactNode
+  children: React.ReactNode
+}
+
+const InputGroupFormField = React.forwardRef<HTMLInputElement, InputGroupFormFieldProps>(
+  ({ label, field, required, description, tooltip, children, className, maxLength, ...props }, ref) => {
+    const [showLimitWarning, setShowLimitWarning] = React.useState(false)
+
+    return (
+      <InputGroupContext.Provider value={{
+        field,
+        maxLength,
+        showLimitWarning,
+        setShowLimitWarning
+      }}>
+        <Field className={cn("gap-1", className)}>
+          <FieldLabel htmlFor={props.id} tooltip={tooltip}>
+            {label}
+            {required && <FieldReqMark />}
+          </FieldLabel>
+          <Observer>
+            {() => (
+              <InputGroup className="h-10">
+                {children}
+              </InputGroup>
+            )}
+          </Observer>
+          {description && <FieldDescription>{description}</FieldDescription>}
+          <Observer>
+            {() => {
+              const error = field.errorMessage
+              const warning = field.warning
+              const displayError =
+                error ||
+                (showLimitWarning && maxLength && field.value.length >= maxLength
+                  ? `Cannot exceed ${maxLength} characters`
+                  : warning)
+              const isWarning = !error && (!!warning || showLimitWarning)
+
+              return displayError ? (
+                <FieldError
+                  errors={[{ message: displayError }]}
+                  className={cn(isWarning ? "text-warning-500" : "")}
+                />
+              ) : null
+            }}
+          </Observer>
+        </Field>
+      </InputGroupContext.Provider>
+    )
+  }
+)
+InputGroupFormField.displayName = "InputGroupFormField";
 
 export {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea
+  InputGroupButton, InputGroupFormField, InputGroupInput, InputGroupText, InputGroupTextarea
 }

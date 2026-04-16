@@ -2,19 +2,60 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatAge } from "@/core/utils/age-fmt";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
 import { canDeactivatePatient, canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { commonNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Badge } from "@/ui/components/badge";
+import { cn } from "@/ui/utils/cn";
 import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
+import type { PatientSortField } from "./store";
 import { usePatientListStore } from "./store";
+
+
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC")  return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC)  return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+
+function makeSortTrailing(
+    store: ReturnType<typeof usePatientListStore>,
+    field: PatientSortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 export function PatientTableView() {
     const store = usePatientListStore();
@@ -26,6 +67,7 @@ export function PatientTableView() {
             {
                 id: "name",
                 headerRenderFn: () => t('patients_list_column_name', { ns: patientManagementNamespace }),
+                headerTrailing: makeSortTrailing(store, "name", () => store.nameSort),
                 cellRenderFn: (patient) => (
                     <AdminPatientTableCell
                         patientId={patient.patientId}
@@ -35,26 +77,51 @@ export function PatientTableView() {
                         profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                     />
                 ),
-                width: { kind: "flex", min: 240, weight: 2 },
+                width: { kind: "flex", min: 50, max: 250, weight: 2 },
                 sticky: 'left',
             },
             {
                 id: "patientId",
                 headerRenderFn: () => t('patients_list_column_patient_id', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.patientId,
+                headerTrailing: makeSortTrailing(store, "patientId", () => store.patientIdSort),
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{patient.patientId}</span>,
                 width: { kind: 'flex', min: 160 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('patients_list_column_phone', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.phone,
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{patient.phone}</span>,
                 width: { kind: 'flex', min: 140 },
             },
             {
                 id: "age",
                 headerRenderFn: () => t('patients_list_column_age', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => formatAge(patient.ageInYears, patient.ageInMonths),
+                headerTrailing: makeSortTrailing(store, "age", () => store.ageSort),
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatAge(patient.ageInYears, patient.ageInMonths)}</span>,
                 width: { kind: "flex", min: 100 },
+            },
+            {
+                id: "risks",
+                headerRenderFn: () => t('patients_list_column_risks', { ns: patientManagementNamespace }),
+                cellRenderFn: (patient) => {
+                    const hasRisks = !!patient.hasRisks;
+                    return (
+                        <div className="flex flex-col gap-1 py-1">
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    "border-none w-fit px-2 py-0 h-5 text-[10px] uppercase tracking-wider font-semibold",
+                                    hasRisks
+                                        ? "bg-red-50 text-red-600 hover:bg-red-50 hover:text-red-600"
+                                        : "bg-emerald-50 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-600"
+                                )}
+                            >
+                                {hasRisks ? "Has Risk" : "No Risks"}
+                            </Badge>
+                        </div>
+                    );
+                },
+                width: { kind: "flex", min: 130 },
             },
             {
                 id: "status",
@@ -65,7 +132,8 @@ export function PatientTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('patients_list_column_created_date', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => formatDate(patient.createdAt),
+                headerTrailing: makeSortTrailing(store, "createdAt", () => store.createdAtSort),
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(patient.createdAt)}</span>,
                 width: { kind: "flex", min: 130 },
             },
         ];
@@ -74,7 +142,7 @@ export function PatientTableView() {
         if (hasActions) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => t('actions', { ns: commonNamespace }),
+                headerRenderFn: () => "",
                 sticky: 'right',
                 cellRenderFn: (patient) => (
                     <ActionCell

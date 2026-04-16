@@ -4,6 +4,7 @@ export const apptSchedulingPolicyEndpoint = 'dev/api/appointments/scheduling-pol
 export const appointmentsAvailabilitySearchEndpoint = 'dev/api/appointments/availability/search';
 export const createAppointmentEndpoint = 'dev/api/appointments/create';
 export const queryAppointmentsEndpoint = 'dev/api/appointments/query';
+export const expiredApptReminderStatusEndpoint = 'dev/api/appointments/expired-reminder-status';
 
 export const getApptPaymentInfoEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/payment-info`;
 export const getAppointmentDetailsEndpoint = (apptId: string) => `dev/api/appointments/${apptId}`;
@@ -18,3 +19,4 @@ export const getOngoingAppointmentEndpoint = () => `dev/api/appointments/ongoing
 export const verifySlotAvailabilityEndpoint = 'dev/api/appointments/slot-availability/verify';
 export const getRescheduleHistoryEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/reschedule-history`;
 export const getLastSuccessfulAppointmentEndpoint = (patientId: string) => `dev/api/appointments/last-successful?patientId=${patientId}`;
+export const getMeetingRealtimeStatusEndpoint = 'dev/api/appointments/meeting-realtime-status';

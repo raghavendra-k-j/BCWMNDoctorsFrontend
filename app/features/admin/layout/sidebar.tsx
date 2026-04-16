@@ -4,6 +4,11 @@
  */
 
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
+import {
+    AppSidebar,
+    SidebarMenuItem,
+    SidebarSectionLabel,
+} from "@/features/common/app-layout";
 import { useSessionStore } from "@/features/session/context";
 import {
     canChangeFacilityAppConfiguration,
@@ -33,14 +38,11 @@ import {
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminPatientsListRoute,
+    adminMyProfileRoute,
     adminRolesListRoute,
-    adminStaffDetailsProfileRoute,
     adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
-import { buildRouteUrl } from "@/features/shared/utils/route-utils";
-import { adminNamespace } from "@/i18n/namespaces";
-import { TooltipView } from "@/ui/components/tooltip/tooltip";
-import { cn } from "@/ui/utils/cn";
+import { adminNamespace, baseNamespace } from "@/i18n/namespaces";
 import {
     Briefcase,
     Building,
@@ -52,8 +54,6 @@ import {
     History,
     Home,
     Hospital,
-    PanelLeft,
-    PanelLeftClose,
     ShieldCheck,
     Sliders,
     Stethoscope,
@@ -62,127 +62,9 @@ import {
     UsersRound
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useMediaQuery } from "react-responsive";
 import { useTranslation } from "react-i18next";
-import { NavLink, useMatch, useResolvedPath } from "react-router";
 import { useAdminLayoutStore } from "./context";
-import "./styles.css";
-
-
-//#region Types
-type IconColorKey = "home" | "appointments" | "patients" | "staff" | "administration" | "default";
-
-type MenuItemProps = {
-    to: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    iconColor?: IconColorKey;
-    end?: boolean;
-    isCollapsed: boolean;
-};
-//#endregion
-
-
-//#region Components
-/** Single navigation item with icon and optional tooltip */
-function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, isCollapsed }: MenuItemProps) {
-    const resolved = useResolvedPath(to);
-    const match = useMatch({ path: resolved.pathname, end });
-    const isActive = !!match;
-
-    const className = cn(
-        "sidebar-item",
-        isActive && "sidebar-item--active",
-        isCollapsed && "sidebar-item--collapsed"
-    );
-
-    const iconStyle = {
-        color: `var(--sidebar-icon-${iconColor}-fg)`,
-        backgroundColor: `var(--sidebar-icon-${iconColor}-bg)`
-    };
-
-    const itemStyle = isActive ? {
-        backgroundColor: `var(--sidebar-icon-${iconColor}-bg)`,
-        borderLeftColor: `var(--sidebar-icon-${iconColor}-fg)`,
-        color: "#fff"
-    } : undefined;
-
-    const link = (
-        <NavLink to={to} end={end} className={cn(className, "cursor-pointer")} style={itemStyle}>
-            <div className="sidebar-item__icon-wrapper" style={iconStyle}>
-                <Icon className="sidebar-item__icon" />
-            </div>
-            {!isCollapsed && <span className="sidebar-item__label">{label}</span>}
-        </NavLink>
-    );
-
-    if (isCollapsed) {
-        return (
-            <TooltipView
-                trigger={link}
-                content={label}
-                contentProps={{ side: "right", sideOffset: 5 }}
-            />
-        );
-    }
-
-    return link;
-}
-
-
-/** Section header or divider when collapsed */
-function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: boolean }) {
-    if (isCollapsed) {
-        return <div className="sidebar-section-divider" />;
-    }
-    return <div className="sidebar-section">{label}</div>;
-}
-
-
-/** Sidebar toggle button with tooltip when collapsed */
-function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel }: {
-    isCollapsed: boolean;
-    onToggle: () => void;
-    collapseLabel: string;
-    expandLabel: string;
-}) {
-    const button = (
-        <button
-            onClick={onToggle}
-            className={cn(
-                "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors cursor-pointer",
-                "h-[var(--sidebar-item-height)]",
-                isCollapsed
-                    ? "justify-center w-full p-0"
-                    : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
-                "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
-            )}
-        >
-            {isCollapsed ? (
-                <PanelLeft size={18} />
-            ) : (
-                <>
-                    <PanelLeftClose size={18} className="shrink-0" />
-                    <span className="text-[length:var(--sidebar-font-size)] font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-                        {collapseLabel}
-                    </span>
-                </>
-            )}
-        </button>
-    );
-
-    if (isCollapsed) {
-        return (
-            <TooltipView
-                trigger={button}
-                content={expandLabel}
-                contentProps={{ side: "right" }}
-            />
-        );
-    }
-
-    return button;
-}
-//#endregion
 
 
 //#region Hooks
@@ -262,6 +144,8 @@ export function AdminSidebar() {
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
+    const { t: tBase } = useTranslation(baseNamespace);
+    const isLgUp = useMediaQuery({ minWidth: 1024 });
 
     // Compute all display options in one place
     const options = useSidebarOptions(sessionRole);
@@ -270,152 +154,157 @@ export function AdminSidebar() {
         <Observer>
             {() => {
                 const isCollapsed = layoutStore.isSidebarCollapsed;
+                const menuIsCollapsed = isLgUp ? isCollapsed : false;
+                const closeActiveDrawerItem = () => layoutStore.closeDrawer();
 
                 return (
-                    <aside className={cn(
-                        "admin-sidebar",
-                        isCollapsed ? "admin-sidebar--collapsed" : "admin-sidebar--expanded"
-                    )}>
-                        {/* Toggle Button */}
-                        <div className={cn(
-                            "flex items-center border-b border-[var(--sidebar-border)]",
-                            "m-[var(--sidebar-item-margin)] p-[var(--sidebar-item-margin)]",
-                            isCollapsed ? "justify-center" : "justify-start"
-                        )}>
-                            <SidebarToggleButton
-                                isCollapsed={isCollapsed}
-                                onToggle={() => layoutStore.toggleSidebar()}
-                                collapseLabel={t("navmenu.collapse", { defaultValue: "Collapse Sidebar" })}
-                                expandLabel={t("navmenu.expand", { defaultValue: "Expand Sidebar" })}
-                            />
-                        </div>
-
-                        <nav className="sidebar-nav">
-                            {/* Home */}
-                            <MenuItem
+                    <AppSidebar
+                        isCollapsed={isCollapsed}
+                        onToggleCollapse={() => layoutStore.toggleSidebar()}
+                        isDrawerOpen={layoutStore.isDrawerOpen}
+                        onCloseDrawer={() => layoutStore.closeDrawer()}
+                        collapseLabel={t("navmenu.collapse", { defaultValue: "Collapse Sidebar" })}
+                        expandLabel={t("navmenu.expand", { defaultValue: "Expand Sidebar" })}
+                        drawerTitle="Menu"
+                        drawerDescription={t("navMenu.description", { defaultValue: "Admin navigation menu" })}
+                    >
+                            {/* Dashboard */}
+                            <SidebarMenuItem
                                 to={adminHomeRoute}
-                                label={t("navmenu.home")}
+                                label={tBase("profile.actions.dashboard")}
                                 icon={Home}
                                 iconColor="home"
-                                isCollapsed={isCollapsed}
+                                isCollapsed={menuIsCollapsed}
                                 end
+                                onActiveClick={closeActiveDrawerItem}
                             />
 
-                            <MenuItem
-                                to={buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: sessionStore.adminUser.staffId } })}
+                            <SidebarMenuItem
+                                to={adminMyProfileRoute}
                                 label={t("navmenu.my-profile")}
                                 icon={UserCircle}
                                 iconColor="home"
-                                isCollapsed={isCollapsed}
+                                isCollapsed={menuIsCollapsed}
+                                onActiveClick={closeActiveDrawerItem}
                             />
 
                             {/* Appointments */}
                             {options.showAppointmentsSection && (
-                                <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
+                                <SidebarSectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={menuIsCollapsed} />
                             )}
 
                             {options.showNewAppointment && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminNewAppointmentRoute}
                                     label={t("navmenu.new-appointment")}
                                     icon={CalendarPlus}
                                     iconColor="appointments"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showAllAppointments && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminAppointmentsListRoute}
                                     label={sessionRole.type.isDoctor ? t("navmenu.my-appointments") : t("navmenu.all-appointments")}
                                     icon={CalendarCheck}
                                     iconColor="appointments"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showAllAppointments && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminAppointmentsCalendarRoute}
                                     label={t("navmenu.calendar-view")}
                                     icon={CalendarDays}
                                     iconColor="appointments"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {/* Patients */}
                             {options.showPatientsSection && (
-                                <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
+                                <SidebarSectionLabel label={t("navmenu.patients-section-title")} isCollapsed={menuIsCollapsed} />
                             )}
 
                             {options.showNewPatient && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminNewPatientRoute}
                                     label={t("navmenu.new-patient")}
                                     icon={UserPlus}
                                     iconColor="patients"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showAllPatients && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminPatientsListRoute}
                                     label={t("navmenu.all-patients")}
                                     icon={UsersRound}
                                     iconColor="patients"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {/* Staff */}
                             {options.showStaffSection && (
-                                <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
+                                <SidebarSectionLabel label={t("navmenu.staff-section-title")} isCollapsed={menuIsCollapsed} />
                             )}
 
                             {options.showAllStaffs && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminStaffsListRoute}
                                     label={t("navmenu.all-staffs")}
                                     icon={Briefcase}
                                     iconColor="staff"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showAllStaffs && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminDoctorListRoute}
                                     label={t("navmenu.doctors")}
                                     icon={Stethoscope}
                                     iconColor="staff"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showRoles && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminRolesListRoute}
                                     label={t("navmenu.roles")}
                                     icon={ShieldCheck}
                                     iconColor="staff"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {/* Master Data */}
                             {options.showMasterDataSection && (
                                 <>
-                                    <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
+                                    <SidebarSectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={menuIsCollapsed} />
+
 
                                     {options.showMedicalHistory && (
-                                        <MenuItem
+                                        <SidebarMenuItem
                                             to={adminMasterMedicalHistoryRoute}
                                             label={t("navmenu.medical-history")}
                                             icon={History}
                                             iconColor="administration"
-                                            isCollapsed={isCollapsed}
+                                            isCollapsed={menuIsCollapsed}
+                                            onActiveClick={closeActiveDrawerItem}
                                         />
                                     )}
                                 </>
@@ -423,60 +312,64 @@ export function AdminSidebar() {
 
                             {/* Administration */}
                             {options.showAdministrationSection && (
-                                <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
+                                <SidebarSectionLabel label={t("navmenu.administration-section-title")} isCollapsed={menuIsCollapsed} />
                             )}
 
                             {options.showAllFacilities && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminFacilityListRoute}
                                     label={t("navmenu.all-facilities")}
                                     icon={Building2}
                                     iconColor="administration"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showFacilitySettings && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminFacilitySettingsRoute}
                                     label={t("navmenu.facility-settings")}
                                     icon={Hospital}
                                     iconColor="administration"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showBranches && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminBranchListRoute}
                                     label={t("navmenu.branches")}
                                     icon={Building}
                                     iconColor="administration"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showFacilityUnavailability && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminFacilityUnavailabilityRoute}
                                     label={t("navmenu.facility-unavailability")}
                                     icon={CalendarX}
                                     iconColor="administration"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
 
                             {options.showAppConfiguration && (
-                                <MenuItem
+                                <SidebarMenuItem
                                     to={adminConfigurationsRoute}
                                     label={t("navmenu.app-config")}
                                     icon={Sliders}
                                     iconColor="administration"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={menuIsCollapsed}
+                                    onActiveClick={closeActiveDrawerItem}
                                 />
                             )}
-                        </nav>
-                    </aside>
+                    </AppSidebar>
                 );
             }}
         </Observer>

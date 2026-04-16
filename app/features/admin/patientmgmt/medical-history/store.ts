@@ -1,7 +1,7 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PrescriptionDataStore } from "../prescription/store";
 import { MedicalHistoryTab, type AllMedicalHistoryData, type AllMedicalHistoryDataProvider } from "./models";
@@ -19,14 +19,14 @@ export const useMedicalHistoryDataStore = () => {
 //#endregion
 
 //#region Helper Functions
-function getEmptyStateMessage(visitCategory: VisitInternalCategory): string {
+export function getCurrentMedicationsEmptyStateKey(visitCategory: VisitInternalCategory): string {
     if (visitCategory === VisitInternalCategory.OBSTETRICS) {
-        return "No current medications recorded for this pregnancy";
+        return "messages.currentPregnancyEmptyState";
     }
     if (visitCategory === VisitInternalCategory.GYNAE) {
-        return "No current medications have been added for this visit";
+        return "messages.currentVisitEmptyState";
     }
-    return "";
+    return "dataListLabels.noDataFound";
 }
 //#endregion
 
@@ -71,13 +71,13 @@ export class MedicalHistoryDataStore {
             readOnly: this.readOnly,
         });
         this.prescriptionStore = new PrescriptionDataStore({
-            emptyStateMessage: getEmptyStateMessage(visitCategory),
             readOnly: this.readOnly,
         });
         makeObservable<MedicalHistoryDataStore, "_activeTab" | "readOnly">(this, {
             isMounted: observable,
             _activeTab: observable.ref,
             readOnly: observable,
+            hasUnsavedChanges: computed,
         });
     }
 
@@ -104,6 +104,28 @@ export class MedicalHistoryDataStore {
         });
     }
 
+    getSharedStoreForTab(tab: MedicalHistoryTab): SharedMedicalHistoryStore | null {
+        switch (tab) {
+            case MedicalHistoryTab.PAST_MEDICAL_HISTORY:
+                return this.pastMedicalHistoryStore;
+            case MedicalHistoryTab.SURGICAL_HISTORY:
+                return this.surgicalHistoryStore;
+            case MedicalHistoryTab.FAMILY_HISTORY:
+                return this.familyHistoryStore;
+            case MedicalHistoryTab.PERSONAL_HISTORY:
+                return this.personalHistoryStore;
+            case MedicalHistoryTab.DRUG_ALLERGIES:
+                return this.drugAllergiesStore;
+            case MedicalHistoryTab.CURRENT_MEDICATIONS:
+            default:
+                return null;
+        }
+    }
+
+    getActiveSharedStore(): SharedMedicalHistoryStore | null {
+        return this.getSharedStoreForTab(this.activeTab);
+    }
+
     setDataProvider(dataProvider: AllMedicalHistoryDataProvider) {
         this.pastMedicalHistoryStore.setDataProvider(dataProvider.pastHistoryProvider);
         this.surgicalHistoryStore.setDataProvider(dataProvider.surgicalHistoryProvider);
@@ -111,6 +133,45 @@ export class MedicalHistoryDataStore {
         this.personalHistoryStore.setDataProvider(dataProvider.personalHistoryProvider);
         this.drugAllergiesStore.setDataProvider(dataProvider.drugAllergiesProvider);
         this.prescriptionStore.setDataProvider(dataProvider.currentMedicationsProvider);
+    }
+
+    get hasUnsavedChanges() {
+        if (this.readOnly) {
+            return false;
+        }
+
+        return this.pastMedicalHistoryStore.hasUnsavedChanges
+            || this.surgicalHistoryStore.hasUnsavedChanges
+            || this.familyHistoryStore.hasUnsavedChanges
+            || this.personalHistoryStore.hasUnsavedChanges
+            || this.drugAllergiesStore.hasUnsavedChanges
+            || this.prescriptionStore.hasUnsavedChanges;
+    }
+
+    getEmptySelectionCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.requiresSelectionBeforeLeave)
+            .map(s => s.category.label);
+    }
+
+    getUnresolvedVoiceCategories(): string[] {
+        const stores = [
+            this.pastMedicalHistoryStore,
+            this.surgicalHistoryStore,
+            this.familyHistoryStore,
+            this.personalHistoryStore,
+            this.drugAllergiesStore,
+        ];
+        return stores
+            .filter(s => s.hasBlockingUnresolvedVoice)
+            .map(s => s.category.label);
     }
 
     getData({ 

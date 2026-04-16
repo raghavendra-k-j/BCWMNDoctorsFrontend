@@ -34,6 +34,7 @@ export type PatientUpsertStoreProps = {
     patientId?: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void;
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     sessionStore: SessionStore;
     t: TFunction;
     formAction?: "create" | "update" | "self-registration";
@@ -46,6 +47,7 @@ export class PatientUpsertStore {
     patientId: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     formAction: "create" | "update" | "self-registration" = "create";
     sessionStore: SessionStore;
     t: TFunction;
@@ -72,7 +74,11 @@ export class PatientUpsertStore {
 
     // Emergency Contact Validation
     emergencyContactGroupError?: string;
-    addressAutoFillWarning?: string;
+
+
+
+    // Salutation confirmation
+    showSalutationConfirm: boolean = false;
 
     // OTP State
     isMobileOtpSent: boolean = false;
@@ -93,6 +99,7 @@ export class PatientUpsertStore {
         this.patientId = props?.patientId ?? null;
         this.onLoadPatientDetails = props?.onLoadPatientDetails;
         this.onSave = props?.onSave;
+        this.onPatientDetailsUpdate = props?.onPatientDetailsUpdate;
         this.formAction = props?.formAction ?? (this.patientId ? "update" : "create");
         this.sessionStore = props!.sessionStore;
         this.t = props!.t;
@@ -107,7 +114,7 @@ export class PatientUpsertStore {
             saveState: observable.ref,
             emptyMandatoryFields: observable,
             emergencyContactGroupError: observable,
-            addressAutoFillWarning: observable,
+
             hasUnsavedChanges: computed,
             hasUserInput: computed,
             isFormValid: computed,
@@ -124,6 +131,15 @@ export class PatientUpsertStore {
 
             // Profile Picture
             profilePictureFile: observable,
+
+            // Salutation confirmation
+            showSalutationConfirm: observable,
+        });
+    }
+
+    setShowSalutationConfirm(show: boolean) {
+        runInAction(() => {
+            this.showSalutationConfirm = show;
         });
     }
 
@@ -181,10 +197,8 @@ export class PatientUpsertStore {
                 this.initDataState = DataState.data(undefined);
             });
 
-            // Trigger address detection for new registrations (create or self-registration)
-            if (this.isSelfRegistration || this.formAction === "create") {
-                this.detectLocationAndFillAddress();
-            }
+            // Trigger address detection removed as per requirement
+
         }
         catch (error) {
             logger.error("Error loading initial data for PatientUpsertStore", error);
@@ -205,58 +219,20 @@ export class PatientUpsertStore {
         runInAction(() => {
             this.initDataState = DataState.data(undefined);
         });
+
+        // Notify parent stores (like PatientDetailsStore) to update their data
+        this.onPatientDetailsUpdate?.(patientDetails);
+
+        // Update session if patient is editing their OWN profile
+        // Check: logged-in user IS patient AND editing their own patientId
+        if (this.sessionStore.isPatientLoggedIn &&
+            this.sessionStore.patientUser.userId === this.patientId) {
+            this.sessionStore.updateProfilePictureUrl(patientDetails.profilePictureUrl);
+        }
     }
 
 
-    //region Geolocation Address Filling
-    async detectLocationAndFillAddress() {
-        if (!navigator.geolocation) return;
 
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const { latitude, longitude } = position.coords;
-                try {
-                    const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-                        { headers: { 'Accept-Language': 'en' } }
-                    );
-                    const data = await res.json();
-                    if (data && data.address) {
-                        const a = data.address;
-                        runInAction(() => {
-                            const road = a.road || '';
-                            const neighbourhood = a.neighbourhood || '';
-                            const suburb = a.suburb || a.subdistrict || '';
-                            const city = a.city || a.town || a.village || a.municipality || '';
-                            const state = a.state || '';
-                            const pincode = a.postcode || '';
-                            const country = a.country || 'India';
-
-                            if (city) this.formStore.city.set(city);
-                            if (state) this.formStore.state.set(state);
-                            if (pincode) this.formStore.pincode.set(pincode);
-                            if (country) this.formStore.country.set(country);
-
-                            if (road || city || state || pincode) {
-                                this.addressAutoFillWarning = "Please check the autogenerated address";
-                            }
-                        });
-                    }
-                } catch (error) {
-                    logger.error("Error reverse geocoding address", error);
-                }
-            },
-            (error) => {
-                logger.debug("Geolocation error", error);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            }
-        );
-    }
-    //endregion
 
     //endregion
 
@@ -323,7 +299,16 @@ export class PatientUpsertStore {
 
 
     //region Save Action
-    async savePatient() {
+    async savePatient(skipSalutationCheck: boolean = false) {
+        if (!skipSalutationCheck) {
+            const husbandName = this.formStore.husbandName.value?.trim() || "";
+            const salutation = this.formStore.salutation.value;
+            if (husbandName.length > 0 && salutation === "Ms") {
+                this.setShowSalutationConfirm(true);
+                return null;
+            }
+        }
+
         // Explicitly validate the form and emergency contact group
         const formValid = this.formStore.form.validateForm();
         this.validateEmergencyContactGroup();

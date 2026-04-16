@@ -1,7 +1,7 @@
 import { Observer } from "mobx-react-lite";
 import { MessageSquare } from "lucide-react";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { SearchInput } from "@/ui/components/search-input";
@@ -14,7 +14,7 @@ export function Header() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="WhatsApp Templates" icon={MessageSquare} />
+      <PageTitle title="WhatsApp Templates" icon={MessageSquare} />
       <div className="flex items-center gap-3">
         {/* Search */}
         <SearchInput onTextChanged={(text) => store.changeSearchQuery(text)} />
@@ -112,3 +112,4 @@ function FilterByStatusPopover() {
     />
   );
 }
+

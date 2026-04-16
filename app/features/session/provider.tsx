@@ -6,66 +6,55 @@ import { Spinner } from "@/ui/components/spinner";
 import { useEffect, useMemo, useState } from "react";
 import { SessionContext } from "./context";
 import { SessionStore } from "./store";
+import { useAuthMonitor } from "./use-auth-monitor";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
-    // Initialize Store
     const store = useMemo(() => new SessionStore(), []);
+    const { SessionExpiredDialogComponent, showSessionExpired } = useAuthMonitor(store);
 
-    // Store Lifecycle
+    // Mount / unmount the store
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
 
-    // Initialize Session
+    // Bootstrap session from saved auth token
     useEffect(() => {
         const controller = new AbortController();
+
         (async () => {
+            let savedAuth: Awaited<ReturnType<typeof getSavedAuthToken>> = null;
             try {
-                // Get saved auth token
-                const savedAuth = await getSavedAuthToken();
+                savedAuth = await getSavedAuthToken();
                 if (controller.signal.aborted) return;
 
-                // No Auth Token, Nothing to do
-                if (!savedAuth) {
-                    setIsLoading(false);
-                    return;
-                }
+                // No saved token — nothing to restore
+                if (!savedAuth) return;
 
-                // Update the Auth Token to Session
                 store.updateSession({ authToken: savedAuth.authToken });
 
-                // Fetch User From Server
-                const currentUser = (await me({ userType: savedAuth.userType, signal: controller.signal })).getOrThrow();
+                const currentUser = (await me({ signal: controller.signal })).getOrThrow();
                 if (controller.signal.aborted) return;
 
-                // Update the User to Session
                 store.updateSession({ currentUser });
-            }
-            catch (error) {
-                // Error in session initialization, only logout on 401 errors
-                if (!controller.signal.aborted) {
-                    if (error instanceof ApiError && error.statusCode === 401) {
-                        logger.warn("Unauthorized (401), clearing session");
-                        store.logout();
-                    } else {
-                        logger.error("Session initialization error (non-401), keeping session:", error);
-                    }
+            } catch (error) {
+                if (controller.signal.aborted) return;
+
+                if (error instanceof ApiError && error.statusCode === 401) {
+                    logger.warn("Unauthorized (401) during session init — showing expiry dialog");
+                    showSessionExpired(savedAuth?.userType ?? null, error);
+                } else {
+                    logger.error("Session init error (non-401), keeping shell:", error);
                 }
-            }
-            finally {
-                // Set loading to false
-                if (!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
+            } finally {
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         })();
 
         return () => controller.abort();
-    }, [store]);
-
+    }, [store, showSessionExpired]);
 
     if (isLoading) {
         return (
@@ -77,6 +66,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
     return (
         <SessionContext.Provider value={store}>
+            <SessionExpiredDialogComponent />
             {children}
         </SessionContext.Provider>
     );

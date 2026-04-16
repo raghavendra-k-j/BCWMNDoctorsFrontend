@@ -11,6 +11,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { generateConsultationPrintHTML } from "@/features/admin/patientmgmt/consultationform/print-utils";
 import dayjs from "dayjs";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-anc-helper";
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
 
 type ViewMode = "list" | "detail";
 
@@ -100,11 +101,15 @@ export class PatientConsultationStore {
                 null, // obsSummary
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
-                patientName
+                patientName,
+                undefined,
+                isMobileDevice()
             );
 
-            // Print using iframe
-            printWithIframe(html);
+            if (html) {
+                // Print using iframe
+                printWithIframe(html);
+            }
         } catch (e) {
             toast.error("Print failed");
             console.error(e);
@@ -147,11 +152,15 @@ export class PatientConsultationStore {
                 null, // obsSummary
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
-                patientName
+                patientName,
+                undefined,
+                isMobileDevice()
             );
 
-            // Print using iframe
-            printWithIframe(html);
+            if (html) {
+                // Print using iframe
+                printWithIframe(html);
+            }
         } catch (e) {
             toast.error("Print failed");
             console.error(e);

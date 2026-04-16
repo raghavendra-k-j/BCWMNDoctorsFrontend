@@ -1,17 +1,19 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { WrappedCell } from "@/features/shared/components/table-cells/wrapped-cell";
 import { canCreateFacilityUnavailability, canDeleteFacilityUnavailability, canEditFacilityUnavailability, canViewFacilityUnavailability } from "@/features/shared/permissions/facility-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
@@ -23,8 +25,41 @@ import { useEffect, useMemo, useRef } from "react";
 import { commonNamespace, facilityAvailabilityNamespace } from "@/i18n/namespaces";
 import { useTranslation } from "react-i18next";
 import { FacilityUnavailabilityContext, useFacilityUnavailabilityStore } from "./context";
-import { FacilityUnavailabilityStore } from "./store";
+import { FacilityUnavailabilityStore, type FacilityUnavailabilitySortField } from "./store";
 import { FacilityUnavailabilityUpsertDrawer } from "./upsert-drawer";
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC") return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC) return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+function makeSortTrailing(
+    store: FacilityUnavailabilityStore,
+    field: FacilityUnavailabilitySortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 export default function FacilityUnavailabilityPage() {
     const { t } = useTranslation([facilityAvailabilityNamespace, commonNamespace]);
@@ -61,7 +96,7 @@ function PageInner() {
         <AdminMain>
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
-                    <AdminPageCrumb
+                    <PageCrumb
                         title={t("facilityHolidayListPage.title")}
                         icon={CalendarOff}
                     />
@@ -145,6 +180,7 @@ function FacilityUnavailabilityTable() {
             {
                 id: "unavailabilityDates",
                 headerRenderFn: () => t("facilityHolidayListTable.period"),
+                headerTrailing: makeSortTrailing(store, "startDate", () => store.startDateSort),
                 cellRenderFn: (item: FacilityUnavailability) => (
                     <div className="flex flex-row gap-4 items-center">
                         <CalendarAvatar
@@ -160,8 +196,9 @@ function FacilityUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => t("facilityHolidayListTable.reason"),
-                cellRenderFn: (item: FacilityUnavailability) => item.reason,
-                width: { kind: "flex", weight: 1, min: 200 },
+                headerTrailing: makeSortTrailing(store, "reason", () => store.reasonSort),
+                cellRenderFn: (item: FacilityUnavailability) => <WrappedCell text={item.reason} />,
+                width: { kind: "flex", weight: 1, min: 200, max: 350 },
             },
         ];
 
@@ -171,7 +208,7 @@ function FacilityUnavailabilityTable() {
         if (canEdit || canDelete) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => t("facilityHolidayListTable.actions"),
+                headerRenderFn: () => "",
                 sticky: 'right',
                 cellRenderFn: (item: FacilityUnavailability) => (
                     <ActionCell

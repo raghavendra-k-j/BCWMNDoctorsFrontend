@@ -35,9 +35,11 @@ export function DataTable<T = any>(props: DataTableProps<T>) {
     if (!storeRef.current) {
         storeRef.current = new DataTableStore<T>({ ...props });
     }
-    const store = storeRef.current;
+
+    storeRef.current.syncProps({ ...props });
+
     return (
-        <DataTableContext.Provider value={store}>
+        <DataTableContext.Provider value={storeRef.current}>
             <DataTableInner />
         </DataTableContext.Provider>
     );
@@ -50,7 +52,7 @@ function DataTableInner<T = any>() {
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
                 {/* Header */}
-                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs text-xs [font-weight:var(--table-header-font-weight)] [text-transform:var(--table-header-case)]">
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs [font-weight:var(--table-header-font-weight)] [text-transform:var(--table-header-case)]">
                     <TableRow>
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);

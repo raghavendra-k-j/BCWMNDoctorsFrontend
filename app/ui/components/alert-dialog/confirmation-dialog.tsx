@@ -4,12 +4,11 @@ import { Button } from "@/ui/components/button/button"
 import * as React from "react"
 import {
   AlertDialog,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from "./alert-dialog"
 
 export interface ConfirmationDialogProps {
@@ -26,6 +25,8 @@ export interface ConfirmationDialogProps {
   showCancel?: boolean
   loading?: boolean
 }
+
+/** Generic confirmation dialog. */
 export function ConfirmationDialog({
   open,
   onOpenChange,
@@ -70,25 +71,31 @@ export function ConfirmationDialog({
     onOpenChange?.(false)
   }
 
-  const buttonVariant = variant === "destructive" ? "destructive" : variant === "success" ? "success" : "default"
+  const buttonVariant =
+    variant === "destructive" ? "destructive" : variant === "success" ? "success" : "default"
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {children}
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
+      <AlertDialogContent className="max-w-md flex flex-col max-h-[85dvh]">
+        <AlertDialogHeader className="shrink-0">
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (
-            <AlertDialogDescription className="text-base">
+            <AlertDialogDescription className="text-sm leading-relaxed">
               {typeof description === "string" ? description : description}
             </AlertDialogDescription>
           )}
         </AlertDialogHeader>
-        <AlertDialogFooter>
+
+        <AlertDialogFooter className="flex-row justify-end gap-2 pt-2 sm:space-x-0 shrink-0">
           {showCancel && (
-            <AlertDialogCancel onClick={handleCancel} disabled={isLoading || loading}>
+            <Button
+              variant="outline"
+              onClick={handleCancel}
+              disabled={isLoading || loading}
+            >
               {cancelLabel}
-            </AlertDialogCancel>
+            </Button>
           )}
           <Button
             variant={buttonVariant}

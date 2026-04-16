@@ -4,7 +4,7 @@ import { type MedHistoryMasterListItem } from "@/domain/medical-history/models/m
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -47,7 +47,7 @@ export default function MedHistoryMasterListPage() {
             <AdminMain scrollable={false}>
                 <AdminPageHeaderBar>
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={t('listPage.pageTitle')}
                             icon={ClipboardList}
                         />
@@ -123,7 +123,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('category', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <OverflowCell text={item.category.label} />,
+            cellRenderFn: (item) => <OverflowCell text={item.category.label} className="text-[length:var(--data-tabe-font-size-default)]" />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 200 },
         },
         {
@@ -135,7 +135,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('name', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <OverflowCell text={item.name} className="font-medium text-slate-800" />,
+            cellRenderFn: (item) => <OverflowCell text={item.name} className="font-medium text-slate-800 text-[length:var(--data-tabe-font-size-default)]" />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 250 },
         },
         {
@@ -144,6 +144,7 @@ function MedHistoryMasterTable() {
             cellRenderFn: (item) => (
                 <OverflowCell
                     text={item.options && item.options.length > 0 ? item.options.map(o => o.name).join(', ') : '-'}
+                    className="text-[length:var(--data-tabe-font-size-default)]"
                 />
             ),
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 300 },
@@ -176,7 +177,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('displayOrder', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span>{item.displayOrder}</span>,
+            cellRenderFn: (item) => <span className="text-[length:var(--data-tabe-font-size-default)]">{item.displayOrder}</span>,
             width: { kind: 'auto', whitespace: 'nowrap', max: 240 },
         },
         {
@@ -200,7 +201,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('createdAt', v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span>{formatDate(item.createdAt)}</span>,
+            cellRenderFn: (item) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(item.createdAt)}</span>,
             width: { kind: 'auto', whitespace: 'nowrap' },
         },
         ...(() => {

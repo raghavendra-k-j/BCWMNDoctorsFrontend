@@ -22,9 +22,14 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { createUserExitRequest } from "@/features/meeting/call-room/call-exit-request-factory";
+import { CallExitSource, InAppClosePolicy } from "@/features/meeting/call-room/models";
 import { MEETING_CONST } from "@/features/meeting/constants";
+import { CallPhase } from "@/features/meeting/models";
+import { CallRoomStore } from "@/features/meeting/call-room/store";
+import { dismissEndCallConfirmationToast } from "@/features/meeting/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 
 
 //#region Type Definitions
@@ -45,6 +50,15 @@ export type JoinMeetingParams = {
     password: string;
 };
 
+/**
+ * Runtime state of a meeting in the in-app meeting store.
+ *
+ * - "closed": Meeting is not currently open in the in-app store
+ * - "open": Meeting is open but not yet in the call room (pre-call state)
+ * - "inProgress": Meeting is active in the call room with live participants
+ */
+export type InAppMeetingRuntimeState = "closed" | "open" | "inProgress";
+
 //#endregion
 
 
@@ -63,6 +77,12 @@ export class InAppMeetingStore {
     /** Whether the doctor has navigated to the patient profile during this session */
     hasNavigatedToPatientProfile: boolean = false;
 
+    /**
+     * Flag to indicate that minimize was triggered by user's explicit navigation click.
+     * When true, the auto-navigate logic should skip navigation.
+     */
+    hasNavigationIntent: boolean = false;
+
     /** Loading/error state for the recommendation fetch */
     recommendationState: DataState<void> = DataState.init();
 
@@ -72,10 +92,22 @@ export class InAppMeetingStore {
     /** Appointment scheduled for the current time slot. `null` if none or filtered. */
     ongoingAppt: ApptDetails | null = null;
 
+    /** Current phase of the meeting call */
+    callPhase: CallPhase | null = null;
+
+    /** Reference to the active CallRoomStore. `null` if not in call. */
+    callRoomStore: CallRoomStore | null = null;
+
     //#endregion
 
     /** Timer ID for the recommendation polling interval */
     private pollTimerId: ReturnType<typeof setInterval> | null = null;
+
+    /** Tracks if the end call confirmation toast is currently active */
+    private _isEndCallToastActive: boolean = false;
+
+    /** Tracks if the doctor explicitly closed the meeting while in minimized mode */
+    private _isExplicitDoctorClose: boolean = false;
 
 
     constructor() {
@@ -83,6 +115,7 @@ export class InAppMeetingStore {
             joinParams: observable,
             displayMode: observable,
             hasNavigatedToPatientProfile: observable,
+            hasNavigationIntent: observable,
             isMinimized: computed,
             isMaximized: computed,
             isOpen: computed,
@@ -92,11 +125,46 @@ export class InAppMeetingStore {
             close: action,
             joinMeeting: action,
             markNavigatedToPatientProfile: action,
+            setNavigationIntent: action,
+            setCallPhase: action,
+            setCallRoomStore: action,
+            leaveActiveCall: action,
             recommendationState: observable,
             activeMeetingAppt: observable.ref,
             ongoingAppt: observable.ref,
+            callPhase: observable.ref,
+            callRoomStore: observable.ref,
             hasAnyRecommendation: computed,
+            isEndCallToastActive: computed,
+            setEndCallToastActive: action,
+            isExplicitDoctorClose: computed,
+            setExplicitDoctorClose: action,
         });
+
+        // Auto-dismiss end call toast when state changes
+        // Dismisses toast when: window is maximized, meeting closes, call phase changes, or call ends
+        reaction(
+            () => ({
+                displayMode: this.displayMode,
+                callPhase: this.callPhase,
+                isOpen: this.isOpen,
+                hasCallRoomStore: !!this.callRoomStore,
+            }),
+            ({ displayMode, callPhase, isOpen, hasCallRoomStore }) => {
+                if (this._isEndCallToastActive) {
+                    const shouldDismiss = displayMode === DisplayMode.MAXIMIZED
+                        || !isOpen
+                        || callPhase !== CallPhase.CALL_ROOM
+                        || !hasCallRoomStore;
+
+                    if (shouldDismiss) {
+                        dismissEndCallConfirmationToast();
+                        this._isEndCallToastActive = false;
+                    }
+                }
+            },
+            { fireImmediately: false }
+        );
     }
 
 
@@ -154,11 +222,63 @@ export class InAppMeetingStore {
     }
 
     /**
+     * Gets the runtime state of a specific meeting.
+     *
+     * Use this to determine if a meeting is closed, open (pre-call), or in progress.
+     * This is useful for appointment cards to show the correct action button state.
+     */
+    getMeetingRuntimeState(meetingId: string | null | undefined): InAppMeetingRuntimeState {
+        if (!meetingId || this.joinParams?.meetingLink !== meetingId) {
+            return "closed";
+        }
+
+        const isLiveNow =
+            this.callPhase === CallPhase.CALL_ROOM
+            && this.callRoomStore?.meetingZone.heartbeatStore.isLiveNow === true;
+
+        return isLiveNow ? "inProgress" : "open";
+    }
+
+    /**
+     * Checks if a different meeting is currently open in the in-app store.
+     *
+     * Use this to determine if the user needs to switch meetings before joining
+     * a new one. Returns true only when a meeting is open AND it's different
+     * from the target meeting.
+     */
+    isDifferentMeetingOpen(meetingId: string | null | undefined) {
+        return this.isOpen
+            && !!this.joinParams?.meetingLink
+            && !!meetingId
+            && this.joinParams.meetingLink !== meetingId;
+    }
+
+    /**
      * Whether there are any recommendations to display in the app bar indicator.
      * Returns `false` if both are `null` (none found, or all filtered out).
      */
     get hasAnyRecommendation() {
         return this.activeMeetingAppt != null || this.ongoingAppt != null;
+    }
+
+    /** Whether the end call confirmation toast is currently active */
+    get isEndCallToastActive() {
+        return this._isEndCallToastActive;
+    }
+
+    /** Set the end call confirmation toast active state */
+    setEndCallToastActive(active: boolean) {
+        this._isEndCallToastActive = active;
+    }
+
+    /** Whether the doctor explicitly closed the meeting while in minimized mode */
+    get isExplicitDoctorClose() {
+        return this._isExplicitDoctorClose;
+    }
+
+    /** Set the explicit doctor close flag */
+    setExplicitDoctorClose(value: boolean) {
+        this._isExplicitDoctorClose = value;
     }
 
     //#endregion
@@ -167,22 +287,34 @@ export class InAppMeetingStore {
     //#region Meeting Lifecycle
 
     /**
-     * Open the call room with the given parameters.
-     * Sets the display mode to maximized (full screen).
+     * Opens the call room with the given parameters.
+     *
+     * This sets the display mode to maximized (full screen) and resets any
+     * previous call room state. Use this when switching to a new meeting.
      */
     joinMeeting({ meetingLink, participantId, password }: JoinMeetingParams) {
         logger.debug("Joining InApp Meeting");
         runInAction(() => {
             this.joinParams = { meetingLink, participantId, password };
+            this.callPhase = null;
+            this.callRoomStore = null;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
 
-    /** Close the call room and reset display mode */
+    /**
+     * Closes the call room and resets all meeting state.
+     *
+     * This clears the join parameters, call phase, and call room store,
+     * effectively resetting the in-app meeting to its initial state.
+     * Use this when leaving a meeting or before switching to a new one.
+     */
     close() {
         logger.debug("Closing InApp Meeting");
         runInAction(() => {
             this.joinParams = null;
+            this.callPhase = null;
+            this.callRoomStore = null;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
@@ -245,6 +377,48 @@ export class InAppMeetingStore {
     /** Mark that the doctor has navigated to the patient profile during this session */
     markNavigatedToPatientProfile() {
         this.hasNavigatedToPatientProfile = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Used for general navigation (e.g., appointment details).
+     */
+    setNavigationIntent() {
+        this.hasNavigationIntent = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit patient navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Also marks that patient profile navigation has been handled.
+     */
+    setPatientNavigationIntent() {
+        this.hasNavigatedToPatientProfile = true;
+        this.hasNavigationIntent = true;
+    }
+
+    /** Update the current call phase */
+    setCallPhase(phase: CallPhase | null) {
+        this.callPhase = phase;
+    }
+
+    /** Set the active CallRoomStore reference */
+    setCallRoomStore(store: CallRoomStore | null) {
+        this.callRoomStore = store;
+    }
+
+    /** Leave the active call if one exists (properly releases media tracks) */
+    async leaveActiveCall() {
+        if (this.callRoomStore) {
+            await this.callRoomStore.requestCallExit(
+                createUserExitRequest({
+                    source: CallExitSource.IN_APP_STORE_EXIT,
+                    shouldEndMeeting: this.callRoomStore.participantStore.isCurrentParticipantDoctor,
+                    closePolicy: InAppClosePolicy.ALWAYS,
+                })
+            );
+        }
     }
 
     //#endregion

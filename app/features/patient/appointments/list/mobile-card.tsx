@@ -1,21 +1,11 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
-import {
-    ApptDerivedPaymentStatus,
-    ApptDerivedStatus,
-    ApptDerivedUserStatus,
-    ApptPaymentDerivedUserStatus,
-    apptDerivedUserStatuses,
-    apptPaymentDerivedStatuses,
-} from "@/domain/appt/models/appt-derived-statuses";
+import { ApptDerivedStatus } from "@/domain/appt/models/appt-derived-statuses";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import { isReportsAccessibleInThisState, isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
-import {
-    apptPaymentStatusUIConfigs,
-    apptStatusUIConfigs,
-    reportUploadStatusUIConfigs,
-} from "@/features/common/apptmgmt/components/status-ui-config";
+import { reportUploadStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
+import { LiveAnimatedStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
@@ -25,13 +15,14 @@ import { Calendar, ChevronRight, Clock, FileText, UploadCloud } from "lucide-rea
 
 export interface ApptMobileCardProps {
     appt: ApptListItem;
+    isLive?: boolean;
     onViewAppt: (id: string) => void;
     onUploadReports: (id: string) => void;
 }
 
 // ─── Card Component ──────────────────────────────────────────────────────────
 
-export function ApptMobileCard({ appt, onViewAppt, onUploadReports }: ApptMobileCardProps) {
+export function ApptMobileCard({ appt, isLive, onViewAppt, onUploadReports }: ApptMobileCardProps) {
     const doctorFullName = formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation);
 
     return (
@@ -42,7 +33,7 @@ export function ApptMobileCard({ appt, onViewAppt, onUploadReports }: ApptMobile
             <div className="px-4 py-3">
             {/* Status + Arrow */}
             <div className="flex items-center justify-between mb-2.5">
-                <MobileApptStatusChip status={appt.derivedStatus} />
+                <LiveAnimatedStatusBadge status={appt.derivedStatus} isLive={!!isLive} />
                 <ChevronRight className="size-4 text-gray-300 shrink-0" />
             </div>
 
@@ -109,42 +100,6 @@ export function ApptMobileCard({ appt, onViewAppt, onUploadReports }: ApptMobile
 
 // ─── Status Chip Components ──────────────────────────────────────────────────
 
-function MobileApptStatusChip({ status }: { status: ApptDerivedStatus }) {
-    const configKey = deriveUserStatus(status);
-    const config = apptStatusUIConfigs[configKey];
-    const label = apptDerivedUserStatuses[status];
-
-    return (
-        <span
-            className={cn(
-                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium",
-                config.bgClassName,
-                config.fgClassName,
-            )}
-        >
-            {label}
-        </span>
-    );
-}
-
-function MobilePaymentChip({ status }: { status: ApptDerivedPaymentStatus }) {
-    const configKey = derivePaymentUserStatus(status);
-    const config = apptPaymentStatusUIConfigs[configKey];
-    const label = apptPaymentDerivedStatuses[status];
-
-    return (
-        <span
-            className={cn(
-                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium",
-                config.badgeBgClassName,
-                config.badgeFgClassName,
-            )}
-        >
-            {label}
-        </span>
-    );
-}
-
 function MobileReportsChip({ status }: { status: MedicalRecordsStatus }) {
     const config = reportUploadStatusUIConfigs[status];
 
@@ -159,38 +114,4 @@ function MobileReportsChip({ status }: { status: MedicalRecordsStatus }) {
             {config.label}
         </span>
     );
-}
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function deriveUserStatus(status: ApptDerivedStatus): ApptDerivedUserStatus {
-    switch (status) {
-        case ApptDerivedStatus.PAYMENT_PENDING:
-            return ApptDerivedUserStatus.PAYMENT_PENDING;
-        case ApptDerivedStatus.CONFIRMED:
-            return ApptDerivedUserStatus.CONFIRMED;
-        case ApptDerivedStatus.COMPLETED:
-            return ApptDerivedUserStatus.COMPLETED;
-        case ApptDerivedStatus.CANCELLED:
-        case ApptDerivedStatus.RESERVATION_EXPIRED:
-            return ApptDerivedUserStatus.CANCELLED;
-        case ApptDerivedStatus.EXPIRED:
-            return ApptDerivedUserStatus.EXPIRED;
-    }
-}
-
-function derivePaymentUserStatus(status: ApptDerivedPaymentStatus): ApptPaymentDerivedUserStatus {
-    switch (status) {
-        case ApptDerivedPaymentStatus.NO_CHARGE:
-            return ApptPaymentDerivedUserStatus.NO_CHARGE;
-        case ApptDerivedPaymentStatus.PENDING:
-            return ApptPaymentDerivedUserStatus.PENDING;
-        case ApptDerivedPaymentStatus.PAID:
-            return ApptPaymentDerivedUserStatus.PAID;
-        case ApptDerivedPaymentStatus.CANCELLED:
-        case ApptDerivedPaymentStatus.RESERVATION_EXPIRED:
-            return ApptPaymentDerivedUserStatus.CANCELLED;
-        case ApptDerivedPaymentStatus.REFUNDED:
-            return ApptPaymentDerivedUserStatus.REFUNDED;
-    }
 }

@@ -1,6 +1,6 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
+import { PageSubAppBar, PageSubAppBarActions, PageSubAppBarTitle } from "@/features/common/app-layout";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -24,7 +24,7 @@ export function StaffProfileEditView() {
 
     const upsertStore = useMemo(() => new StaffUpsertStore({
         staffDetails: staffDetailsStore.staffDetails,
-        onSave: (staffDetails) => {
+        onSave: async (staffDetails) => {
             staffDetailsStore.updateStaffDetails(staffDetails);
             staffProfileStore.enterViewMode();
         },
@@ -52,10 +52,10 @@ const isSelfProfile = staffDetailsStore.staffDetails.staffId === sessionStore.ad
             {() => (
                 <AdminMain scrollable={false}>
 
-                    <AdminSubAppBar>
-                        <AdminSubAppBarTitle>{t('staffUpsert.title.profile', { ns: staffMgmtNamespace })}</AdminSubAppBarTitle>
+                    <PageSubAppBar>
+                        <PageSubAppBarTitle>{t('staffUpsert.title.profile', { ns: staffMgmtNamespace })}</PageSubAppBarTitle>
 
-                        <AdminSubAppBarActions>
+                        <PageSubAppBarActions>
                             <Button
                                 variant="outline"
                                 onClick={() => staffProfileStore.enterViewMode()}
@@ -70,8 +70,8 @@ const isSelfProfile = staffDetailsStore.staffDetails.staffId === sessionStore.ad
                                     {t('actions.save', { ns: baseNamespace })}
                                 </Button>)}
                             </Observer>
-                        </AdminSubAppBarActions>
-                    </AdminSubAppBar>
+                        </PageSubAppBarActions>
+                    </PageSubAppBar>
 
                     <AdminMain scrollable={true} className="p-0">
                         <Observer>

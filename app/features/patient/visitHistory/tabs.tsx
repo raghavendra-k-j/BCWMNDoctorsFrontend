@@ -1,6 +1,7 @@
-import React from "react";
 import { FileText, Pill, TestTube } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
+import { visitHistoryNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
 
 export type TabType = 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment';
 
@@ -9,56 +10,72 @@ interface ConsultationTabsProps {
     setActiveTab: (tab: TabType) => void;
 }
 
-import { visitHistoryNamespace } from "@/i18n/namespaces";
-import { useTranslation } from "react-i18next";
-
 export function ConsultationTabs({ activeTab, setActiveTab }: ConsultationTabsProps) {
     const { t } = useTranslation(visitHistoryNamespace);
 
+    const TAB_OPTIONS = [
+        { value: 'form' as TabType, label: t("visit.form"), icon: <FileText className="w-5 h-5" /> },
+        { value: 'TestsScansSection' as TabType, label: t("labs.scans"), icon: <TestTube className="w-5 h-5" /> },
+        { value: 'prescriptions' as TabType, label: t("prescriptions"), icon: <Pill className="w-5 h-5" /> },
+    ];
+
     return (
-        <div className="bg-white shadow-sm mb-4 overflow-x-auto shrink-0">
-            <nav className="flex px-2 sm:px-6 min-w-max sm:min-w-0">
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('form')}
-                    className={cn(
-                        "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 border-b-2 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap",
-                        activeTab === 'form'
-                            ? "border-primary text-primary"
-                            : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-                    )}
-                >
-                    <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">{t("visit.form")}</span>
-                    <span className="sm:hidden">{t("form")}</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('TestsScansSection')}
-                    className={cn(
-                        "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 border-b-2 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap",
-                        activeTab === 'TestsScansSection'
-                            ? "border-primary text-primary"
-                            : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-                    )}
-                >
-                    <TestTube className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {t("labs.scans")}
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('prescriptions')}
-                    className={cn(
-                        "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 border-b-2 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap",
-                        activeTab === 'prescriptions'
-                            ? "border-primary text-primary"
-                            : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-                    )}
-                >
-                    <Pill className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {t("prescriptions")}
-                </button>
-            </nav>
-        </div>
+        <>
+            {/* Mobile: bottom nav bar */}
+            <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-default shadow-lg">
+                <nav className="flex">
+                    {TAB_OPTIONS.map(tab => {
+                        const isActive = activeTab === tab.value;
+                        return (
+                            <button
+                                key={tab.value}
+                                type="button"
+                                onClick={() => setActiveTab(tab.value)}
+                                className="flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors"
+                            >
+                                <span className={cn(
+                                    "transition-colors",
+                                    isActive ? "text-primary" : "text-muted-foreground"
+                                )}>
+                                    {tab.icon}
+                                </span>
+                                <span className={cn(
+                                    "text-[10px] font-medium leading-tight text-center transition-colors",
+                                    isActive ? "text-primary" : "text-muted-foreground"
+                                )}>
+                                    {tab.label}
+                                </span>
+                                <span className={cn(
+                                    "w-1 h-1 rounded-full mt-0.5 transition-all",
+                                    isActive ? "bg-primary" : "bg-transparent"
+                                )} />
+                            </button>
+                        );
+                    })}
+                </nav>
+            </div>
+
+            {/* Desktop: regular tabs */}
+            <div className="hidden sm:block bg-white shadow-sm mb-4">
+                <nav className="flex px-6">
+                    {TAB_OPTIONS.map(tab => (
+                        <button
+                            key={tab.value}
+                            type="button"
+                            onClick={() => setActiveTab(tab.value)}
+                            className={cn(
+                                "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap",
+                                activeTab === tab.value
+                                    ? "border-primary text-primary"
+                                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                            )}
+                        >
+                            {tab.icon}
+                            {tab.label}
+                        </button>
+                    ))}
+                </nav>
+            </div>
+        </>
     );
 }

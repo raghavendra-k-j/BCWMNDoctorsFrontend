@@ -250,6 +250,15 @@ export class StaffUpsertStore {
                 this._staffDetails = staffDetails;
                 setState(DataState.data(undefined));
             });
+
+            // Notify parent stores (like StaffDetailsStore) to update their data
+            this.onStaffDetailsLoaded?.(staffDetails);
+
+            // Update session if staff is editing their OWN profile
+            if (this.sessionStore.adminUser.userId === this.staffDetails.staffId) {
+                this.sessionStore.updateProfilePictureUrl(staffDetails.profilePictureUrl);
+            }
+
             successToast(successText, { id: toastId });
         }
         catch (error) {

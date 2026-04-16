@@ -4,7 +4,7 @@ import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/co
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageCrumb } from "@/features/common/app-layout";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { PageError } from "@/features/common/shared/components/page-error";
@@ -62,7 +62,7 @@ export default function FacilitySettingsPage() {
 
                     {/* Title Group */}
                     <AdminTitleGroup>
-                        <AdminPageCrumb
+                        <PageCrumb
                             title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
                             icon={Building}
                         />

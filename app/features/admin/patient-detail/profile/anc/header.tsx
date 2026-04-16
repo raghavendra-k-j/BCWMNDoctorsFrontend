@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { useVisitListStore } from "./context";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { SearchInput } from "@/ui/components/search-input";
 import { Button } from "@/ui/components/button";
@@ -102,7 +102,7 @@ export function Header() {
     <>
       <div className="space-y-4">
         <AdminHeaderContainer>
-          <AdminPageTitle title="ANC Visit History" icon={Calendar} />
+          <PageTitle title="ANC Visit History" icon={Calendar} />
 
           {/* ================= DESKTOP VIEW ================= */}
           <div className="hidden sm:flex items-center gap-3">

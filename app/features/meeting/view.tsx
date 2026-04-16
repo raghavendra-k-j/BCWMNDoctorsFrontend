@@ -1,6 +1,6 @@
-//Code Review: COMPLETED
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { baseNamespace, meetingNamespace } from "@/i18n/namespaces";
+import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
@@ -138,10 +138,14 @@ function MeetingStateHandlerView() {
 /** Orchestrates the flow of a confirmed meeting through its various phases (pre-call, call room, post-call). */
 function MeetingConfirmedView() {
     const meetingZone = useMeetingZone();
+    const optInAppMeetingStore = useOptionalInAppMeetingStore();
+
     return (
         <Observer>
             {() => {
-                switch (meetingZone.callPhase) {
+                const phase = meetingZone.callPhase;
+                optInAppMeetingStore?.setCallPhase(phase);
+                switch (phase) {
                     case CallPhase.PRE_CALL:
                         return <PreCallView />;
                     case CallPhase.CALL_ROOM:

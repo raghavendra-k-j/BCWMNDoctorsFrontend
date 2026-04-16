@@ -1,6 +1,9 @@
 import type { AppError } from "@/core/error/app-error";
 import type { Transcriber, TranscribeResult, PromptProvider } from "./transcriber";
 
+export type RecordButtonStatus = "idle" | "recording" | "paused" | "processing" | "error";
+export type RecordButtonCompletion = "success" | "error";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Callback Types
 // ─────────────────────────────────────────────────────────────────────────────
@@ -59,11 +62,20 @@ export interface RecordButtonCallbacks {
     /** Called when any error occurs (recording or transcription) */
     onError?: (error: AppError) => void;
 
+    /** Called to show an error toast for transcription errors */
+    onErrorToast?: (error: AppError) => void;
+
     /** Called with retry/discard options when transcription fails */
     onTranscriptionError?: (handler: TranscriptionErrorHandler) => void;
 
     /** Called when recording state changes (active/inactive) */
     onStateChange?: (isActive: boolean) => void;
+
+    /** Called when the button transitions between idle/recording/paused/processing/error */
+    onStatusChange?: (status: RecordButtonStatus) => void;
+
+    /** Called when a completion attempt succeeds or fails */
+    onCompletionChange?: (completion: RecordButtonCompletion) => void;
 
     /** Called when max recording duration is reached */
     onMaxDurationReached?: () => void;
@@ -83,8 +95,10 @@ export interface RecordButtonCallbacks {
 export interface RecordButtonRef {
     /** Stops the active recording and submits it for transcription */
     stop: () => void;
-    /** Cancels the active recording and discards data */
+    /** Cancels or discards the current recording/transcription state */
     cancel: () => void;
+    /** Retries the last failed transcription attempt */
+    retry: () => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

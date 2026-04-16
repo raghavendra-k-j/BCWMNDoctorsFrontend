@@ -2,6 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
+import { ApiError } from "@/infra/api/api-error";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { 
     getTranscriptionPolicyEndpoint, 
@@ -95,6 +96,13 @@ export class TranscriptionService {
         } catch (error) {
             logger.error("Failed to transcribe audio:", error);
             const appError = parseApiError(error);
+            if (appError instanceof ApiError && appError.statusCode === 0) {
+                return ResEither.error(new ApiError({
+                    message: "No Internet Connection",
+                    description: "No internet connection. Please check your connection and try again.",
+                    statusCode: 0,
+                }));
+            }
             return ResEither.error(appError);
         }
     }

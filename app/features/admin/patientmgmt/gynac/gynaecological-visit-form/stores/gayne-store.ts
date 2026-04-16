@@ -32,7 +32,7 @@ export class GynecologyStore {
     postCoitalBleeding!: FieldState<string | null>;
     //endregion
     //region Presenting Complaints Additional Fields
-    micturition!: FieldState<string | null>;
+    micturition!: FieldState<string[]>;
     micturitionComments!: FieldState<string>;
     bowels!: FieldState<string | null>;
     bowelsComments!: FieldState<string>;
@@ -156,7 +156,7 @@ export class GynecologyStore {
         this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
 
         // Presenting Complaints Additional
-        this.micturition = this.form.field<string | null>("micturition", null);
+        this.micturition = this.form.field<string[]>("micturition", []);
         this.micturitionComments = this.form.field<string>("micturitionComments", "");
         this.bowels = this.form.field<string | null>("bowels", null);
         this.bowelsComments = this.form.field<string>("bowelsComments", "");
@@ -329,11 +329,10 @@ export class GynecologyStore {
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
 
-            // Derive painDuration from durationOfPain array length, or undefined if empty
-            painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
+            painDuration: this.durationOfPain.value || undefined,
             interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
             postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
-            micturition: this.micturition.value,
+            micturition: this.micturition.value || undefined,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,
             micturitionComments: this.micturitionComments.value,

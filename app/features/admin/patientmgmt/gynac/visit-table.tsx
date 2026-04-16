@@ -1,7 +1,10 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import {
+    AscDescSort,
+    AscDescSortValue,
     DataTable,
     DataTableFooter,
     type ColumnDef,
@@ -14,7 +17,7 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import { Checkbox } from "@/ui/components/checkbox";
 import { Edit, Printer, Eye, AlertTriangle, Repeat } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
 import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { useSessionStore } from "@/features/session/context";
@@ -25,6 +28,20 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 
 import { TableModalProvider, TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
+
+type VisitSortField = "visit_number" | "visit_date" | "seen_by" | "follow_up_date";
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC") return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC) return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
 
 export type VisitTableItem = {
     id: number;
@@ -79,6 +96,24 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
     const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
     const canCreate = sessionRole ? canCreateGynaeVisit(sessionRole) : false;
 
+    // Client-side sort state — single-sort model. Sorts the currently-loaded
+    // page of visits in-memory (server continues to return reverse-chronological).
+    const [sortField, setSortField] = useState<VisitSortField | null>(null);
+    const [sortDirection, setSortDirection] = useState<SortDirection | null>(null);
+
+    const handleSortChange = (field: VisitSortField, dir: SortDirection | null) => {
+        if (dir === null) {
+            setSortField(null);
+            setSortDirection(null);
+        } else {
+            setSortField(field);
+            setSortDirection(dir);
+        }
+    };
+
+    const getSortDir = (field: VisitSortField): SortDirection | null =>
+        sortField === field ? sortDirection : null;
+
     // Check if there are any actions to display in the Action column
     const hasAnyActions = mode === "patient" ||
         (mode === "admin" && (canEdit || canPrint || (onFollowUp && canCreate) || (onTriage && canCreate)));
@@ -121,12 +156,26 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "visit_number",
                     width: { kind: "fixed", value: 60 },
                     headerRenderFn: () => t("table.number"),
+                    headerTrailing: () => (
+                        <AscDescSort
+                            key={getSortDir("visit_number") ?? "NONE"}
+                            value={toAscDescValue(getSortDir("visit_number"))}
+                            onChange={(v) => handleSortChange("visit_number", fromAscDescValue(v))}
+                        />
+                    ),
                     cellRenderFn: (a) => a.id,
                 },
                 {
                     id: "visit_date",
                     width: { kind: "flex", min: 120 },
                     headerRenderFn: () => t("table.visit.date"),
+                    headerTrailing: () => (
+                        <AscDescSort
+                            key={getSortDir("visit_date") ?? "NONE"}
+                            value={toAscDescValue(getSortDir("visit_date"))}
+                            onChange={(v) => handleSortChange("visit_date", fromAscDescValue(v))}
+                        />
+                    ),
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
                 {
@@ -166,6 +215,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "follow_up_date",
                     width: { kind: "flex", min: 120 },
                     headerRenderFn: () => t("table.next.visit"),
+                    headerTrailing: () => (
+                        <AscDescSort
+                            key={getSortDir("follow_up_date") ?? "NONE"}
+                            value={toAscDescValue(getSortDir("follow_up_date"))}
+                            onChange={(v) => handleSortChange("follow_up_date", fromAscDescValue(v))}
+                        />
+                    ),
                     cellRenderFn: (a) =>
                         a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
@@ -173,6 +229,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "seen_by",
                     width: { kind: "fixed", value: 120 },
                     headerRenderFn: () => t("table.seen.by"),
+                    headerTrailing: () => (
+                        <AscDescSort
+                            key={getSortDir("seen_by") ?? "NONE"}
+                            value={toAscDescValue(getSortDir("seen_by"))}
+                            onChange={(v) => handleSortChange("seen_by", fromAscDescValue(v))}
+                        />
+                    ),
                     cellRenderFn: (a) => (
                         <span className="block whitespace-nowrap overflow-hidden text-ellipsis" title={a.seen_by}>
                             {a.seen_by}
@@ -187,7 +250,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "Action",
                     sticky: "right",
                     width: { kind: "flex", min: 0 },
-                    headerRenderFn: () => t("table.actions"),
+                    headerRenderFn: () => "",
                     cellRenderFn: (anc) => (
                         <Observer>
                             {() => (
@@ -233,7 +296,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
 
             return cols;
         },
-        [store, mode, onEdit, onFollowUp, onTriage, hasAnyActions, canCreate, canEdit, canPrint, t]
+        [store, mode, onEdit, onFollowUp, onTriage, hasAnyActions, canCreate, canEdit, canPrint, t, sortField, sortDirection]
     );
 
     return (
@@ -261,7 +324,26 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                     isError={() => store.appointmentsState.isError}
                                     isLoaded={() => store.appointmentsState.isLoaded}
                                     getError={() => store.appointmentsState.error as any}
-                                    getData={() => store.paginatedAppointments}
+                                    getData={() => {
+                                        const items = store.paginatedAppointments;
+                                        if (!sortField || !sortDirection) return items;
+                                        const mult = sortDirection === "ASC" ? 1 : -1;
+                                        const toTime = (v?: string) => (v ? new Date(v).getTime() : 0);
+                                        return [...items].sort((a, b) => {
+                                            switch (sortField) {
+                                                case "visit_number":
+                                                    return mult * ((a.id ?? 0) - (b.id ?? 0));
+                                                case "visit_date":
+                                                    return mult * (toTime(a.visit_date) - toTime(b.visit_date));
+                                                case "follow_up_date":
+                                                    return mult * (toTime(a.follow_up_date) - toTime(b.follow_up_date));
+                                                case "seen_by":
+                                                    return mult * (a.seen_by ?? "").localeCompare(b.seen_by ?? "");
+                                                default:
+                                                    return 0;
+                                            }
+                                        });
+                                    }}
                                     errorRenderFn={(error) => {
                                         const appError = toAppError(error);
                                         return (
