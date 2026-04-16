@@ -12,7 +12,7 @@ import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
 import { ArrowLeft, ArrowRight, Clock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
 import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
 import { useAccountSetupV2Store } from "../store";
 import { VerificationContext, VerificationStore, useVerificationStore } from "./store";
@@ -77,7 +77,13 @@ function IdentifierEntryPage() {
                         <>
                             <IdentifierSection />
                             <FormActions
-                                submitLabel={store.t("actions.sendCode", { ns: authNamespace })}
+                                submitLabel={
+                                    store.isEmailMode
+                                        ? store.t("actions.sendCodeToEmail", { ns: authNamespace })
+                                        : store.selectedChannel === OtpDeliveryChannel.WHATSAPP
+                                            ? store.t("actions.sendCodeToWhatsapp", { ns: authNamespace })
+                                            : store.t("actions.sendCodeToSms", { ns: authNamespace })
+                                }
                                 isSubmitting={store.isSendingOtp}
                                 isSubmitDisabled={store.isInitSubmitBlocked}
                                 canSkip={store.canSkip}
@@ -300,7 +306,7 @@ function ChannelSelector() {
                             className={`flex-1 ${store.selectedChannel === OtpDeliveryChannel.SMS ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
                             onClick={() => store.setChannel(OtpDeliveryChannel.SMS)}
                         >
-                            SMS
+                            {store.t("phoneVerification.channels.sms", { ns: authNamespace })}
                         </Button>
                         <Button
                             type="button"
@@ -308,7 +314,7 @@ function ChannelSelector() {
                             className={`flex-1 ${store.selectedChannel === OtpDeliveryChannel.WHATSAPP ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
                             onClick={() => store.setChannel(OtpDeliveryChannel.WHATSAPP)}
                         >
-                            WhatsApp
+                            {store.t("phoneVerification.channels.whatsapp", { ns: authNamespace })}
                         </Button>
                     </div>
                 </div>
@@ -519,14 +525,15 @@ function InitRateLimitHelper() {
                     <div className="border-l-4 border-l-warning-500 bg-warning-50 px-4 py-3">
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-default">
-                                New code requests are temporarily paused
+                                {store.t("accountSetup.verification.rateLimit.title", { ns: authNamespace })}
                             </p>
                             <p className="text-sm text-secondary">
-                                Please wait{" "}
-                                <span className="font-semibold text-default">
-                                    {formatCountdown(store.resendCountdown)}
-                                </span>{" "}
-                                before requesting another verification code.
+                                <Trans
+                                    i18nKey="accountSetup.verification.rateLimit.description"
+                                    ns={authNamespace}
+                                    values={{ countdown: formatCountdown(store.resendCountdown) }}
+                                    components={{ 1: <span className="font-semibold text-default" /> }}
+                                />
                             </p>
                         </div>
                     </div>
@@ -541,8 +548,16 @@ function getVerificationIntroCopy(store: VerificationStore): { title: string; de
     const verificationMode = store.isEmailMode ? "email" : "phone";
     const baseKey = `accountSetup.verification.intro.${verificationScope}.${verificationMode}`;
 
+    const tOptions: any = { ns: authNamespace };
+    
+    if (store.isEmailMode) {
+        tOptions.email = store.identifierField.value;
+    } else {
+        tOptions.phone = formatPhone(store.identifierField.value);
+    }
+
     return {
-        title: store.t(`${baseKey}.title`, { ns: authNamespace }),
-        description: store.t(`${baseKey}.description`, { ns: authNamespace }),
+        title: store.t(`${baseKey}.title`, { ns: authNamespace }) as string,
+        description: store.t(`${baseKey}.description`, tOptions) as string,
     };
 }

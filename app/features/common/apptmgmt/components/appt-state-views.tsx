@@ -5,6 +5,8 @@ import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { apptPgFullURL, apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { ReadMore } from "@/ui/components/readmore";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 import type { TFunction } from "i18next";
 import { Copy, IndianRupee } from "lucide-react";
@@ -189,11 +191,13 @@ export function ApptCancellationSection({ cancellationInfo, t, actor }: {
                         {t("cancellationDetails.cancelledBy", { ns: apptBaseNamespace })}
                     </span>
                     <p className="text-sm text-default font-medium mt-1">
-                        {isSystemCancelled 
-                            ? t("cancellationDetails.system", { ns: apptBaseNamespace }) 
-                            : (cancellationInfo.cancelledBy 
-                                ? `${cancellationInfo.cancelledBy.name} (${cancellationInfo.cancelledBy.userType.label})`
-                                : "-")}
+                        <TruncatedText lines={1}>
+                            {isSystemCancelled
+                                ? t("cancellationDetails.system", { ns: apptBaseNamespace })
+                                : (cancellationInfo.cancelledBy
+                                    ? `${cancellationInfo.cancelledBy.name} (${cancellationInfo.cancelledBy.userType.label})`
+                                    : "-")}
+                        </TruncatedText>
                     </p>
                 </div>
 
@@ -204,20 +208,22 @@ export function ApptCancellationSection({ cancellationInfo, t, actor }: {
                             {t("cancellationDetails.reasonType", { ns: apptBaseNamespace })}
                         </span>
                         <p className="text-sm text-default font-medium mt-1">
-                            {cancellationInfo.reasonLabel}
+                            <TruncatedText lines={1}>{cancellationInfo.reasonLabel}</TruncatedText>
                         </p>
                     </div>
                 )}
 
                 {/* Reason */}
-                <div className="col-span-1 @lg:col-span-2">
-                    <span className="text-xs text-secondary tracking-wide">
-                        {t("cancellationDetails.reason", { ns: apptBaseNamespace })}
-                    </span>
-                    <p className="text-sm text-default font-medium mt-1">
-                        {cancellationInfo.cancellationReason}
-                    </p>
-                </div>
+                {cancellationInfo.cancellationReason && (
+                    <div className="col-span-1 @lg:col-span-2">
+                        <span className="text-xs text-secondary tracking-wide">
+                            {t("cancellationDetails.reason", { ns: apptBaseNamespace })}
+                        </span>
+                        <p className="text-sm text-default font-medium mt-1">
+                            <ReadMore>{cancellationInfo.cancellationReason}</ReadMore>
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -11,7 +11,7 @@ import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { addDays, startOfDay } from "date-fns";
+import { addDays, isSameDay, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -111,7 +111,13 @@ export class SlotSelectStore {
     setDate(date: Date | null) {
         const today = new Date();
         const picked = date ? date : today;
+
+        if (isSameDay(this.apptDate, picked)) {
+            return;
+        }
+
         this.apptDate = picked;
+        this.selectedSlot = null;
         this.loadDoctors();
     }
     //#endregion

@@ -2,6 +2,7 @@ import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { cn } from "@/ui/utils/cn";
 import { useTranslation } from "react-i18next";
 
@@ -53,9 +54,9 @@ export function ApptPersonView({
                     <span>{formatHashedId(id)}</span>
                     {liveBadge && <>{liveBadge}</>}
                 </div>
-                <div className="font-medium text-base-m truncate" title={name}>
+                <TruncatedText className="font-medium text-base-m">
                     {name}
-                </div>
+                </TruncatedText>
                 
                 {detailsLink && (
                     <Link 
@@ -130,7 +131,7 @@ export function ApptDoctorView({ doctorId, fullName, speciality, profilePictureU
             name={fullName}
             imageUrl={profilePictureUrl}
             typeLabel={t("labels.doctor", {ns: apptBaseNamespace})}
-            subContent={speciality ? <span className="text-sm text-secondary">{speciality}</span> : null}
+            subContent={speciality ? <TruncatedText className="text-sm text-secondary">{speciality}</TruncatedText> : null}
             className={className}
             liveBadge={liveBadge}
         />
