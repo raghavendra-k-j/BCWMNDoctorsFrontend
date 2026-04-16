@@ -1,4 +1,5 @@
 import { UserType } from "@/domain/common/models/user-type";
+import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
 import { LOGIN_IDENTIFIER_MAX_LENGTH, PASSWORD_MAX_LENGTH } from "@/domain/common/const/common-entity-const";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
@@ -251,19 +252,41 @@ function LoginContent() {
                                             <>
                                                 <div className="mt-4 border-l-4 border-l-primary-500 bg-primary/5 px-4 py-3">
                                                     <p className="text-sm font-semibold text-default">
-                                                        Finish Account Setup
+                                                        {t("loginForm.pendingSetup.title", { ns: authNamespace })}
                                                     </p>
                                                     <p className="text-sm text-secondary mt-1">
-                                                        Confirm your contact details and create a password to activate your account.
+                                                        {t("loginForm.pendingSetup.message", { ns: authNamespace })}
                                                     </p>
                                                 </div>
+
+                                                {/* Channel selector — only for phone identifiers */}
+                                                {store.identifierType === "phone" && (
+                                                    <div className="space-y-2 mt-4">
+                                                        <p className="text-sm font-medium text-secondary">
+                                                            {t("phoneVerification.channelLabel", { ns: authNamespace })}
+                                                        </p>
+                                                        <div className="flex gap-2">
+                                                            <Button type="button" variant="outline"
+                                                                className={`flex-1 ${store.selectedOtpChannel === OtpDeliveryChannel.SMS ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
+                                                                onClick={() => store.setOtpChannel(OtpDeliveryChannel.SMS)}>
+                                                                SMS
+                                                            </Button>
+                                                            <Button type="button" variant="outline"
+                                                                className={`flex-1 ${store.selectedOtpChannel === OtpDeliveryChannel.WHATSAPP ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
+                                                                onClick={() => store.setOtpChannel(OtpDeliveryChannel.WHATSAPP)}>
+                                                                WhatsApp
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                )}
+
                                                 <Button
                                                     type="submit"
                                                     size="lg"
-                                                    className="w-full mt-2"
+                                                    className="w-full mt-4"
                                                     loading={store.isInitiatingSetup}
                                                 >
-                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : "Get Started"}
+                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : t("loginForm.pendingSetup.action", { ns: authNamespace })}
                                                     {!store.isInitiatingSetup && <ArrowRight className="size-4 ml-1" />}
                                                 </Button>
                                             </>

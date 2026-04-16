@@ -3,6 +3,8 @@ import { AlertCircle, ChevronDown, Copy } from "lucide-react";
 import { useState } from "react";
 import { isRouteErrorResponse, Link } from "react-router";
 import { FacilitySetupForm } from "@/features/shared/components/facility-setup";
+import { NetworkOfflineError } from "@/core/error/network-offline-error";
+import { OfflineErrorScreen } from "./offline-error-screen";
 
 interface ErrorBoundaryProps {
     error: unknown;
@@ -212,6 +214,11 @@ export function ErrorBoundary({
         },
 */
 export function AppErrorBoundary({ error }: { error: unknown }) {
+    // Check for offline/network errors FIRST
+    if (NetworkOfflineError.isOfflineError(error)) {
+        return <OfflineErrorScreen />;
+    }
+
     let title = "Something Went Wrong";
     let userMessage = "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.";
     let technicalMessage = "";

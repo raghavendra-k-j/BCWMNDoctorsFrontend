@@ -13,6 +13,8 @@ import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { setFacilityConfig } from "./core/config/facility-config";
 import { facilityConfigSchema, type FacilityConfig } from "./domain/common/models/facility-config";
 import { AppErrorBoundary } from "./features/shared/components/errors/error-boundary";
+import { NetworkOfflineError } from "./core/error/network-offline-error";
+import { OfflineErrorScreen } from "./features/shared/components/errors/offline-error-screen";
 import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
 import { createClientApi } from "./infra/api/client-api";
@@ -141,6 +143,11 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  if (NetworkOfflineError.isOfflineError(error)) {
+    return <OfflineErrorScreen />;
+  }
+
   Sentry.captureException(error);
+  logger.error("Error in root", error);
   return <AppErrorBoundary error={error} />;
 }

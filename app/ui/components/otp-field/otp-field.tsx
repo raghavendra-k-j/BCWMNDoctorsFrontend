@@ -176,7 +176,7 @@ const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
                 {() => {
                     const digits = getDigits();
                     return (
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-1.5 @sm/authcard:gap-2">
                             {digits.map((digit, index) => (
                                 <div key={index} className="flex items-center">
                                     <input
@@ -204,7 +204,7 @@ const OtpFormField = forwardRef<HTMLInputElement, OtpFormFieldProps>(({
                                         onBlur={index === maxLength - 1 ? handleBlur : undefined}
                                         disabled={field.isDisabled}
                                         className={cn(
-                                            "size-11 text-center text-lg font-semibold",
+                                            "size-10 @sm/authcard:size-11 text-center text-base @sm/authcard:text-lg font-semibold",
                                             "rounded-(--input-radius)",
                                             "border border-(--input-border-color)",
                                             "bg-(--input-bg)",
