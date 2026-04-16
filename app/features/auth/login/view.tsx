@@ -269,12 +269,12 @@ function LoginContent() {
                                                             <Button type="button" variant="outline"
                                                                 className={`flex-1 ${store.selectedOtpChannel === OtpDeliveryChannel.SMS ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
                                                                 onClick={() => store.setOtpChannel(OtpDeliveryChannel.SMS)}>
-                                                                SMS
+                                                                {t("phoneVerification.channels.sms", { ns: authNamespace })}
                                                             </Button>
                                                             <Button type="button" variant="outline"
                                                                 className={`flex-1 ${store.selectedOtpChannel === OtpDeliveryChannel.WHATSAPP ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
                                                                 onClick={() => store.setOtpChannel(OtpDeliveryChannel.WHATSAPP)}>
-                                                                WhatsApp
+                                                                {t("phoneVerification.channels.whatsapp", { ns: authNamespace })}
                                                             </Button>
                                                         </div>
                                                     </div>
@@ -286,7 +286,14 @@ function LoginContent() {
                                                     className="w-full mt-4"
                                                     loading={store.isInitiatingSetup}
                                                 >
-                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : t("loginForm.pendingSetup.action", { ns: authNamespace })}
+                                                    {store.isInitiatingSetup 
+                                                        ? t("actions.settingUp", { ns: authNamespace }) 
+                                                        : store.identifierType === "email"
+                                                            ? t("actions.sendCodeToEmail", { ns: authNamespace })
+                                                            : store.selectedOtpChannel === OtpDeliveryChannel.WHATSAPP
+                                                                ? t("actions.sendCodeToWhatsapp", { ns: authNamespace })
+                                                                : t("actions.sendCodeToSms", { ns: authNamespace })
+                                                    }
                                                     {!store.isInitiatingSetup && <ArrowRight className="size-4 ml-1" />}
                                                 </Button>
                                             </>
