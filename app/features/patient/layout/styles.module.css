@@ -1,0 +1,121 @@
+:root {
+    --patient-appbar-bg: #2d438f;
+    --patient-sidebar-bg: #0a1d2c;
+    --patient-sidebar-border-color: rgba(255, 255, 255, 0.08);
+    --patient-appbar-height: 44px;
+    --patient-sidebar-width: 250px;
+
+    /* Icon colors */
+    --patient-icon-profile-fg: #38bdf8;
+    --patient-icon-profile-bg: rgba(56, 189, 248, 0.15);
+    --patient-icon-appointments-fg: #c084fc;
+    --patient-icon-appointments-bg: rgba(192, 132, 252, 0.15);
+    --patient-icon-medical-fg: #14b8a6;
+    --patient-icon-medical-bg: rgba(20, 184, 166, 0.15);
+    --patient-icon-gynae-fg: #f472b6;
+    --patient-icon-gynae-bg: rgba(244, 114, 182, 0.15);
+    --patient-icon-anc-fg: #34d399;
+    --patient-icon-anc-bg: rgba(52, 211, 153, 0.15);
+    --patient-icon-help-fg: #94a3b8;
+    --patient-icon-help-bg: rgba(148, 163, 184, 0.15);
+}
+
+.appbar {
+    background: var(--patient-appbar-bg);
+    height: var(--patient-appbar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.menuList {
+    overflow-y: auto;
+    max-height: 100%;
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.menuList::-webkit-scrollbar {
+    width: 4px;
+}
+
+.menuList::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.menuList::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.navItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    margin: 0 4px;
+    padding: 0 12px;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.navItem:hover {
+    background-color: rgba(45, 67, 143, 0.4);
+    color: #ffffff;
+}
+
+.active {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.active:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.iconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.navItemLabel {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1;
+}
+
+.sectionLabel {
+    padding: 16px 16px 6px;
+    margin: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sectionLabel:first-child {
+    padding-top: 8px;
+}
+
+.subItems {
+    display: flex;
+    flex-direction: column;
+    margin-left: 16px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
