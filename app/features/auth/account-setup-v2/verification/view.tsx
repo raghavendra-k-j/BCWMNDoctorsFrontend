@@ -390,6 +390,7 @@ function OtpInputSection() {
                         maxLength={6}
                         onComplete={() => store.verifyOtp()}
                         required
+                        hideReqMark
                     />
 
                     {store.otpExpiryMinutes != null && <OtpExpiryInfo expiryMinutes={store.otpExpiryMinutes} />}
