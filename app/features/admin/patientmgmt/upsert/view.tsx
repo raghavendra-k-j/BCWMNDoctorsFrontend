@@ -684,7 +684,7 @@ function ConsentInformation() {
                                 <div className="flex items-start gap-3">
                                     <Checkbox
                                         id="consent-authorize"
-                                        className="shrink-0 mt-0.5"
+                                        className="shrink-0 mt-1"
                                         checked={store.formStore.authorize.value}
                                         onCheckedChange={(checked) => {
                                             store.formStore.authorize.set(!!checked);
@@ -696,7 +696,7 @@ function ConsentInformation() {
                                     />
                                     <label
                                         htmlFor="consent-authorize"
-                                        className="flex-1 min-w-0 text-sm font-medium text-gray-700 cursor-pointer leading-relaxed break-all hyphens-auto"
+                                        className="flex-1 min-w-0 text-sm font-medium text-gray-700 cursor-pointer leading-relaxed break-all"
                                     >
                                         {t('field_consent_data_processing_label', { ns: patientManagementNamespace, brandName: facilityConfig.brandName })}
                                     </label>
@@ -714,7 +714,7 @@ function ConsentInformation() {
                                 <div className="flex items-start gap-3">
                                     <Checkbox
                                         id="consent-agree"
-                                        className="shrink-0 mt-0.5"
+                                        className="shrink-0 mt-1"
                                         checked={store.formStore.agree.value}
                                         onCheckedChange={(checked) => {
                                             store.formStore.agree.set(!!checked);
