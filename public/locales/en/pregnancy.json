@@ -52,6 +52,7 @@
     "currentGa": "Current GA",
     "modeOfConception": "Mode of Conception",
     "modeOfConceptionPlaceholder": "Select mode of conception...",
-    "pregnancyOutcomePlaceholder": "Select outcome..."
+    "pregnancyOutcomePlaceholder": "Select outcome...",
+    "statusDisabledTooltip": "Once a pregnancy record is created, status cannot be changed during editing."
   }
 }

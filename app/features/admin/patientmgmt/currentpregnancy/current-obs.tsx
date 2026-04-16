@@ -4,6 +4,8 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { Info } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio/radio-group";
 import { useCurrentPregnancyStore } from "./context";
+import { cn } from "@/ui/utils/cn";
+import { TooltipView } from "@/ui/components/tooltip";
 import {
     PregnantFields,
     PostPregnancyFields,
@@ -26,47 +28,65 @@ export const PregnancyStatusForm = observer(({
             {/* ── Status selector (Radio Group) ── */}
             <div className="space-y-3">
                 <Observer>
-                    {() => (
-                        <div className="flex items-center gap-6">
-                            <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-sm  text-black">{t("currentObs.womansStatus")}</span>
-                                <span className="text-destructive font-bold">*</span>
+                    {() => {
+                        const radioContent = (
+                            <div className="flex items-center gap-6">
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <span className="text-sm text-black">{t("currentObs.womansStatus")}</span>
+                                    <span className="text-destructive font-bold">*</span>
+                                </div>
+                                <RadioGroup
+                                    value={store.statusField.value || ""}
+                                    onValueChange={(val: string) => store.setStatus(val as PregnancyStatus)}
+                                    disabled={disabled}
+                                    className="flex flex-wrap gap-x-6 gap-y-2"
+                                >
+                                    {STATUS_OPTIONS.map((opt) => (
+                                        <div key={opt.value} className="flex items-center space-x-2">
+                                            <RadioGroupItem
+                                                value={opt.value}
+                                                id={`${idPrefix}-${opt.value}`}
+                                                onClick={(e) => {
+                                                    if (disabled) return;
+                                                    if (store.statusField.value === opt.value) {
+                                                        store.setStatus(null);
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            />
+                                            <label
+                                                htmlFor={`${idPrefix}-${opt.value}`}
+                                                className={cn(
+                                                    "text-sm",
+                                                    disabled ? "cursor-default text-slate-500" : "cursor-pointer text-black"
+                                                )}
+                                                onClick={(e) => {
+                                                    if (disabled) return;
+                                                    if (store.statusField.value === opt.value) {
+                                                        store.setStatus(null);
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            >
+                                                {opt.label}
+                                            </label>
+                                        </div>
+                                    ))}
+                                </RadioGroup>
                             </div>
-                            <RadioGroup
-                                value={store.statusField.value || ""}
-                                onValueChange={(val: string) => store.setStatus(val as PregnancyStatus)}
-                                disabled={disabled}
-                                className="flex flex-wrap gap-x-6 gap-y-2"
-                            >
-                                {STATUS_OPTIONS.map((opt) => (
-                                    <div key={opt.value} className="flex items-center space-x-2">
-                                        <RadioGroupItem
-                                            value={opt.value}
-                                            id={`${idPrefix}-${opt.value}`}
-                                            onClick={(e) => {
-                                                if (store.statusField.value === opt.value) {
-                                                    store.setStatus(null);
-                                                    e.preventDefault();
-                                                }
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor={`${idPrefix}-${opt.value}`}
-                                            className="text-sm cursor-pointer text-black "
-                                            onClick={(e) => {
-                                                if (store.statusField.value === opt.value) {
-                                                    store.setStatus(null);
-                                                    e.preventDefault();
-                                                }
-                                            }}
-                                        >
-                                            {opt.label}
-                                        </label>
-                                    </div>
-                                ))}
-                            </RadioGroup>
-                        </div>
-                    )}
+                        );
+
+                        if (disabled) {
+                            return (
+                                <TooltipView
+                                    trigger={<div className="w-fit">{radioContent}</div>}
+                                    content={t("currentObs.statusDisabledTooltip")}
+                                />
+                            );
+                        }
+
+                        return radioContent;
+                    }}
                 </Observer>
             </div>
 

@@ -151,7 +151,7 @@ export function setupReactions(store: CurrentPregnancyStore) {
                 store.pregnancyEndDate.value,
                 outcome
             );
-            store.lmpDate.validate();
+            if (store.lmpDate.value) store.lmpDate.validate(); else store.lmpDate.clearError();
 
             // Trigger unified recalculation
             store.recalculateGestationalAge();
@@ -177,7 +177,7 @@ export function setupReactions(store: CurrentPregnancyStore) {
                     endDate,
                     store.pregnancyOutcome.value
                 );
-                store.lmpDate.validate();
+                if (store.lmpDate.value) store.lmpDate.validate(); else store.lmpDate.clearError();
             }
         }
     );

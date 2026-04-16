@@ -152,7 +152,7 @@ function PregnancyForm() {
                   <FormSectionContent className="p-6">
                     <PregnancyStatusForm
                       idPrefix={store.isEditing ? "edit" : "input"}
-                      disabled={store.isLoading}
+                      disabled={store.isLoading || store.isEditing}
                     />
                   </FormSectionContent>
                 </FormCardSection>
