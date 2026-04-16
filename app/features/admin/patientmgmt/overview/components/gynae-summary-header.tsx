@@ -83,7 +83,7 @@ export const GynaeSummaryHeader = observer(({
 
 
             {/* The smaller cards row below gynae summary - now collapsible */}
-            {allExpanded && age != null && displayRisks.length > 0 && (
+            {age != null && displayRisks.length > 0 && (
                 <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
 
                     {/* Card 1: Total Risk Count */}

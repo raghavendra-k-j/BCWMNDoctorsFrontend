@@ -152,7 +152,7 @@ export const AncSummaryHeader = observer(({
 
 
             {/* The smaller cards row below anc summary - now collapsible */}
-            {allExpanded && age != null && displayRisks.length > 0 && (
+            {age != null && displayRisks.length > 0 && (
                 <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
                     {/* Card 1: Total Risk */}
                     {/* <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
