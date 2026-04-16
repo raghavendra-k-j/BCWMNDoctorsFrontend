@@ -436,7 +436,7 @@ export function AddObstetricHistoryDrawer({
                       />
                     </div>
                   )}
-                  {store.modalFields.tearDetailsField && (
+                  {/* {store.modalFields.tearDetailsField && (
                     <div className="col-span-4">
                       <SelectFormField
                         id="input-tear-details"
@@ -449,7 +449,7 @@ export function AddObstetricHistoryDrawer({
                         disabled={store.modalSaveState.isLoading || isReadonly}
                       />
                     </div>
-                  )}
+                  )} */}
 
                 </div>
 
