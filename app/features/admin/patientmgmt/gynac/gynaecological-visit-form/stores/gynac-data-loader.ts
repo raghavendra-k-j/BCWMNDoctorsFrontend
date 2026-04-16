@@ -177,10 +177,7 @@ export class GynacDataLoader {
             try {
                 // Visit Details
                 if (data.visitHeaderEntity) {
-                    const apptId = data.visitHeaderEntity.appointmentId
-                        ? String(data.visitHeaderEntity.appointmentId) : null;
-                    if (apptId) this.store.visitApptStore.onVisitDetailsLoaded(apptId);
-                    else this.store.visitApptStore.onVisitDetailsLoaded(null);
+                    this.store.visitApptStore.onVisitDetailsLoaded(data.visitHeaderEntity.appointmentId);
                     this.store.visitHeaderId = data.visitHeaderEntity.visitHeaderId || 0; // Store for update
                     this.store.formStore.visitType.set(data.visitHeaderEntity.visitType || "");
                     this.store.formStore.visitNumber.set(data.visitHeaderEntity.visitId?.toString() || "");
