@@ -208,3 +208,39 @@ export function customFormatter(
 ): InputFormatter {
   return formatter
 }
+/**
+ * Formats gestational age (XW YD format)
+ * @returns Input formatter function
+ */
+export function gestationalAgeFormatter(): InputFormatter {
+  return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
+    // If user is deleting, just allow it
+    if (newValue.text.length < oldValue.text.length) {
+      return newValue
+    }
+
+    // Remove all non-digit and non-alpha-W/D characters to clean up
+    // But we mainly care about digits for calculation
+    const digits = newValue.text.replace(/\D/g, "")
+
+    if (digits.length === 0) return newValue
+
+    let formatted = ""
+    
+    // Weeks: first 1 or 2 digits
+    if (digits.length <= 2) {
+      formatted = `${digits}W`
+    } else {
+      // Days: 3rd digit
+      const weeks = digits.substring(0, digits.length - 1)
+      const day = digits.substring(digits.length - 1)
+      formatted = `${weeks}W ${day}D`
+    }
+
+    return {
+      text: formatted,
+      selectionStart: formatted.length,
+      selectionEnd: formatted.length,
+    }
+  }
+}

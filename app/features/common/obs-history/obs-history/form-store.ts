@@ -9,7 +9,7 @@ import {
     buildPregnancyNoValidator,
     buildPregnancyYearValidator,
     buildGestationalAgeTextValidator,
-    buildBabyWeightValidator,
+    buildPregnancyOutcomeValidator,
     buildRisksValidator,
     buildRemarksValidator,
     buildNumberOfFetusValidator,
@@ -42,6 +42,7 @@ export class ObstetricHistoryFormStore {
         riskInputField: null,
         remarksField: null,
         planofmangementField: null,
+        tearDetailsField: null,
     };
 
     modalSaveState: DataState<void> = DataState.init();
@@ -116,7 +117,9 @@ export class ObstetricHistoryFormStore {
                 this.fetusDetails = this.fetusDetails.slice(0, targetCount);
             } else if (targetCount > this.fetusDetails.length) {
                 for (let i = this.fetusDetails.length; i < targetCount; i++) {
-                    const outcome = this.form.field<string | null>(`fetus_${i}_outcome`, null);
+                    const outcome = this.form.field<string | null>(`fetus_${i}_outcome`, null, {
+                        validator: buildPregnancyOutcomeValidator(true)
+                    });
                     const deliveryMode = this.form.field<string | null>(`fetus_${i}_deliveryMode`, null);
                     const gender = this.form.field<Gender | null>(`fetus_${i}_gender`, null);
                     const weight = this.form.field<string>(`fetus_${i}_weight`, "", {
@@ -124,17 +127,17 @@ export class ObstetricHistoryFormStore {
                         warningValidator: buildBabyWeightWarningValidator()
                     });
 
-                    // Clear validation errors and reset delivery mode if outcome type changes
-                    reaction(() => outcome.value, (val) => { if (val) outcome.error = ""; });
+                    // Trigger validation when values change
+                    reaction(() => outcome.value, () => outcome.validate());
                     reaction(
                         () => outcome.value === "Termination",
                         () => {
                             deliveryMode.value = null;
                         }
                     );
-                    reaction(() => deliveryMode.value, (val) => { if (val) deliveryMode.error = ""; });
-                    reaction(() => gender.value, (val) => { if (val) gender.error = ""; });
-                    reaction(() => weight.value, (val) => { if (val) weight.error = ""; });
+                    reaction(() => deliveryMode.value, () => deliveryMode.validate());
+                    reaction(() => gender.value, () => gender.validate());
+                    reaction(() => weight.value, () => weight.validate());
 
                     this.fetusDetails.push({
                         outcome,
@@ -160,6 +163,7 @@ export class ObstetricHistoryFormStore {
             (this.modalFields.risksField?.value ?? "") !== "" ||
             (this.modalFields.remarksField?.value ?? "") !== "" ||
             (this.modalFields.planofmangementField?.value ?? "") !== "" ||
+            (this.modalFields.tearDetailsField?.value ?? null) !== null ||
             // Check fetus details
             this.fetusDetails.some(f =>
                 f.outcome.value !== null ||
@@ -182,7 +186,8 @@ export class ObstetricHistoryFormStore {
             this.modalFields.babyWeightField?.value ||
             this.modalFields.risksField?.value ||
             this.modalFields.remarksField?.value ||
-            this.modalFields.planofmangementField?.value
+            this.modalFields.planofmangementField?.value ||
+            this.modalFields.tearDetailsField?.value
         );
     }
 
@@ -208,7 +213,7 @@ export class ObstetricHistoryFormStore {
         });
         this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
         this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "1", {
-            validator: buildNumberOfFetusValidator(false),
+            validator: buildNumberOfFetusValidator(true),
         });
         this.modalFields.outcomeField = this.form.field<string | null>("outcomeField", null);
         this.modalFields.gestationalAgeField = this.form.field<string>("gestationalAgeField", "", {
@@ -217,6 +222,7 @@ export class ObstetricHistoryFormStore {
         this.modalFields.deliveryModeField = this.form.field<string | null>("deliveryModeField", null);
         this.modalFields.babyGenderField = this.form.field<Gender | null>("babyGenderField", null);
         this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "", {
+            validator: buildWeightValidator(true),
             warningValidator: buildBabyWeightWarningValidator()
         });
 
@@ -234,9 +240,14 @@ export class ObstetricHistoryFormStore {
         this.modalFields.planofmangementField = this.form.field<string>("planofmangementField", "", {
             validator: buildPlanOfManagementValidator(false),
         });
+        this.modalFields.tearDetailsField = this.form.field<string | null>("tearDetailsField", null);
 
         // Setup reaction for fetus count
         if (this.fetusCountDisposer) this.fetusCountDisposer();
+
+        // Add immediate validation for baby weight
+        reaction(() => this.modalFields.babyWeightField?.value, () => this.modalFields.babyWeightField?.validate());
+
         this.fetusCountDisposer = reaction(
             () => this.modalFields.numberOfFetusField?.value,
             (val) => {
@@ -271,6 +282,7 @@ export class ObstetricHistoryFormStore {
         this.modalFields.riskInputField = null;
         this.modalFields.remarksField = null;
         this.modalFields.planofmangementField = null;
+        this.modalFields.tearDetailsField = null;
 
         this.selectedRisks = [];
         this.riskFields.clear();
@@ -292,6 +304,7 @@ export class ObstetricHistoryFormStore {
             if (this.modalFields.babyWeightField) this.modalFields.babyWeightField.value = values.babyWeight;
             if (this.modalFields.remarksField) this.modalFields.remarksField.value = values.remarks;
             if (this.modalFields.conceptionMethodField) this.modalFields.conceptionMethodField.value = values.conceptionMethod;
+            if (this.modalFields.tearDetailsField) this.modalFields.tearDetailsField.value = values.tearDetails;
 
             // Risks
             if (this.modalFields.risksField) this.modalFields.risksField.value = values.risks;

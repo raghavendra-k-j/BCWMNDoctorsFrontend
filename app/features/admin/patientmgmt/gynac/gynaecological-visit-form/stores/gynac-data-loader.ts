@@ -10,6 +10,7 @@ import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-st
 import { GynacService } from "../../../api/services/gynac-services/services";
 import { FieldState } from "@/ui/forms/field-state";
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
+import { formatDateShort } from "@/core/utils/date-fmt";
 export class GynacDataLoader {
     // Store loaded values as reference for status change re-application
     public loadedMenarche: string = "";
@@ -220,13 +221,14 @@ export class GynacDataLoader {
                     }
                 }
 
-                // Gynaecology Entity
-                if (data.gynaecologyEntity) {
-                    this.store.gyneVisitId = data.gynaecologyEntity.gyneVisitId || 0; // Store for update
-                    const gyn = data.gynaecologyEntity;
+                // Gynaecology Details
+                // Updated to use the correct key (`gynaecologyDetails`) for proper data binding.14/Apr/2026
+                if (data.gynaecologyDetails) {
+                    this.store.gyneVisitId = data.gynaecologyDetails.gyneVisitId || 0; // Store for update
+                    const gyn = data.gynaecologyDetails;
                     this.store.formStore.menstrualStatus.set(gyn.menstrualStatus || null);
                     this.store.formStore.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
-                    this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD/MM/YYYY") : "");
+                    this.store.formStore.lmp.set(gyn.lmp ? formatDateShort(new Date(gyn.lmp)) : "");
                     // this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
 
                     this.store.formStore.para.set(gyn.para?.toString() || "");
@@ -241,12 +243,15 @@ export class GynacDataLoader {
 
                     this.store.formStore.flow.set(gyn.flow || null);
                     this.store.formStore.cycleLength.set(gyn.cycleLength?.toString() || "");
-                    this.store.formStore.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
+                    this.store.formStore.bleedingDuration.set(gyn.bleedingDuration || "");
                     this.store.formStore.painWithPeriods.set(gyn.painWithPeriods || null);
                     this.store.formStore.durationOfPain.set(gyn.painDuration || []);
 
                     this.store.formStore.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
                     this.store.formStore.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
+                    //14/APR/2026 ADDED menstrualComments AND coitalHistory
+                    this.store.formStore.menstrualComments.set(gyn.menstrualComments || "");
+                    this.store.formStore.coitalHistory.set(gyn.coitalHistory || "");
 
                     this.store.formStore.micturition.set(gyn.micturition || []);
                     this.store.formStore.micturitionComments.set(gyn.micturitionComments || "");
@@ -258,8 +263,11 @@ export class GynacDataLoader {
 
                     this.store.formStore.cervicalScreeningDone.set(gyn.cervicalScreeningDone || null);
                     this.store.formStore.cervicalScreeningType.set(gyn.cervicalScreeningType || null);
-                    this.store.formStore.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null);
+                    //APR/2026 Datatype chnages as string to accept year cervicalScreeningLastDate
+                    this.store.formStore.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate || "");
                     this.store.formStore.cervicalScreeningResult.set(gyn.cervicalScreeningResult || null);
+                    //14/APR/2026 ADDED cervicalScreeningComments
+                    this.store.formStore.cervicalScreeningComments.set(gyn.cervicalScreeningComments || "");
                 }
 
                 // Examination Entity
@@ -374,6 +382,7 @@ export class GynacDataLoader {
                                 duration: p.duration || "",
                                 instructions: p.instructions || "",
                                 medIntakeTiming: p.medIntakeTiming || "",
+                                routeOfAdministration: p.routeOfAdministration || "",
                                 isCurrentMedication: false
                             };
                         });
@@ -496,6 +505,22 @@ export class GynacDataLoader {
                     });
 
                     this.store.diagnosisStore.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
+                }
+
+                // Auto-fill logic based on visit category
+                if (!this.store.isEdit) {
+                    const category = this.store.formStore.visitCategory.value;
+                    if (category === "Follow-up") {
+                        // For Follow-up: Automatically fill all fields
+                        this.store.formStore.toggleHopiAutoFill(true);
+                        this.store.formStore.toggleCervicalAutoFill(true);
+                        this.store.formStore.toggleMenstrualAutoFill(true);
+                        this.store.formStore.toggleOtherAutoFill(true);
+                    } else {
+                        // For New or others: Auto-fill Cervical Screening by default, but leave Visit Details (HOPI) unchecked
+                        this.store.formStore.toggleHopiAutoFill(false);
+                        this.store.formStore.toggleCervicalAutoFill(true);
+                    }
                 }
 
             } else {

@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import dayjs from "dayjs";
 import type { SessionStore } from "@/features/session/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { DataState } from "@/ui/utils/data-state";
@@ -100,6 +101,22 @@ export class GynacAddStore {
   //region Common Getters (Proxying)
   get form() { return this.formStore.form; }
   get isEdit() { return this.editData !== null; }
+  get isReadOnly() {
+    if (!this.isEdit || !this.formStore.visitDate.value) return false;
+
+    const visitDate = this.formStore.visitDate.value;
+    const visitTime = this.formStore.visitTime.value;
+
+    const dateStr = dayjs(visitDate).format('YYYY-MM-DD');
+    const dateTimeStr = visitTime ? `${dateStr}T${visitTime}` : dateStr;
+    const visitDateTime = dayjs(dateTimeStr);
+
+    if (!visitDateTime.isValid()) return false;
+
+    const now = dayjs();
+    const diff = now.diff(visitDateTime, 'hour', true);
+    return diff >= 24;
+  }
   get branchOptions() { return this.branchStore.branchOptions; }
   get diagnosisRows() { return this.diagnosisStore.diagnosisRows; }
   get activeDiagnoses() { return this.diagnosisStore.activeDiagnoses; }
@@ -292,7 +309,7 @@ export class GynacAddStore {
   markAsSaved() {
     this.form.captureInitialState();
     runInAction(() => {
-        this.isSavedSuccessfully = true;
+      this.isSavedSuccessfully = true;
     });
   }
   get hasUnsavedChanges() {
@@ -369,6 +386,7 @@ export class GynacAddStore {
         instructions: p.instructions.value,
         url: "",
         medIntakeTiming: p.medIntakeTiming.value,
+        routeOfAdministration: p.routeOfAdministration.value.trim() || null,
       }));
 
     // 2. Get current medications from medical history store

@@ -108,6 +108,7 @@ export const AncPncVisitRisksOverview = observer(() => {
         );
     }
 
+
     // If no risks present in any visit, hide entire card
     if (filteredVisits.length === 0) {
         return <div className="p-4 text-center text-sm text-slate-500">No visit risks found.</div>;

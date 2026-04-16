@@ -15,6 +15,7 @@ export const PrescriptionReqSchema = z.object({
     duration: z.string().nullish(),
     instructions: z.string().nullish(),
     url: z.string().nullish(),
-    medIntakeTiming: z.string().nullish()
+    medIntakeTiming: z.string().nullish(),
+    routeOfAdministration: z.string().nullish()
 });
 export type PrescriptionReq = z.infer<typeof PrescriptionReqSchema>;

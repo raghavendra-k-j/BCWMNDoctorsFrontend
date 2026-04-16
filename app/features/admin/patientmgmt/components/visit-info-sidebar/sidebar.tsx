@@ -103,7 +103,6 @@ export function VISPrimarySection({
     children,
     className,
     defaultOpen = false,
-    headerAction,
     icon: Icon,
     headerBg = "bg-neutral-50",
     headerFg = "text-default",
@@ -116,7 +115,6 @@ export function VISPrimarySection({
     children: React.ReactNode;
     className?: string;
     defaultOpen?: boolean;
-    headerAction?: React.ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
     headerBg?: string;
     headerFg?: string;
@@ -188,11 +186,6 @@ export function VISPrimarySection({
                     </span>
 
                     <div className="flex items-center gap-2">
-                        {headerAction && isOpen && (
-                            <div onClick={(e) => e.stopPropagation()}>
-                                {headerAction}
-                            </div>
-                        )}
                         {expandCollapseAll && isOpen && (
                             <TooltipView
                                 trigger={
@@ -340,7 +333,7 @@ export function VISDataItem({ label, value, className }: {
     return (
         <div className={cn("flex flex-col gap-0.5", className)}>
             <span className="text-sm text-secondary">{label}</span>
-            <span className="text-xs font-medium text-default">
+            <span className="text-xs font-medium text-default break-words">
                 {value ?? "-"}
             </span>
         </div>
@@ -359,7 +352,7 @@ export function VISComment({ text, className }: {
 
     return (
         <div className={cn(
-            "rounded-md p-2 border-l-2 text-xs italic bg-neutral-50 border-default text-default",
+            "rounded-md p-2 border-l-2 text-xs italic bg-neutral-50 border-default text-default break-words",
             className
         )}>
             {text}

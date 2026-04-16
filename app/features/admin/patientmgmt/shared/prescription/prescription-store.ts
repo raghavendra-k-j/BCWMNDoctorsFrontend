@@ -9,7 +9,7 @@ import {
     buildDoseValidator,
     buildMedIntakeTimingValidator,
     buildFrequencyValidator,
-    buildRouteValidator,
+    buildRouteValidator as buildRouteOfAdministrationValidator,
     buildInstructionsValidator,
     buildDurationWarningValidator
 } from "@/domain/validation/presciption-validation";
@@ -46,12 +46,7 @@ export class PrescriptionStore {
     }
 
     normalizeDurationUnit(unit: string): string {
-        if (!unit) return DurationUnit.DAYS.value;
-        const u = unit.toLowerCase().trim();
-        for (const val of DurationUnit.getValues()) {
-            if (u === val.toLowerCase() || u === val.toLowerCase() + "s" || u + "s" === val.toLowerCase()) return val;
-        }
-        return DurationUnit.DAYS.value;
+        return DurationUnit.getValueFromPartialMatch(unit) || DurationUnit.DAYS.value;
     }
 
     initializePrescriptionModalFields() {
@@ -70,11 +65,11 @@ export class PrescriptionStore {
             }),
             duration: this.prescriptionForm.field<string>("duration", ""),
             durationValue: this.prescriptionForm.field<string>("durationValue", "", {
-                warningValidator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
+                validator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
             }),
             durationUnit: this.prescriptionForm.field<string>("durationUnit", DurationUnit.DAYS.value),
-            route: this.prescriptionForm.field<string>("route", "", {
-                validator: buildRouteValidator()
+            routeOfAdministration: this.prescriptionForm.field<string>("routeOfAdministration", "", {
+                validator: buildRouteOfAdministrationValidator()
             }),
             instructions: this.prescriptionForm.field<string>("instructions", "", {
                 validator: buildInstructionsValidator()
@@ -112,8 +107,8 @@ export class PrescriptionStore {
             }
         }
 
-        if (this.prescriptionModalFields.route) {
-            this.prescriptionModalFields.route.set(row.route.value);
+        if (this.prescriptionModalFields.routeOfAdministration) {
+            this.prescriptionModalFields.routeOfAdministration.set(row.routeOfAdministration.value);
         }
         if (this.prescriptionModalFields.instructions) {
             this.prescriptionModalFields.instructions.set(row.instructions.value);
@@ -211,7 +206,7 @@ export class PrescriptionStore {
                 duration: this.prescriptionForm.field<string>("duration_saved_" + timestamp, combinedDuration),
                 durationValue: this.prescriptionForm.field<string>("durationValue_saved_" + timestamp, this.prescriptionModalFields.durationValue?.value || ""),
                 durationUnit: this.prescriptionForm.field<string>("durationUnit_saved_" + timestamp, this.prescriptionModalFields.durationUnit?.value || DurationUnit.DAYS.value),
-                route: this.prescriptionForm.field<string>("route_saved_" + timestamp, this.prescriptionModalFields.route?.value || ""),
+                routeOfAdministration: this.prescriptionForm.field<string>("routeOfAdministration_saved_" + timestamp, this.prescriptionModalFields.routeOfAdministration?.value || ""),
                 instructions: this.prescriptionForm.field<string>("instructions_saved_" + timestamp, this.prescriptionModalFields.instructions?.value || "")
             };
 
@@ -255,7 +250,7 @@ export class PrescriptionStore {
             duration: this.prescriptionForm.field<string>("duration_" + index + "_" + timestamp, durationStr),
             durationValue: this.prescriptionForm.field<string>("durationValue_" + index + "_" + timestamp, durationValue),
             durationUnit: this.prescriptionForm.field<string>("durationUnit_saved_" + index + "_" + timestamp, durationUnit),
-            route: this.prescriptionForm.field<string>("route_" + index + "_" + timestamp, (data as any).route || ""),
+            routeOfAdministration: this.prescriptionForm.field<string>("routeOfAdministration_" + index + "_" + timestamp, data.routeOfAdministration || (data as any).route || ""),
             instructions: this.prescriptionForm.field<string>("instructions_" + index + "_" + timestamp, data.instructions || ""),
             isCurrentMedication: data.isCurrentMedication
         };
@@ -316,6 +311,7 @@ export class PrescriptionStore {
                 frequency: p.frequency.value.trim(),
                 duration: p.duration.value.trim(),
                 instructions: p.instructions.value.trim(),
+                routeOfAdministration: p.routeOfAdministration.value.trim() || null,
                 isCurrentMedication: false
             }));
     }

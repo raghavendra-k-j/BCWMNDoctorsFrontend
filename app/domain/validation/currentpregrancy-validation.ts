@@ -17,7 +17,36 @@ import { composeRules } from '@/core/validation/validator';
 
 
 
-export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Date | null) {
+// ============================================================================
+// HELPERS
+// ============================================================================
+
+/**
+ * Normalizes a date to midnight (00:00:00.000) to ensure time-agnostic comparisons.
+ */
+function normalizeToMidnight(date: Date): Date {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+}
+
+/**
+ * Calculates the absolute difference in days between two dates.
+ * Resets both dates to midnight first to ensure accurate day-based subtraction.
+ */
+function differenceInDays(date1: Date, date2: Date): number {
+    const d1 = normalizeToMidnight(date1);
+    const d2 = normalizeToMidnight(date2);
+    const diffInMs = Math.abs(d1.getTime() - d2.getTime());
+    return Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+}
+
+export function buildLmpDateValidator(
+    isRequired: boolean = false,
+    regDate?: Date | null,
+    outcomeDate?: Date | null,
+    outcomeName?: string | null
+) {
     const rules: any[] = [];
 
     if (isRequired) {
@@ -29,10 +58,10 @@ export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Dat
     // LMP must be in the past (cannot be in future relative to real time)
     rules.push((value: Date | null) => {
         if (value === null) return null;
-        const today = new Date();
-        today.setHours(23, 59, 59, 999);
+        const normalizedValue = normalizeToMidnight(value);
+        const normalizedToday = normalizeToMidnight(new Date());
 
-        if (value > today) {
+        if (normalizedValue > normalizedToday) {
             return 'LMP date cannot be in the future';
         }
         return null;
@@ -42,32 +71,45 @@ export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Dat
     if (regDate) {
         rules.push((value: Date | null) => {
             if (value === null) return null;
-            if (value > regDate) {
+            const normalizedValue = normalizeToMidnight(value);
+            const normalizedRegDate = normalizeToMidnight(regDate);
+
+            if (normalizedValue > normalizedRegDate) {
                 return `LMP cannot be after registration date (${formatDate(regDate)})`;
             }
             return null;
         });
     }
 
-    // LMP should not be more than X months ago (default 10)
+    // LMP must be before outcome date (Delivery/Termination/Miscarriage)
+    if (outcomeDate) {
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+            const normalizedValue = normalizeToMidnight(value);
+            const normalizedOutcomeDate = normalizeToMidnight(outcomeDate);
+
+            if (normalizedValue >= normalizedOutcomeDate) {
+                const label = outcomeName ? outcomeName : "Pregnancy outcome";
+                return `LMP must be before ${label.toLowerCase()}`;
+            }
+            return null;
+        });
+    }
+
+    // LMP should not be more than 42 weeks (294 days) ago
     rules.push((value: Date | null) => {
         if (value === null) return null;
 
-        const referenceDate = regDate ? new Date(regDate) : new Date();
-        const minLmpDate = new Date(referenceDate);
-        minLmpDate.setMonth(minLmpDate.getMonth() - MAX_LMP_MONTHS_IN_PAST);
-        minLmpDate.setHours(0, 0, 0, 0);
+        const diffDays = differenceInDays(new Date(), value);
 
-        if (value < minLmpDate) {
-            const refLabel = regDate ? 'registration date' : 'current date';
-            return `LMP date cannot be more than ${MAX_LMP_MONTHS_IN_PAST} months prior to ${refLabel} `;
+        if (diffDays > 294) {
+            return 'LMP is more than 42 weeks ago. Please verify.';
         }
         return null;
     });
 
     return composeRules<Date | null>(rules);
 }
-
 
 export function buildEddDateValidator(
     isRequired: boolean = false,
@@ -81,46 +123,22 @@ export function buildEddDateValidator(
 
     rules.push(validDate('EDD must be a valid date'));
 
-    // EDD should not be too far in the future (max ~44 weeks from today)
-    const maxFutureDate = new Date();
-    maxFutureDate.setDate(maxFutureDate.getDate() + EXTENDED_MAX_PREGNANCY_DURATION_DAYS);
-    maxFutureDate.setHours(23, 59, 59, 999);
-
+    // EDD should not be too far in the future (max 294 days from today)
     rules.push((value: Date | null) => {
         if (value === null) return null;
-        if (value > maxFutureDate) {
-            return `EDD cannot be more than ${Math.floor(EXTENDED_MAX_PREGNANCY_DURATION_DAYS / 7)} weeks in the future (${formatDate(maxFutureDate)})`;
+
+        const normalizedValue = normalizeToMidnight(value);
+        const maxFutureDate = normalizeToMidnight(new Date());
+        maxFutureDate.setDate(maxFutureDate.getDate() + 294);
+
+        if (normalizedValue > maxFutureDate) {
+            return `EDD cannot be more than 42 weeks in the future (${formatDate(maxFutureDate)})`;
         }
         return null;
     });
 
-    // Cross-validation with LMP date
-    if (lmpDate) {
-        const minEddFromLmp = new Date(lmpDate);
-        minEddFromLmp.setDate(minEddFromLmp.getDate() + MIN_PREGNANCY_DURATION_DAYS);
-
-        const maxEddFromLmp = new Date(lmpDate);
-        maxEddFromLmp.setDate(maxEddFromLmp.getDate() + MAX_PREGNANCY_DURATION_DAYS);
-
-        rules.push((value: Date | null) => {
-            if (value === null) return null;
-
-            if (value < minEddFromLmp) {
-                return `EDD is too early. Based on LMP (${formatDate(lmpDate)}), EDD should be after ${formatDate(minEddFromLmp)} (37 weeks)`;
-            }
-
-            if (value > maxEddFromLmp) {
-                return `EDD is too late. Based on LMP (${formatDate(lmpDate)}), EDD should be before ${formatDate(maxEddFromLmp)} (42 weeks)`;
-            }
-
-            return null;
-        });
-    }
-
     return composeRules<Date | null>(rules);
 }
-
-
 
 export function buildScanEddDateValidator(
     isRequired: boolean = false,
@@ -134,15 +152,16 @@ export function buildScanEddDateValidator(
 
     rules.push(validDate('Scan EDD must be a valid date'));
 
-    // Scan EDD should not be too far in the future
-    const maxFutureDate = new Date();
-    maxFutureDate.setDate(maxFutureDate.getDate() + EXTENDED_MAX_PREGNANCY_DURATION_DAYS);
-    maxFutureDate.setHours(23, 59, 59, 999);
-
+    // Scan EDD should not be too far in the future (max 294 days)
     rules.push((value: Date | null) => {
         if (value === null) return null;
-        if (value > maxFutureDate) {
-            return `Scan EDD cannot be more than ${Math.floor(EXTENDED_MAX_PREGNANCY_DURATION_DAYS / 7)} weeks in the future`;
+
+        const normalizedValue = normalizeToMidnight(value);
+        const maxFutureDate = normalizeToMidnight(new Date());
+        maxFutureDate.setDate(maxFutureDate.getDate() + 294);
+
+        if (normalizedValue > maxFutureDate) {
+            return `Scan EDD cannot be more than 42 weeks in the future`;
         }
         return null;
     });
@@ -153,16 +172,15 @@ export function buildScanEddDateValidator(
 export function checkScanEddVariance(scanEdd: Date | null, edd: Date | null): string | null {
     if (!scanEdd || !edd) return null;
 
-    const diffInMs = Math.abs(scanEdd.getTime() - edd.getTime());
-    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    const diffInDays = differenceInDays(scanEdd, edd);
 
     if (diffInDays > SCAN_EDD_VARIANCE_DAYS) {
-        return `Scan EDD differs significantly from calculated EDD. `;
+        //    return `Scan EDD differs significantly from calculated EDD.`;
+        return `Scan EDD does not match LMP-based EDD`;
     }
 
     return null;
 }
-//no any validation
 
 export function buildPregnancyEndDateValidator(
     isRequired: boolean = false,
@@ -170,7 +188,6 @@ export function buildPregnancyEndDateValidator(
     eddDate?: Date | null,
     outcome?: string | null
 ) {
-
     const label = outcome ? (["Delivery", "Termination", "Miscarriage"].includes(outcome) ? `${outcome} Date` : "Pregnancy end date") : "Pregnancy end date";
     const rules: any[] = [];
 
@@ -180,11 +197,38 @@ export function buildPregnancyEndDateValidator(
 
     rules.push(validDate(`${label} must be a valid date`));
 
+    rules.push((value: Date | null) => {
+        if (value === null) return null;
+        const normalizedValue = normalizeToMidnight(value);
+        const normalizedToday = normalizeToMidnight(new Date());
+
+        if (normalizedValue > normalizedToday) {
+            return `${label} cannot be in the future`;
+        }
+        return null;
+    });
+
     if (lmpDate) {
         rules.push((value: Date | null) => {
-            if (!value) return null;
-            if (value <= lmpDate) {
-                return `${label} must be after the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
+            if (!value || !lmpDate) return null;
+
+            const diffDays = differenceInDays(value, lmpDate);
+            const diffWeeks = Math.floor(diffDays / 7);
+
+            if (outcome === 'Termination' || outcome === 'Miscarriage') {
+                if (diffDays > 168) { // 24 weeks * 7 days
+                    return `${outcome} must occur before 24 weeks. This record shows ${diffWeeks} weeks.`;
+                }
+            } else if (outcome === 'Delivery') {
+                if (diffDays < 168) {
+                    return `Delivery typically occurs after 24 weeks. This record shows ${diffWeeks} weeks.`;
+                }
+            }
+
+            const normalizedValue = normalizeToMidnight(value);
+            const normalizedLmp = normalizeToMidnight(lmpDate);
+            if (normalizedValue <= normalizedLmp) {
+                return `${label} cannot be before or on the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
             }
             return null;
         });
@@ -192,8 +236,6 @@ export function buildPregnancyEndDateValidator(
 
     return composeRules<Date | null>(rules);
 }
-
-
 
 export function buildPregnancyOutcomeValidator(
     isRequired: boolean = false
@@ -216,7 +258,8 @@ export function buildPregnancyOutcomeValidator(
 }
 
 export function buildGestationalAgeValidator(
-    isRequired: boolean = false
+    isRequired: boolean = false,
+    outcome?: string | null
 ) {
     const rules: any[] = [];
 
@@ -224,19 +267,41 @@ export function buildGestationalAgeValidator(
         rules.push(required('Gestational age is required'));
     }
 
-    // Gestational age should be between 20-45 weeks (reasonable medical range)
-    rules.push((value: number | null) => {
-        if (value === null) return null;
-        if (value < 20) {
-            return 'Gestational age cannot be less than 20 weeks (pre-viability)';
+    // Helper to extract weeks from string formats like "20w 4d" or "20+4"
+    const getWeeks = (val: string | number | null): number | null => {
+        if (val === null || val === undefined) return null;
+        if (typeof val === 'number') return val;
+        const match = val.match(/^(\d+)/);
+        return match ? parseInt(match[1], 10) : null;
+    };
+
+    // Gestational age should be between 4-42 weeks
+    rules.push((value: string | number | null) => {
+        const weeks = getWeeks(value);
+        if (weeks === null) return null;
+
+        if (weeks < 4) {
+            return 'Gestational age cannot be less than 4 weeks';
         }
-        if (value > 45) {
-            return 'Gestational age cannot exceed 45 weeks (medically implausible)';
+        if (weeks > 42) {
+            return 'Gestational age cannot exceed 42 weeks';
         }
+
+        // Outcome-specific validation (24-week threshold)
+        if (outcome === 'Termination' || outcome === 'Miscarriage') {
+            if (weeks > 24) {
+                return `${outcome} must occur at or before 24 weeks gestation (Current: ${weeks}w)`;
+            }
+        } else if (outcome === 'Delivery') {
+            if (weeks < 24) {
+                return `Delivery typically occurs after 24 weeks gestation (Current: ${weeks}w)`;
+            }
+        }
+
         return null;
     });
 
-    return composeRules<number | null>(rules);
+    return composeRules<string | number | null>(rules);
 }
 
 export function buildBirthWeightValidator(

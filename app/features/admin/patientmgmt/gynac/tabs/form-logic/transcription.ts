@@ -86,8 +86,9 @@ Available form fields and their valid values:
 **Cervical Screening:**
 - cervicalScreeningDone: one of ["Yes", "No"]
 - cervicalScreeningType: one of [${CervicalScreeningType.getValues().map((v: string) => `"${v}"`).join(', ')}]
-- cervicalScreeningLastDate: date string in YYYY-MM-DD format
+- cervicalScreeningLastDate: string (year only, e.g., "2023")
 - cervicalScreeningResult: one of [${CervicalScreeningResult.getValues().map((v: string) => `"${v}"`).join(', ')}]
+- cervicalScreeningComments: string (details for abnormal results, max 500 chars)
 
 **Menstrual Pattern:**
 - menstrualPattern: one of [${MenstrualPattern.values.map(o => `"${o.value}"`).join(', ')}]
@@ -95,10 +96,12 @@ Available form fields and their valid values:
 - flow: one of [${MenstrualFlow.values.map(o => `"${o.value}"`).join(', ')}]
 - cycleLength: string (days number)
 - bleedingAge: string (days number)
+- menstrualComments: string (Menstrual Details Notes)
 - painWithPeriods: one of ["Yes", "No"]
 - durationOfPain: array of strings from [${PainDuration.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - interMenstrualBleeding: one of ["yes", "no"]
 - postCoitalBleeding: one of ["yes", "no"]
+- coitalHistory: string (sexual/coital history details)
 
 **Other Details:**
 - micturition: one of [${MicturitionStatus.values.map(o => `"${o.value}"`).join(', ')}]
@@ -238,19 +241,22 @@ export interface GynacFormFieldValues {
   cervicalScreeningType?: string;
   cervicalScreeningLastDate?: string;
   cervicalScreeningResult?: string;
+  cervicalScreeningComments?: string;
   menstrualPattern?: string;
   menarcheAge?: string;
   flow?: string;
   cycleLength?: string;
   bleedingDuration?: string;
+  menstrualComments?: string;
   painWithPeriods?: string;
   durationOfPain?: string[];
   interMenstrualBleeding?: string;
   postCoitalBleeding?: string;
+  coitalHistory?: string;
   micturition?: string;
   micturitionComments?: string;
   bowels?: string;
-  bowelsComments?: string;
+  bowelComments?: string;
   recentWeightChange?: string;
   recentWeightChangeComments?: string;
   height?: string;
@@ -486,27 +492,32 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(normalizeYesNo(data.cervicalScreeningDone));
   if (data.cervicalScreeningType) store.cervicalScreeningType.set(data.cervicalScreeningType);
   if (data.cervicalScreeningLastDate) {
-    const screeningDate = dayjs(data.cervicalScreeningLastDate);
-    if (screeningDate.isValid()) {
-      store.cervicalScreeningLastDate.set(screeningDate.toDate());
+    // If it's a full date, extract the year. If it's just a year, keep it.
+    const val = data.cervicalScreeningLastDate;
+    const yearMatch = val.match(/\d{4}/);
+    if (yearMatch) {
+      store.cervicalScreeningLastDate.set(yearMatch[0]);
     } else {
-      store.cervicalScreeningLastDate.set(new Date(data.cervicalScreeningLastDate));
+      store.cervicalScreeningLastDate.set(val);
     }
   }
+  if (data.cervicalScreeningComments) store.cervicalScreeningComments.set(data.cervicalScreeningComments);
   if (data.cervicalScreeningResult) store.cervicalScreeningResult.set(data.cervicalScreeningResult);
   if (data.menstrualPattern) store.menstrualPattern.set(data.menstrualPattern);
   if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
   if (data.flow) store.flow.set(data.flow);
   if (data.cycleLength) store.cycleLength.set(data.cycleLength);
   if (data.bleedingDuration || (data as any).bleedingAge) store.bleedingDuration.set(data.bleedingDuration || (data as any).bleedingAge);
+  if (data.menstrualComments) store.menstrualComments.set(data.menstrualComments);
   if (data.painWithPeriods) store.painWithPeriods.set(normalizeYesNo(data.painWithPeriods));
   if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
   if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding.toLowerCase());
   if (data.postCoitalBleeding) store.postCoitalBleeding.set(data.postCoitalBleeding.toLowerCase());
+  if (data.coitalHistory) store.coitalHistory.set(data.coitalHistory);
   if (data.micturition) store.micturition.set(data.micturition);
   if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
   if (data.bowels) store.bowels.set(data.bowels);
-  if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
+  if (data.bowelComments) store.bowelsComments.set(data.bowelComments);
   if (data.recentWeightChange) store.recentWeightChange.set(data.recentWeightChange);
   if (data.recentWeightChangeComments) store.recentWeightChangeComments.set(data.recentWeightChangeComments);
 

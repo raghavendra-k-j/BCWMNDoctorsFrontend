@@ -14,7 +14,7 @@ import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
 import type { QueuedPrescription } from '../types'
-import { DurationUnit } from '@/domain/common/models/gyanerecord'
+import { DurationUnit, RouteOfAdministration, MedicineTiming, PrescriptionFrequency } from '@/domain/common/models/gyanerecord'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
@@ -46,9 +46,10 @@ Return ONLY a valid JSON object with EXACTLY these fields:
 - contentMismatch: boolean
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
-- medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
-- frequency: one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"] or ""
-- duration: string e.g. "5 days" or ""
+- routeOfAdministration: one of [${RouteOfAdministration.getValues().join(",")}] or ""
+- medIntakeTiming: one of [${MedicineTiming.getValues().join(",")}] or ""
+- frequency: one of [${PrescriptionFrequency.getValues().join(",")}] or ""
+- duration: string e.g. "5 Day/s" or ""
 - instructions: string or ""
 
 Example: {"noVoiceDetected": false, "contentMismatch": false, "medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
@@ -58,7 +59,7 @@ IMPORTANT: Return ONLY the JSON object.`
 export function generateMultiPrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "noVoiceDetected": false, "contentMismatch": false, "prescriptions": [...] }.
 
-Each object must have: medName, dose, medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
+Each object must have: medName, dose, routeOfAdministration (one of [${RouteOfAdministration.getValues().join(",")}]), medIntakeTiming (one of [${MedicineTiming.getValues().join(",")}]), frequency (one of [${PrescriptionFrequency.getValues().join(",")}]), duration, instructions.
 
 Return ONLY raw JSON. No markdown, no explanation.`
 }
@@ -101,8 +102,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     }
 
     const parseDuration = (duration: string) => {
-        const units = DurationUnit.getValues().join('|')
-        return duration?.match(new RegExp(`^([\\d.]+)\\s*(${units})$`, 'i'))
+        return duration?.trim().match(/^([\d.]+)\s*(.*)$/i)
     }
     const setFormFromEntry = (e: QueuedPrescription) => {
         const f = store.prescriptionModalFields
@@ -110,6 +110,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         f.medIntakeTiming?.set(e.medIntakeTiming); f.frequency?.set(e.frequency)
         const p = parseDuration(e.duration)
         f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
+        f.routeOfAdministration?.set(e.routeOfAdministration || '')
         f.instructions?.set(e.instructions)
     }
 
@@ -136,19 +137,24 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (!items.length) { setQueueError('Voice capture could not detect any medicine names.'); return }
         setQueueError(null)
         const normalizeTiming = (timing: string) => {
-            const v = (timing || "").trim().toLowerCase();
-            if (!v) return "";
-            if (v.includes("before meal")) return "Before Meal";
-            if (v.includes("after meal")) return "After Meal";
-            if (v.includes("with meal")) return "With Meal";
-            if (v.includes("empty")) return "Empty Stomach";
-            if (v.includes("anytime") || v.includes("any time")) return "Anytime";
-            return timing;
+            return MedicineTiming.getValueFromPartialMatch(timing) || timing;
         };
         pushBatchToQueue(items.map(d => ({
             medName: String(d.medName).trim(), dose: String(d.dose ?? '').trim(),
-            medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()), frequency: String(d.frequency ?? '').trim(),
-            duration: String(d.duration ?? '').trim(), instructions: String(d.instructions ?? '').trim(),
+            medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()),
+            frequency: PrescriptionFrequency.getValueFromPartialMatch(String(d.frequency ?? '').trim()) || String(d.frequency ?? '').trim(),
+            duration: (() => {
+                const durStr = String(d.duration ?? '').trim();
+                const p = parseDuration(durStr);
+                if (p) {
+                    const val = p[1];
+                    const unit = store.normalizeDurationUnit(p[2]);
+                    return `${val} ${unit}`;
+                }
+                return durStr;
+            })(),
+            routeOfAdministration: RouteOfAdministration.getValueFromPartialMatch(String(d.routeOfAdministration ?? '').trim()) || String(d.routeOfAdministration ?? '').trim(),
+            instructions: String(d.instructions ?? '').trim(),
             source: 'voice' as const,
         })))
     }
@@ -159,17 +165,11 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (d.medName) f.medicineName?.set(d.medName)
         if (d.dose) f.dose?.set(d.dose)
         if (d.medIntakeTiming) {
-            const v = String(d.medIntakeTiming ?? '');
-            const normalized =
-                v.toLowerCase().includes("before meal") ? "Before Meal" :
-                    v.toLowerCase().includes("after meal") ? "After Meal" :
-                        v.toLowerCase().includes("with meal") ? "With Meal" :
-                            v.toLowerCase().includes("empty") ? "Empty Stomach" :
-                                v.toLowerCase().includes("any") ? "Anytime" : v;
-            f.medIntakeTiming?.set(normalized);
+            f.medIntakeTiming?.set(MedicineTiming.getValueFromPartialMatch(String(d.medIntakeTiming ?? '')) || String(d.medIntakeTiming ?? ''));
         }
-        if (d.frequency) f.frequency?.set(d.frequency)
+        if (d.frequency) f.frequency?.set(PrescriptionFrequency.getValueFromPartialMatch(String(d.frequency ?? '')) || String(d.frequency ?? ''))
         if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value)) }
+        if (d.routeOfAdministration) f.routeOfAdministration?.set(RouteOfAdministration.getValueFromPartialMatch(String(d.routeOfAdministration ?? '')) || String(d.routeOfAdministration ?? ''))
         if (d.instructions) f.instructions?.set(d.instructions)
     }
 
@@ -177,7 +177,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         const f = store.prescriptionModalFields
         const medName = f.medicineName?.value?.trim(); if (!medName) return null
         const dv = f.durationValue?.value?.trim() ?? '', du = f.durationUnit?.value?.trim() ?? DurationUnit.DAYS.value
-        return { medName, dose: f.dose?.value ?? '', medIntakeTiming: f.medIntakeTiming?.value ?? '', frequency: f.frequency?.value ?? '', duration: dv ? `${dv} ${du}` : '', instructions: f.instructions?.value ?? '', source: 'manual' }
+        return { medName, dose: f.dose?.value ?? '', medIntakeTiming: f.medIntakeTiming?.value ?? '', frequency: f.frequency?.value ?? '', duration: dv ? `${dv} ${du}` : '', routeOfAdministration: f.routeOfAdministration?.value ?? '', instructions: f.instructions?.value ?? '', source: 'manual' }
     }
 
     const handleManualAdd = () => {
@@ -222,6 +222,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                 const f = store.prescriptionModalFields; const p = parseDuration(e.duration)
                 f.medicineName?.set(e.medName); f.dose?.set(e.dose); f.medIntakeTiming?.set(e.medIntakeTiming)
                 f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(store.normalizeDurationUnit(p?.[2] ?? DurationUnit.DAYS.value))
+                f.routeOfAdministration?.set(e.routeOfAdministration || '')
                 f.instructions?.set(e.instructions)
                 await store.savePrescriptionModalData(null, true)
             }

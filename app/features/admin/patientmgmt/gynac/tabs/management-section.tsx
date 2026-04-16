@@ -72,9 +72,11 @@ export function ManagementSection() {
     return (
         <div className="space-y-6">
             <DiagnosisView />
-            <InvestigationsView />
-            <PrescriptionSection store={store.prescriptionStore} patientId={store.currentPatientId} />
-            <FollowUpView />
+            <fieldset disabled={store.isReadOnly} className="contents">
+                <InvestigationsView />
+                <PrescriptionSection store={store.prescriptionStore} patientId={store.currentPatientId} />
+                <FollowUpView />
+            </fieldset>
         </div>
     );
 }

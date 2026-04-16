@@ -28,7 +28,7 @@ export function GenericFilterPopover({
     // Sync when opened
     useEffect(() => {
         if (open) {
-            setSelectedStatus([...store.statusFilters]);
+            setSelectedStatus([...(store.statusFilters || [])]);
             setFromDate(store.fromDate || "");
             setToDate(store.toDate || "");
         }
@@ -49,7 +49,7 @@ export function GenericFilterPopover({
         setOpen(false);
     };
 
-    const activeFiltersCount = (store.fromDate || store.toDate ? 1 : 0) + (store.statusFilters.length);
+    const activeFiltersCount = (store.fromDate || store.toDate ? 1 : 0) + (store.statusFilters?.length || 0);
 
     return (
         <FilterCard

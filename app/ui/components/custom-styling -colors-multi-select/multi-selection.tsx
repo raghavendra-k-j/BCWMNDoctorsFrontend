@@ -35,6 +35,13 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
         ref
     ) => {
         const [open, setOpen] = React.useState(false)
+        const [pendingValue, setPendingValue] = React.useState<string[]>(value)
+
+        React.useEffect(() => {
+            if (open) {
+                setPendingValue(value)
+            }
+        }, [open, value])
 
         const handleUnselect = (item: string) => {
             onValueChange(value.filter((i) => i !== item))
@@ -42,20 +49,20 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
 
         const handleSelectAll = (checked: boolean) => {
             if (checked) {
-                onValueChange([...options])
+                setPendingValue([...options])
             } else {
-                onValueChange([])
+                setPendingValue([])
             }
         }
 
         const toggleOption = (option: string) => {
-            const newValue = value.includes(option)
-                ? value.filter((v) => v !== option)
-                : [...value, option]
-            onValueChange(newValue)
+            const newValue = pendingValue.includes(option)
+                ? pendingValue.filter((v) => v !== option)
+                : [...pendingValue, option]
+            setPendingValue(newValue)
         }
 
-        const isAllSelected = options.length > 0 && value.length === options.length
+        const isAllSelected = options.length > 0 && pendingValue.length === options.length
 
         return (
             <Popover open={open} onOpenChange={setOpen}>
@@ -77,7 +84,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             focus:ring-2
                             focus:ring-(--input-ring-color)
                             focus:ring-offset-(--input-ring-offset-color)
-                            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
+                            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled) disabled:pointer-events-none
                             min-h-10 text-left font-normal h-auto transition-colors cursor-pointer`,
                             className
                         )}
@@ -156,7 +163,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                     <ScrollArea className="h-[200px]">
                         <div className="p-2">
                             {options.map((option) => {
-                                const isSelected = value.includes(option);
+                                const isSelected = pendingValue.includes(option);
                                 return (
                                     <div
                                         key={option}
@@ -198,7 +205,10 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             variant="ghost"
                             size="sm"
                             className="flex-1 px-2"
-                            onClick={() => onValueChange([])}
+                            onClick={() => {
+                                setPendingValue([])
+                                onValueChange([])
+                            }}
                         >
                             Clear
                         </Button>
@@ -206,10 +216,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             variant="ghost"
                             size="sm"
                             className="flex-1 px-2 text-muted-foreground"
-                            onClick={() => {
-                                onValueChange([])
-                                setOpen(false)
-                            }}
+                            onClick={() => setOpen(false)}
                         >
                             Close
                         </Button>
@@ -217,7 +224,10 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             variant="default"
                             size="sm"
                             className="flex-1 px-2"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                onValueChange(pendingValue)
+                                setOpen(false)
+                            }}
                         >
                             OK
                         </Button>

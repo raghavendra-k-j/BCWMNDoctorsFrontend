@@ -25,10 +25,6 @@ export const validateObstetricHistoryModal = (
         modalFields.yearField.validate();
         if (modalFields.yearField.error) setError(modalFields.yearField.error);
     }
-    if (modalFields.outcomeField) {
-        modalFields.outcomeField.validate();
-        if (modalFields.outcomeField.error) setError(modalFields.outcomeField.error);
-    }
     if (modalFields.gestationalAgeField) {
         modalFields.gestationalAgeField.validate();
         if (modalFields.gestationalAgeField.error) setError(modalFields.gestationalAgeField.error);
@@ -128,6 +124,16 @@ export const validateObstetricHistoryModal = (
                     hasMissingFields = true;
                     isValid = false;
                     continue;
+                }
+
+                // Validate outcome
+                if (fetus.outcome) {
+                    fetus.outcome.validate();
+                    if (fetus.outcome.error) {
+                        setError(fetus.outcome.error);
+                        isValid = false;
+                        hasMissingFields = true;
+                    }
                 }
 
                 // Validate weight

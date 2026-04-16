@@ -76,10 +76,12 @@ export function DiagnosisView() {
                         </SquareTabList>
 
                         <SquareTabContent value="current" className="p-4 bg-gray-50/50">
-                            <div className="space-y-4">
-                                <ReviewActiveDiagnosis />
-                                <CurrentDiagnosis />
-                            </div>
+                            <fieldset disabled={store.isReadOnly} className="contents space-y-4">
+                                <div className="space-y-4">
+                                    <ReviewActiveDiagnosis />
+                                    <CurrentDiagnosis />
+                                </div>
+                            </fieldset>
                         </SquareTabContent>
 
                         {previousDiagnosisData.length > 0 && (

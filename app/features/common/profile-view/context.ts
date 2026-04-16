@@ -20,6 +20,7 @@ export interface IPatientDetailsStore {
     enterEditMode: () => void;
     enterViewMode: () => void;
     updatePatientDetails: (details: PatientDetails) => void;
+    updateCurrentPregnancy: (pregnancy: any) => void;
     getObstetricSummary: () => ObstetricSummary | null;
     getDrugAllergiesSummary: () => string[] | null;
     refreshDrugAllergiesSummary: () => Promise<void>;

@@ -24,12 +24,13 @@ import { AlertTriangle, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
-import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, MODE_OF_TERMINATION_OPTIONS } from "../const/config";
-import { REMARKS_MAX_LENGTH, OTHER_COMPLICATIONS_MIN_LENGTH, OTHER_COMPLICATIONS_MAX_LENGTH } from "@/domain/common/const/obshistory";
+import { GestationalAgeInput } from "@/features/admin/patientmgmt/currentpregnancy/component/ga-input";
+import { normalizeGAForInput } from "@/features/admin/patientmgmt/currentpregnancy/component/ga-utils";
+import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, MODE_OF_TERMINATION_OPTIONS, TEAR_DETAILS_OPTIONS } from "../const/config";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
-import { errorToast, toast } from "@/ui/components/toast";
+import { errorToast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import { logger } from "@/core/utils/logger";
 import { MAX_70 } from "@/domain/common/const/textarea-const";
@@ -41,6 +42,9 @@ export function generateObstetricPrompt(knownComplications: string[] = []): stri
     : "";
 
   const conceptionOptions = Array.from(CONCEPTION_METHOD_OPTIONS).map(o => `"${o}"`).join(", ");
+  const tearOptions = Array.from(TEAR_DETAILS_OPTIONS).map(o => `"${o}"`).join(", ");
+  const deliveryOptions = Array.from(MODE_OF_DELIVERY_OPTIONS).map(o => `"${o}"`).join(", ");
+  const terminationOptions = Array.from(MODE_OF_TERMINATION_OPTIONS).map(o => `"${o}"`).join(", ");
 
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
 
@@ -50,7 +54,7 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
   - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
 - conceptionMethod: Mode of conception used (one of [${conceptionOptions}]). ONLY include if explicitly mentioned.
 - numberOfFetus: string (number, e.g., "1", "2", "3")
-- gestationalAge: string (e.g., "38 weeks", "40")
+- gestationalAge: string (e.g., "38 W 3 D", "40 W", "3 D")
 - complications: array of objects with:
   - name: string (e.g., "Gestational Diabetes"${complicationsHint})
   - isRisk: boolean (true if mentioned as a risk)
@@ -58,9 +62,10 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - remarks: string (any additional notes)
 - fetusDetails: array of objects (MUST have exactly numberOfFetus entries) with:
   - outcome: one of ["Live Birth", "Still birth", "IUD", "Neonatal Death", "Miscarriage", "Termination", "Others"]
-  - deliveryMode: HOW this baby was delivered (one of ["Normal", "Forceps", "Vacuum", "Sequential Instrumental Del", "Pre-term CS", "Pre-term Vaginal Del", "LSCS"])
+  - deliveryMode: HOW this baby was delivered or terminated (one of [${deliveryOptions}] OR [${terminationOptions}])
   - gender: one of ["male", "female", "other"]
   - weight: string (in grams, e.g., "3200")
+- tearDetails: Tear degree details (one of [${tearOptions}]). ONLY if mentioned.
 
 DICTATION PATTERNS:
 1. Sequential: "Number of fetus 2, baby 1 live birth normal delivery male 3200 grams, baby 2 live birth forceps female 2900 grams"
@@ -252,7 +257,7 @@ export function AddObstetricHistoryDrawer({
     }
 
     if (data.gestationalAge && store.modalFields.gestationalAgeField) {
-      store.modalFields.gestationalAgeField.set(data.gestationalAge);
+      store.modalFields.gestationalAgeField.set(normalizeGAForInput(data.gestationalAge));
     }
 
     if (data.complications && Array.isArray(data.complications)) {
@@ -284,6 +289,15 @@ export function AddObstetricHistoryDrawer({
       store.modalFields.remarksField.set(data.remarks);
     }
 
+    if (data.tearDetails && store.modalFields.tearDetailsField) {
+      const tearMatch = Array.from(TEAR_DETAILS_OPTIONS).find(
+        (option) => option.toLowerCase() === data.tearDetails.toLowerCase()
+      );
+      if (tearMatch) {
+        store.modalFields.tearDetailsField.set(tearMatch);
+      }
+    }
+
     if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
       setTimeout(() => {
         data.fetusDetails.forEach((fetusData: any, index: number) => {
@@ -293,9 +307,14 @@ export function AddObstetricHistoryDrawer({
               fetus.outcome.set(fetusData.outcome);
             }
             if (fetusData.deliveryMode) {
-              const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
+              let deliveryMatch: string | undefined = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
                 (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
               );
+              if (!deliveryMatch) {
+                deliveryMatch = Array.from(MODE_OF_TERMINATION_OPTIONS).find(
+                  (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
+                );
+              }
               if (deliveryMatch) {
                 fetus.deliveryMode.set(deliveryMatch);
               }
@@ -391,16 +410,12 @@ export function AddObstetricHistoryDrawer({
 
                   {store.modalFields.gestationalAgeField && (
                     <div className="col-span-4">
-                      <TextFormField
+                      <GestationalAgeInput
                         id="input-gestational-age"
                         label={t("fields.gestational_age.label")}
-                        placeholder={t("fields.gestational_age.placeholder")}
                         field={store.modalFields.gestationalAgeField}
                         disabled={store.modalSaveState.isLoading || isReadonly}
-                        inputFormatters={[
-                          digitsOnlyFormatter(),
-                          lengthLimitingFormatter(2)
-                        ]}
+                        readOnly={isReadonly}
                       />
                     </div>
                   )}
@@ -413,10 +428,25 @@ export function AddObstetricHistoryDrawer({
                         placeholder={t("fields.number_of_fetus.placeholder")}
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading || isReadonly}
+                        required={true}
                         inputFormatters={[
                           digitsOnlyFormatter(),
                           lengthLimitingFormatter(2)
                         ]}
+                      />
+                    </div>
+                  )}
+                  {store.modalFields.tearDetailsField && (
+                    <div className="col-span-4">
+                      <SelectFormField
+                        id="input-tear-details"
+                        label={t("fields.tear_details.label")}
+                        placeholder={t("fields.tear_details.placeholder")}
+                        field={store.modalFields.tearDetailsField}
+                        options={Array.from(TEAR_DETAILS_OPTIONS)}
+                        optionValue={(option: string) => option}
+                        optionLabel={(option: string) => option}
+                        disabled={store.modalSaveState.isLoading || isReadonly}
                       />
                     </div>
                   )}
@@ -465,19 +495,18 @@ export function AddObstetricHistoryDrawer({
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                       <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
-                                      <span className="text-sm font-semibold pl-[52px]">{t("drawer.fetus_details")}</span>
+                                    <span className="text-sm font-semibold pl-[52px]">{t("drawer.fetus_details")}</span>
                                   </AccordionTrigger>
                                 }
                                 content={t("actions.expand_collapse")}
                               />
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
-                                  <div className="col-span-1 text-xs font-semibold">#</div>
-                                  <div className="col-span-3 text-xs font-semibold">{t("fields.outcome.label")}</div>
-                                  <div className="col-span-3 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
+                                  <div className="text-xs font-semibold">{t("drawer.hash")}</div>
+                                  <div className="col-span-2 text-xs font-semibold">{t("fields.outcome.label")} <span className="text-red-500">*</span></div>
+                                  <div className="col-span-4 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
                                   <div className="col-span-2 text-xs font-semibold">{t("fields.baby_gender.label")}</div>
                                   <div className="col-span-3 text-xs font-semibold">{t("fields.baby_weight.label")}</div>
-
                                 </div>
 
                                 <div
@@ -491,7 +520,7 @@ export function AddObstetricHistoryDrawer({
                                             {index + 1}
                                           </div>
                                         </div>
-                                        <div className="col-span-3">
+                                        <div className="col-span-2">
                                           <SelectFormField
                                             id={`input-fetus-outcome-${index}`}
                                             placeholder={t("fields.outcome.placeholder")}
@@ -501,9 +530,10 @@ export function AddObstetricHistoryDrawer({
                                             optionLabel={(option: string) => option}
                                             disabled={store.modalSaveState.isLoading || !canFillRow(index)}
                                             label=""
+
                                           />
                                         </div>
-                                        <div className="col-span-3">
+                                        <div className="col-span-4">
                                           <SelectFormField
                                             id={`input-fetus-delivery-mode-${index}`}
                                             placeholder={t("fields.delivery_mode.placeholder")}
@@ -515,6 +545,8 @@ export function AddObstetricHistoryDrawer({
                                             label=""
                                           />
                                         </div>
+
+
 
                                         <div className="col-span-2">
                                           <SelectFormField

@@ -207,6 +207,7 @@ export class ObstetricHistoryStore {
             row.risks.value = this.formStore.modalFields.risksField?.value ?? "";
             row.conceptionMethod.value = this.formStore.modalFields.conceptionMethodField?.value ?? "";
             row.remarks.value = this.formStore.modalFields.remarksField?.value ?? "";
+            row.tearDetails.value = this.formStore.modalFields.tearDetailsField?.value ?? "";
 
             // Update originalApiData so re-opening edit modal works
             row.originalApiData = updatedApiData;
@@ -242,6 +243,7 @@ export class ObstetricHistoryStore {
               risks: new FieldState(this.formStore.modalFields.risksField?.value ?? ""),
               conceptionMethod: new FieldState(this.formStore.modalFields.conceptionMethodField?.value ?? ""),
               remarks: new FieldState(this.formStore.modalFields.remarksField?.value ?? ""),
+              tearDetails: new FieldState(this.formStore.modalFields.tearDetailsField?.value ?? ""),
               originalApiData: updatedApiData,
             });
 
@@ -282,6 +284,7 @@ export class ObstetricHistoryStore {
       risks: row.risks.value,
       conceptionMethod: row.conceptionMethod.value,
       remarks: row.remarks.value,
+      tearDetails: row.tearDetails.value,
     }));
   }
 
@@ -368,6 +371,7 @@ export class ObstetricHistoryStore {
           risks: new FieldState(item.risks ?? ""),
           conceptionMethod: new FieldState(item.conceptionMethod ?? ""),
           remarks: new FieldState(item.remarks ?? ""),
+          tearDetails: new FieldState(item.tearDetails ?? ""),
           originalApiData: item.originalApiData, // Preserve original API data
         }));
       } else {

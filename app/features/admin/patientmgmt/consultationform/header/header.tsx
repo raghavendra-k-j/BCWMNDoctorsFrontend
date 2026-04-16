@@ -84,7 +84,7 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                                         <PageCrumbSeparator />
 
                                         <PageCrumb
-                                            title={t("edit.visit")}
+                                            title={store.isReadOnly ? t("view.visit") : t("edit.visit")}
                                             variant="active"
                                             icon={FileText}
                                         />
@@ -95,10 +95,9 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                     </Observer>
                 </AdminTitleGroup>
 
-                {/* Pregnancy Data Display - Only show when form is open */}
                 <Observer>
                     {() => (
-                        store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
+                        store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} visitCategory={store.visitForm.visitCategory.value} /> : null
                     )}
                 </Observer>
 
@@ -107,10 +106,12 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                         if (store.isFormOpen) {
                             return (
                                 <AdminActionsGroup className="flex-wrap w-full sm:w-auto gap-2">
-                                    <RecordButton
-                                        prompt={generateConsultationFormPrompt}
-                                        onResult={(result) => handleConsultationTranscriptionResult(result, store)}
-                                    />
+                                    {!store.isReadOnly && (
+                                        <RecordButton
+                                            prompt={generateConsultationFormPrompt}
+                                            onResult={(result) => handleConsultationTranscriptionResult(result, store)}
+                                        />
+                                    )}
                                     <Button
                                         variant="outline"
                                         type="button"
@@ -120,18 +121,20 @@ export function ConsultationHeader({ onCancel, onAddNew }: ConsultationHeaderPro
                                         {t("cancel")}
                                     </Button>
 
-                                    <SaveButton
-                                        text={
-                                            store.submitState.isLoading
-                                                ? t("saving")
-                                                : store.isEditMode
-                                                    ? t("update.visit")
-                                                    : t("save.visit")
-                                        }
-                                        type="submit"
-                                        loading={store.submitState.isLoading}
-                                        disabled={store.submitState.isLoading}
-                                    />
+                                    {!store.isReadOnly && (
+                                        <SaveButton
+                                            text={
+                                                store.submitState.isLoading
+                                                    ? t("saving")
+                                                    : store.isEditMode
+                                                        ? t("update.visit")
+                                                        : t("save.visit")
+                                            }
+                                            type="submit"
+                                            loading={store.submitState.isLoading}
+                                            disabled={store.submitState.isLoading}
+                                        />
+                                    )}
                                 </AdminActionsGroup>
                             );
                         }

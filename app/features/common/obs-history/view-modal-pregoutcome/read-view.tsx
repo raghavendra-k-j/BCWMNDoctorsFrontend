@@ -61,7 +61,7 @@ export function ObstetricHistoryReadView({
     const fetusDetails = apiData.fetusDetails || [];
 
     const fetusColumns: ReadViewTableColumn<any>[] = [
-        { id: "index", header: "#", width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
+        { id: "index", header: t("drawer.hash"), width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
         {
             id: "outcome",
             header: t("fields.outcome.label"),
@@ -123,6 +123,9 @@ export function ObstetricHistoryReadView({
                             <DetailPanelItem label={t("fields.year.label")} value={row.pregnancyYear.value} />
                             <DetailPanelItem label={t("fields.conception.label")} value={row.conceptionMethod.value} />
                             <DetailPanelItem label={t("fields.gestational_age.label")} value={row.gestationalAge.value} />
+                            {apiData.tearDetails && (
+                                <DetailPanelItem label={t("fields.tear_details.label")} value={apiData.tearDetails} />
+                            )}
                         </div>
                     </div>
 
@@ -152,7 +155,7 @@ export function ObstetricHistoryReadView({
                                                                 <p className="font-semibold text-on-surface">{item.outCome || item.outcome || "-"}</p>
                                                             </div>
                                                             <div>
-                                                                <p className="text-secondary font-medium">{(item.outCome || item.outcome) === "Termination" ? "Termination Mode" : t("fields.delivery_mode.label")}</p>
+                                                                <p className="text-secondary font-medium">{(item.outCome || item.outcome) === "Termination" ? t("drawer.termination_mode") : t("fields.delivery_mode.label")}</p>
                                                                 <p className="font-semibold text-on-surface">{item.deliveryMode || "-"}</p>
                                                             </div>
                                                             <div>

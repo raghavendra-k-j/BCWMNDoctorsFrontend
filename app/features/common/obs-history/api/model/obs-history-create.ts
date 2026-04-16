@@ -15,7 +15,8 @@ export const ObstetricHistoryCreateReqSchema = z.object({
     babyWeight: z.string(),
     risks: z.union([z.string(), z.array(z.any())]),
     conceptionMethod: z.string().optional(),
-    remarks: z.string()
+    remarks: z.string(),
+    tearDetails: z.string().optional()
 });
 
 export type ObstetricHistoryCreateReq = z.infer<

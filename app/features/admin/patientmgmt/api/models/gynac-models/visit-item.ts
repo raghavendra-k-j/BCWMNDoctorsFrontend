@@ -15,6 +15,7 @@ export const VisitItemSchema = z.object({
     allowedCount: z.number().nullish(),
     visitCategory: z.string().nullish(),
     labs: z.array(z.string()).nullish(),
-    scans: z.array(z.string()).nullish()
+    scans: z.array(z.string()).nullish(),
+    visitTime: z.string().nullish()
 });
 export type VisitItem = z.infer<typeof VisitItemSchema>;

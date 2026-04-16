@@ -25,6 +25,7 @@ export {
   currencyFormatter,
   dateFormatter,
   customFormatter,
+  gestationalAgeFormatter,
 } from "./specialized-formatters"
 
 // Hook

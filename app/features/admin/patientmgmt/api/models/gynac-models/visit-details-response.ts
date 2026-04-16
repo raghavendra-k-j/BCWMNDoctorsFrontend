@@ -76,8 +76,8 @@ export const VisitDetailsResponseSchema = z.object({
         uterus: z.string().nullish(),
         adnexa: z.string().nullish()
     }).nullish(),
-
-    gynaecologyEntity: z.object({
+    // Updated to use the correct key (`gynaecologyDetails`) for proper data binding. 14/Apr/2026
+    gynaecologyDetails: z.object({
         gyneVisitId: z.coerce.number(),
         visitId: z.coerce.number(),
         presentComplaints: z.string().nullish(),
@@ -86,19 +86,22 @@ export const VisitDetailsResponseSchema = z.object({
         cervicalScreeningType: z.string().nullish(),
         cervicalScreeningDate: z.string().nullish(),
         cervicalScreeningResult: z.string().nullish(),
+        cervicalScreeningComments: z.string().nullish(),
         lmp: z.string().nullish(),
-        para: z.union([z.number(), z.string() ]).nullish(), // API number or string
+        para: z.union([z.number(), z.string()]).nullish(), // API number or string
         contraception: z.string().nullish(),
         menstrualPattern: z.string().nullish(),
         menarche: z.coerce.number().nullish(),
         flow: z.string().nullish(),
         cycleLength: z.string().nullish(),
-        bleedingDuration: z.coerce.number().nullish(),
+        bleedingDuration: z.string().nullish(),
         painWithPeriods: z.string().nullish(),
         painDuration: z.preprocess(toPainDurationArray, z.array(z.string()).nullish()).nullish(),
         menopauseAttainedYear: z.union([z.string(), z.number()]).transform(v => v.toString()).nullish(),
         interMenstrualSpotting: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
         postcoitalBleeding: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+        menstrualComments: z.string().nullish(),
+        coitalHistory: z.string().nullish(),
         micturition: z.preprocess(toStringArray, z.array(z.string()).nullish()).nullish(),
         bowels: z.string().nullish(),
         weightChanges: z.string().nullish(),
@@ -116,6 +119,7 @@ export const VisitDetailsResponseSchema = z.object({
         duration: z.string().nullish(),
         instructions: z.string().nullish(),
         medIntakeTiming: z.string().nullish(),
+        routeOfAdministration: z.string().nullish(),
         isCurrentMedication: z.boolean().nullish()
     })).nullish(),
 

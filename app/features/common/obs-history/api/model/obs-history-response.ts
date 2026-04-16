@@ -22,6 +22,7 @@ export type ObstetricHistoryItemProps = {
     creator?: any;
     updatedAt?: Date;
     updater?: any;
+    tearDetails?: string;
 };
 
 export class ObstetricHistoryItem {
@@ -44,6 +45,7 @@ export class ObstetricHistoryItem {
     public readonly creator?: any;
     public readonly updatedAt?: Date;
     public readonly updater?: any;
+    public readonly tearDetails?: string;
 
     constructor(props: ObstetricHistoryItemProps) {
         this.obstetricHistoryId = props.obstetricHistoryId;
@@ -65,6 +67,7 @@ export class ObstetricHistoryItem {
         this.creator = props.creator;
         this.updatedAt = props.updatedAt;
         this.updater = props.updater;
+        this.tearDetails = props.tearDetails;
     }
 
     static fromJson(json: JsonObject): ObstetricHistoryItem {
@@ -84,7 +87,8 @@ export class ObstetricHistoryItem {
             conceptionMethod: json.conceptionMethod as string,
             conceptionMode: json.conceptionMode as string,
             fetusCount: json.fetusCount as number,
-            fetusDetails: json.fetusDetails as any[]
+            fetusDetails: json.fetusDetails as any[],
+            tearDetails: json.tearDetails as string
         });
     }
 }

@@ -47,6 +47,17 @@ export const PREGNANCY_OUTCOME_OPTIONS = [
 ] as const;
 
 /**
+ * Tear Details options
+ */
+export const TEAR_DETAILS_OPTIONS = [
+  "3rd\u00B0 ",
+  "3A",
+  "3B",
+  "3C",
+  "4th\u00B0 "
+] as const;
+
+/**
  * Common Pregnancy Complications
  */
 export const PREGNANCY_COMPLICATIONS = [

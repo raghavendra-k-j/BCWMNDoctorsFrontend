@@ -21,25 +21,92 @@ import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
-import { formatInputDateString } from "@/core/utils/date-input-format";
+import dayjs from "dayjs";
 import {
     COMPLAINTS_MAX_LENGTH,
     COMMENTS_MAX_LENGTH
 } from "@/domain/common/const/addanc-const";
 import { MAX_15 } from "@/domain/common/const/textarea-const";
+import { Button } from "@/ui/components/button";
+import { Info, XCircle } from "lucide-react";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
+import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 
 export function HOPiFormContent() {
+    const store = usegyaneStore();
     return (
-        <>
+        <div className="flex flex-col gap-0">
+            {!store.isReadOnly && !store.isEdit && store.visitNumber.value !== "1" && (
+                <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => store.formStore.clearAll()}
+                    >
+                        <XCircle className="size-4" />
+                        Clear All Section Data
+                    </Button>
+                </div>
+            )}
             <VisitDetailsSection />
             <PresentComplaintSection />
             <CervicalScreeningSection />
             <MenstrualDetailsSection />
             <BleedingSection />
             <OtherDetailsSection />
-        </>
+        </div>
+    );
+}
+
+
+function ClearSectionButton({ onClick, label = "Clear Section" }: { onClick: () => void, label?: string }) {
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 gap-1.5"
+            onClick={onClick}
+        >
+            <XCircle className="size-3.5" />
+            <span className="text-[10px] font-bold uppercase ">{label}</span>
+        </Button>
+    );
+}
+
+function AutoFillSwitch({
+    checked,
+    onChange,
+    label = "Auto-fill from previous visit",
+    tooltipContent
+}: {
+    checked: boolean,
+    onChange: (val: boolean) => void,
+    label?: string,
+    tooltipContent?: string
+}) {
+    const uid = useId();
+    const checkboxId = `autofill-switch-${uid}`;
+
+    return (
+        <div className="flex items-center gap-2 px-3 py-1   border-primary-100 transition-colors ">
+            <CheckboxItem
+                id={checkboxId}
+                checked={checked}
+                onCheckedChange={onChange}
+                label={
+                    <span className="text-[10px] font-bold uppercase text-primary">
+                        {label}
+                    </span>
+                }
+            />
+            <TooltipView
+                trigger={<Info className="size-3 text-primary/60 cursor-help" />}
+                content={tooltipContent || "Fetch data from previous visit if available"}
+            />
+        </div>
     );
 }
 
@@ -63,8 +130,33 @@ function VisitDetailsSection() {
 
     return (
         <FormCardSection>
-            <FormSectionHeader>
+            <FormSectionHeader className="flex items-center justify-between w-full pr-4">
                 <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
+
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch
+                                        checked={store.formStore.hopiAutoFill}
+                                        onChange={(val) => store.formStore.toggleHopiAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+                        )}
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="@container/vd">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/vd:p-6">
@@ -185,6 +277,7 @@ function PresentComplaintSection() {
     return (
 
         <FormCardSection>
+
             <FormSectionContent className="@container/pc">
                 <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
                     <TextareaFormField
@@ -223,8 +316,31 @@ function CervicalScreeningSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch
+                                        checked={store.formStore.cervicalAutoFill}
+                                        onChange={(val) => store.formStore.toggleCervicalAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
+                        )}
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="@container/cs">
                 <Observer>
@@ -258,13 +374,13 @@ function CervicalScreeningSection() {
                                 )}
                                 {isDone && hasType && (
                                     <>
-                                        <DateFormField
+                                        <MenopauseYearField
                                             id="input-cervical-screening-date"
                                             className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
-                                            max={formatInputDateString(new Date())}
+                                            disableFutureYears
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
@@ -277,6 +393,20 @@ function CervicalScreeningSection() {
                                             optionLabel={(value: string) => CervicalScreeningResult.getLabel(value)}
                                             placeholder="Select result..."
                                         />
+                                        {store.formStore.cervicalScreeningResult.value === "Abnormal" && (
+                                            <div className="col-span-12">
+                                                <TextareaFormField
+                                                    id="input-cervical-cancer-screening"
+                                                    label={t("cervical.screening.cancer_screening")}
+                                                    field={store.formStore.cervicalScreeningComments}
+                                                    placeholder="Enter details..."
+                                                    rows={3}
+                                                    maxLength={500}
+                                                    showCharacterCount={true}
+                                                    inputFormatters={[lengthLimitingFormatter(500)]}
+                                                />
+                                            </div>
+                                        )}
                                     </>
                                 )}
                             </div>
@@ -296,8 +426,31 @@ function MenstrualDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch
+                                        checked={store.formStore.menstrualAutoFill}
+                                        onChange={(val) => store.formStore.toggleMenstrualAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
+                        )}
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="@container/md">
                 <div className="grid grid-cols-12 gap-4 p-4 @lg/md:p-6">
@@ -316,7 +469,7 @@ function MenstrualDetailsSection() {
                         {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showLmp = menstrualStatus === "Reproductive";
-                            const showMenopauseYear = menstrualStatus === "Post Menarche";
+                            const showMenopauseYear = menstrualStatus === "Post Menopausal";
                             const showParaAndContraception = showLmp || showMenopauseYear;
 
                             if (!showParaAndContraception) return null;
@@ -343,7 +496,7 @@ function MenstrualDetailsSection() {
                                     <TextFormField
                                         id="input-para"
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
+                                        className="col-span-6 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.para")}
                                         required
                                         field={store.formStore.para}
@@ -370,7 +523,7 @@ function MenstrualDetailsSection() {
                     <Observer>
                         {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
-                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menarche";
+                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menopausal";
 
                             if (!showMenstrualDetails) return null;
 
@@ -422,7 +575,7 @@ function MenstrualDetailsSection() {
                                         className="col-span-6 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.bleeding.duration")}
                                         required
-                                        inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                        inputFormatters={[alphanumericFormatter(), lengthLimitingFormatter(15)]}
                                         field={store.formStore.bleedingDuration}
                                         placeholder="Days of bleeding"
 
@@ -458,6 +611,18 @@ function MenstrualDetailsSection() {
                             );
                         }}
                     </Observer>
+
+                    <TextareaFormField
+                        id="input-menstrual-comments"
+                        className="col-span-12"
+                        label={t("menstrual.details.comments")}
+                        field={store.formStore.menstrualComments}
+                        placeholder="Enter menstrual details..."
+                        rows={3}
+                        maxLength={500}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(500)]}
+                    />
                 </div>
             </FormSectionContent>
         </FormCardSection>
@@ -473,7 +638,7 @@ function BleedingSection() {
         <Observer>
             {() => {
                 const menstrualStatus = store.formStore.menstrualStatus.value;
-                const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menopausal";
 
                 if (!showBleedingSection) return null;
 
@@ -522,7 +687,6 @@ function BleedingSection() {
                                         )}
                                     </Observer>
                                 </div>
-
                             </div>
                         </FormSectionContent>
                     </FormCardSection>
@@ -532,7 +696,7 @@ function BleedingSection() {
     );
 }
 
-// ─── Other Details ────────────────────────────────────────────────────────────
+
 function OtherDetailsSection() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -540,75 +704,115 @@ function OtherDetailsSection() {
     return (
         <FormCardSection>
             <FormSectionSeparator />
-            <FormSectionHeader>
+            <FormSectionHeader className="flex justify-between items-center w-full pr-4">
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
+                {!store.isReadOnly && store.visitNumber.value !== "1" && (
+                    <div className="flex items-center gap-2">
+                        <Observer>
+                            {() => {
+                                const hasPrev = !!store.previousVisitData;
+                                const isEdit = store.isEdit;
+                                return !isEdit && hasPrev ? (
+                                    <AutoFillSwitch
+                                        checked={store.formStore.otherAutoFill}
+                                        onChange={(val) => store.formStore.toggleOtherAutoFill(val)}
+                                        tooltipContent={store.previousVisitData?.visitHeaderEntity?.visitDate
+                                            ? `Fetch data from visit on ${dayjs(store.previousVisitData.visitHeaderEntity.visitDate).format("DD/MM/YYYY")}`
+                                            : undefined}
+                                    />
+                                ) : null;
+                            }}
+                        </Observer>
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
+                        )}
+                    </div>
+                )}
             </FormSectionHeader>
             <FormSectionContent className="p-6">
                 <div className="grid grid-cols-12 gap-6">
-                    <MultiSelectFormField
-                        id="input-micturition"
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        label={t("other.details.micturition.label")}
-                        field={store.formStore.micturition}
-                        options={MicturitionStatus.getValues()}
-                        maxDisplay={MicturitionStatus.getValues().length}
-                        placeholder="Select..."
-                    />
-                    <SelectFormField
-                        id="input-bowels"
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        label={t("other.details.bowels.label")}
-                        field={store.formStore.bowels}
-                        options={BowelsStatus.getValues()}
-                        optionValue={(value: string) => value}
-                        optionLabel={(value: string) => BowelsStatus.getLabel(value)}
-                        placeholder="Select..."
-                    />
-                    <SelectFormField
-                        id="input-recent-weight-change"
-                        label={t("other.details.weight.change.recent")}
-                        field={store.formStore.recentWeightChange}
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        options={RecentWeightChange.getValues()}
-                        optionValue={(value: string) => value}
-                        optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
-                        placeholder="Select..."
-                    />
-                    <TextareaFormField
-                        id="input-micturition-comments"
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        label={t("other.details.micturition.comments")}
-                        field={store.formStore.micturitionComments}
-                        placeholder="Additional comments..."
-                        rows={5}
-                        maxLength={COMMENTS_MAX_LENGTH}
-                        showCharacterCount={true}
-                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
-                    />
+                    {/* Row 1 Column 1: Micturition */}
+                    <div className="col-span-6 flex flex-col gap-6">
+                        <MultiSelectFormField
+                            id="input-micturition"
+                            label={t("other.details.micturition.label")}
+                            field={store.formStore.micturition}
+                            options={MicturitionStatus.getValues()}
+                            maxDisplay={MicturitionStatus.getValues().length}
+                            placeholder="Select..."
+                        />
+                        <TextareaFormField
+                            id="input-micturition-comments"
+                            label={t("other.details.micturition.comments")}
+                            field={store.formStore.micturitionComments}
+                            placeholder="Additional comments..."
+                            rows={5}
+                            maxLength={COMMENTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
+                        />
+                    </div>
 
-                    <TextareaFormField
-                        id="input-bowels-comments"
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        label={t("other.details.bowels.comments")}
-                        field={store.formStore.bowelsComments}
-                        placeholder="Additional comments..."
-                        rows={5}
-                        maxLength={COMMENTS_MAX_LENGTH}
-                        showCharacterCount={true}
-                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
-                    />
+                    {/* Row 1 Column 2: Bowels */}
+                    <div className="col-span-6 flex flex-col gap-6">
+                        <SelectFormField
+                            id="input-bowels"
+                            label={t("other.details.bowels.label")}
+                            field={store.formStore.bowels}
+                            options={BowelsStatus.getValues()}
+                            optionValue={(value: string) => value}
+                            optionLabel={(value: string) => BowelsStatus.getLabel(value)}
+                            placeholder="Select..."
+                        />
+                        <TextareaFormField
+                            id="input-bowels-comments"
+                            label={t("other.details.bowels.comments")}
+                            field={store.formStore.bowelsComments}
+                            placeholder="Additional comments..."
+                            rows={5}
+                            maxLength={COMMENTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
+                        />
+                    </div>
 
-                    <TextareaFormField
-                        id="v-wcc"
-                        className="col-span-4 md:col-span-4 xl:col-span-4"
-                        label={t("other.details.weight.change.comments")}
-                        field={store.formStore.recentWeightChangeComments}
-                        placeholder="Enter details..."
-                        rows={5}
-                        maxLength={COMMENTS_MAX_LENGTH}
-                        showCharacterCount={true}
-                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
-                    />
+                    {/* Row 2 Column 1: Recent Weight Change */}
+                    <div className="col-span-6 flex flex-col gap-6">
+                        <SelectFormField
+                            id="input-recent-weight-change"
+                            label={t("other.details.weight.change.recent")}
+                            field={store.formStore.recentWeightChange}
+                            options={RecentWeightChange.getValues()}
+                            optionValue={(value: string) => value}
+                            optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
+                            placeholder="Select..."
+                        />
+                        <TextareaFormField
+                            id="v-wcc"
+                            label={t("other.details.weight.change.comments")}
+                            field={store.formStore.recentWeightChangeComments}
+                            placeholder="Enter details..."
+                            rows={5}
+                            maxLength={COMMENTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
+                        />
+                    </div>
+
+                    {/* Row 2 Column 2: Coital History */}
+                    <div className="col-span-6 flex flex-col gap-6">
+                        <TextareaFormField
+                            id="input-coital-history"
+                            label={t("menstrual.details.coital.history")}
+                            field={store.formStore.coitalHistory}
+                            placeholder="Enter coital history..."
+                            rows={9}
+                            maxLength={500}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(500)]}
+                        />
+                    </div>
                 </div>
             </FormSectionContent>
         </FormCardSection>

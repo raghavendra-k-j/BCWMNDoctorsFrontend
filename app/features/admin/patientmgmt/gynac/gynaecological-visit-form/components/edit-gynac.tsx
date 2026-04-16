@@ -187,7 +187,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
           return (
             <AddEditHeader
-              mode='edit'
+              mode={store.isReadOnly ? 'view' : 'edit'}
               patientId={patientId || ''}
               onSubmit={handleSubmit}
               formId='gynac-edit-form'
@@ -196,6 +196,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               isLoading={store.submitState.isLoading}
               recordingController={recordingController}
+              isReadOnly={store.isReadOnly}
               headerActions={
                 <Observer>
                   {() =>

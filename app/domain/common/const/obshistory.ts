@@ -10,13 +10,13 @@ export const MAX_LIVING_CHILDREN = 20;
 export const HIGH_METRIC_WARNING_THRESHOLD = 9; // Show a warning if metric is unusually high
 
 
-export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 20; // Lower bound for recording
+export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 1; // Lower bound for recording
 export const MIN_TERM_GESTATIONAL_AGE_WEEKS = 37;
 export const FULL_TERM_START_WEEKS = 39;
 export const FULL_TERM_END_WEEKS = 40;
 export const LATE_TERM_WEEKS = 41;
 export const POST_TERM_WEEKS = 42;
-export const MAX_GESTATIONAL_AGE_WEEKS = 45; // Medically implausible beyond this
+export const MAX_GESTATIONAL_AGE_WEEKS = 42; // Medically implausible beyond this
 
 
 export const MIN_VIABLE_BIRTH_WEIGHT_GRAMS = 300; // Below viability threshold
@@ -37,7 +37,7 @@ export const MIN_PREGNANCY_YEAR = 1900;
 export const MAX_YEARS_IN_FUTURE = 1; // Allow current year + 1 for edge cases
 
 // Text Field Limits
-export const OUTCOME_MIN_LENGTH = 2;
+export const OUTCOME_MIN_LENGTH = 1;
 export const OUTCOME_MAX_LENGTH = 2000;
 export const GESTATIONAL_AGE_TEXT_MAX_LENGTH = 20; // e.g., "38 weeks 3 days"
 export const DELIVERY_MODE_MAX_LENGTH = 100;
@@ -53,3 +53,6 @@ export const OTHER_COMPLICATIONS_MAX_LENGTH = 70;
 // Plan of Management free-text input
 export const PLAN_OF_MANAGEMENT_MIN_LENGTH = 2;
 export const PLAN_OF_MANAGEMENT_MAX_LENGTH = 100;
+
+export const BABY_WEIGHT_MIN_GRAMS = 0;
+

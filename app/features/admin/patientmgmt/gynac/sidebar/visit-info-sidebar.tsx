@@ -33,7 +33,7 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
 
     const header = data.visitHeaderEntity;
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
 
     return (
         <div className="flex flex-col gap-3 py-4">
@@ -93,7 +93,7 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 // Cervical Cancer Screening Section
 function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
     const screeningDone = gynae?.cervicalScreeningDone === "Yes";
     const hasScreeningType = !!gynae?.cervicalScreeningType;
 
@@ -134,12 +134,12 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
 // Menstrual Details Section
 function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
     const menstrualStatus = gynae?.menstrualStatus;
 
     // Determine which fields to show based on menstrual status
     const isReproductive = menstrualStatus === "Reproductive";
-    const isPostMenarche = menstrualStatus === "Post Menarche";
+    const isPostMenarche = menstrualStatus === "Post Menopausal";
     const showMenstrualDetails = isReproductive || isPostMenarche;
     const showParaContraception = isReproductive || isPostMenarche;
 
@@ -151,7 +151,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 value={menstrualStatus || "-"}
             />
 
-            {/* Show detailed patterns only for Reproductive or post Menarche */}
+            {/* Show detailed patterns only for Reproductive or Post Menopausal */}
             {showMenstrualDetails && (
                 <>
                     <div className="grid grid-cols-2 gap-3">
@@ -214,7 +214,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 />
             )}
 
-            {/* Para and Contraception for Reproductive or post Menarche */}
+            {/* Para and Contraception for Reproductive or Post Menopausal */}
             {showParaContraception && (
                 <div className="grid grid-cols-2 gap-3">
                     <VISDataItem
@@ -228,7 +228,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 </div>
             )}
 
-            {/* Menopause Year only for post Menarche */}
+            {/* Menopause Year only for Post Menopausal */}
             {isPostMenarche && (
                 <VISDataItem
                     label={t("menstrual.details.menopause.year")}
@@ -242,7 +242,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
 // Other Details Section
 function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const { t } = useTranslation(gynecologyNamespace);
-    const gynae = data.gynaecologyEntity;
+    const gynae = data.gynaecologyDetails;
 
     return (
         <div className="flex flex-col gap-3 py-4">
@@ -320,13 +320,13 @@ function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
 
 //PrescriptionSection
 function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
-    const { t } = useTranslation(gynecologyNamespace);
+    const { t } = useTranslation(visitHistoryNamespace);
     const prescriptions = data.prescriptionDetailsEntities || [];
 
     if (prescriptions.length === 0) {
         return (
             <div className="flex flex-col gap-3 py-4">
-                <VISDataItem label={t("management.prescriptions.medicine_name")} value="-" />
+                <VISDataItem label={t("medicine.name")} value="-" />
             </div>
         );
     }
@@ -340,7 +340,7 @@ function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("management.prescriptions.medicine_name")}
+                label={t("medicine.name")}
                 value={allMeds}
             />
         </div>

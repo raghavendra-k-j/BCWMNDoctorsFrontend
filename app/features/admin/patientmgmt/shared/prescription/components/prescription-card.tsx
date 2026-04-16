@@ -1,6 +1,7 @@
 import { SquarePen, Trash2, Mic } from 'lucide-react'
 import { TruncatedCell } from '@/features/shared/components/datatable/tablemodal'
 import { TooltipView } from '@/ui/components/tooltip/tooltip'
+import { OverflowText } from '@/ui/components/overflow-text/overflow-text'
 import type { QueuedPrescription } from '../types'
 
 const ACCENT_PALETTE = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6']
@@ -33,6 +34,7 @@ export function PrescriptionCard({
 
     const attributeData = [
         { label: 'Dose', icon: '💊', value: entry.dose },
+        { label: 'Route', icon: '📍', value: entry.routeOfAdministration },
         { label: 'Timing', icon: getTimingIcon(entry.medIntakeTiming), value: entry.medIntakeTiming },
         { label: 'Freq', icon: '🔄', value: entry.frequency },
         { label: 'Dur', icon: '📅', value: entry.duration },
@@ -76,11 +78,13 @@ export function PrescriptionCard({
                 {/* Main content */}
                 <div className="flex-1 min-w-0 px-3 py-2">
 
-                    {/* Medicine name */}
-                    <div className="flex items-center gap-2 mb-1.5">
-                        <p className="text-sm font-semibold text-slate-900 truncate flex-1">
-                            {entry.medName}
-                        </p>
+                    <div className="flex items-center gap-2 mb-1.5 overflow-hidden">
+                        <div className="flex-1 min-w-0">
+                            <OverflowText 
+                                text={entry.medName} 
+                                className="text-sm font-semibold text-slate-900" 
+                            />
+                        </div>
                         {isActiveEdit && (
                             <span className="inline-flex text-[8px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded flex-shrink-0">
                                 Editing

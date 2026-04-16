@@ -33,7 +33,7 @@ export class VisitFormStore {
     planOfManagement!: FieldState<string>;
     doctorNotes!: FieldState<string>;
     visibleToPatient!: FieldState<boolean>;
-    prescriptions!: FieldState<string>; 
+    prescriptions!: FieldState<string>;
     consultationMode!: FieldState<string | null>;
     branch!: FieldState<number | null>;
     branchName!: FieldState<string>;
@@ -164,12 +164,10 @@ export class VisitFormStore {
 
     reset() {
         this.visitNumber.set("");
-
         // Reset to current time
         const now = new Date();
         this.visitDate.set(now);
         this.visitTime.set(dayjs(now).format("hh:mm A"));
-
         this.visitType.set("");
         this.visitCategory.set("");
         this.status.set("");
@@ -184,8 +182,6 @@ export class VisitFormStore {
         this.doctorNotes.set("");
         this.visibleToPatient.set(false);
         this.consultationMode.set("Online");
-        // branch reset in top-level store
-
         // Clear errors after resetting values so they don't show by default
         this.visitType.clearError();
         this.visitCategory.clearError();

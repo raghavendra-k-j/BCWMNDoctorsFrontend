@@ -1,3 +1,4 @@
+
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { VisitInfoSidebar } from "../../sidebar/visit-info-sidebar";

@@ -1,7 +1,7 @@
 //#region Imports
-import { PageCrumb, PageCrumbSeparator, PageTitle } from "@/features/common/app-layout";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { PageCrumb, PageCrumbSeparator, PageTitle } from "@/features/common/app-layout";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { useRecordingAwareTabSwitch, type RecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
@@ -20,11 +20,13 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
 import dayjs from "dayjs";
 import { Activity, AlertCircle, Calendar, ClipboardList, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { formatDateShort, formatTimeFromString } from "@/core/utils/date-fmt";
 import { observer, Observer } from "mobx-react-lite";
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 
+import { cn } from "@/ui/utils/cn";
 import "../details/styles.css";
 
 import { useSessionStore } from "@/features/session/context";
@@ -106,10 +108,10 @@ function VisitDetailsDisplay() {
         {() => store.formStore.visitDate.value ? (
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md whitespace-nowrap">
             <span className="text-blue-700">
-              {dayjs(store.formStore.visitDate.value).format('DD/MM/YYYY')}
+              {formatDateShort(store.formStore.visitDate.value)}
             </span>
             <span className="text-orange-700">
-              {dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}
+              {formatTimeFromString(store.formStore.visitTime.value)}
             </span>
           </div>
         ) : null}
@@ -124,12 +126,14 @@ function AddEditBreadcrumbs({
   mode,
   patientId,
   to,
-  onBackClick
+  onBackClick,
+  isReadOnly
 }: {
   mode: "add" | "edit" | "view";
   patientId: string;
   to?: string;
   onBackClick?: () => void;
+  isReadOnly?: boolean;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   return (
@@ -144,7 +148,7 @@ function AddEditBreadcrumbs({
         />
         <PageCrumbSeparator />
         <PageCrumb
-          title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
+          title={isReadOnly ? t("actions.view") : (mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view"))}
           variant="active"
           icon={Calendar}
         />
@@ -167,6 +171,7 @@ function AddEditTabs({
   managementContent,
   error,
   recordingController,
+  isReadOnly
 }: {
   activeTab: string;
   setActiveTab: (val: string) => void;
@@ -177,6 +182,7 @@ function AddEditTabs({
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
+  isReadOnly?: boolean;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   const store = usegyaneStore();
@@ -216,25 +222,30 @@ function AddEditTabs({
 
         <SquareTabContent value="hopi" className="mt-0">
           <div className="h-[calc(100vh-180px)] overflow-hidden">
-            <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
-              {hopiContent}
+            <form id={formId} onSubmit={onSubmit} className={cn("h-full flex flex-col", isReadOnly && "opacity-90")}>
+              <fieldset disabled={isReadOnly} className="contents">
+                {hopiContent}
+              </fieldset>
             </form>
           </div>
         </SquareTabContent>
 
         <SquareTabContent value="medical-history" className="mt-0">
-          <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
-            <MedicalHistoryView
-              dataStore={store.medicalHistoryStore}
-              recordingController={recordingController}
-            />
+          <form id={formId} onSubmit={onSubmit} className={cn("h-[calc(100vh-180px)] overflow-hidden flex flex-col", isReadOnly)}>
+            <div className="contents">
+              <MedicalHistoryView
+                dataStore={store.medicalHistoryStore}
+              />
+            </div>
           </form>
         </SquareTabContent>
 
         <SquareTabContent value="examination" className="mt-0">
           <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-            <form id={formId} onSubmit={onSubmit} className="space-y-8">
-              {examinationContent}
+            <form id={formId} onSubmit={onSubmit} className={cn("space-y-8", isReadOnly && "opacity-90")}>
+              <fieldset disabled={isReadOnly} className="contents">
+                {examinationContent}
+              </fieldset>
             </form>
           </div>
         </SquareTabContent>
@@ -248,7 +259,7 @@ function AddEditTabs({
                 </div>
               </div>
             ) : (
-              <div className="p-6">
+              <div className={cn("p-6", isReadOnly && "opacity-90")}>
                 <form id={formId} onSubmit={onSubmit} className="space-y-8">
                   {managementContent}
                 </form>
@@ -278,6 +289,7 @@ interface AddEditHeaderProps {
   managementContent?: ReactNode;
   error?: ReactNode;
   recordingController: RecordingNavigationController;
+  isReadOnly?: boolean;
 }
 
 // Main header component for add/edit visit pages
@@ -296,12 +308,18 @@ export function AddEditHeader({
   managementContent,
   error,
   recordingController,
+  isReadOnly
 }: AddEditHeaderProps) {
   const { t } = useTranslation([gynecologyNamespace, baseNamespace, medHistoryNamespace]);
   const [pendingEmptySelectionTab, setPendingEmptySelectionTab] = useState<string | null>(null);
   const [unresolvedVoiceItems, setUnresolvedVoiceItems] = useState<MedicalHistoryEditable[]>([]);
   const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
+
+  useEffect(() => {
+    store.medicalHistoryStore.setReadOnly(!!(isReadOnly || mode === "view"));
+  }, [store.medicalHistoryStore, isReadOnly, mode]);
+
   const handleTabCommit = async (nextTab: string) => {
     const isLeavingMedicalHistory = activeTab === "medical-history" && nextTab !== "medical-history";
     const activeSharedStore = isLeavingMedicalHistory
@@ -353,19 +371,22 @@ export function AddEditHeader({
           patientId={patientId}
           to={to}
           onBackClick={onBackClick}
+          isReadOnly={isReadOnly}
         />
 
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
-          {!error && headerActions}
+          {!error && !isReadOnly && mode !== "view" && headerActions}
 
-          <SaveButton
-            text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-            type="submit"
-            form={formId}
-            loading={isLoading}
-            disabled={isLoading || !!error}
-          />
+          {!isReadOnly && mode !== "view" && (
+            <SaveButton
+              text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
+              type="submit"
+              form={formId}
+              loading={isLoading}
+              disabled={isLoading || !!error}
+            />
+          )}
 
         </div>
       </AdminPageHeaderBar>
@@ -380,94 +401,95 @@ export function AddEditHeader({
         managementContent={managementContent}
         error={error}
         recordingController={recordingController}
+        isReadOnly={isReadOnly || mode === "view"}
       />
 
       {recordingTabGuard.dialog}
       <UnresolvedVoiceBlockerDialog
-          items={unresolvedVoiceItems}
-          onClose={() => setUnresolvedVoiceItems([])}
+        items={unresolvedVoiceItems}
+        onClose={() => setUnresolvedVoiceItems([])}
       />
 
       <AlertDialog
-          open={pendingEmptySelectionTab !== null}
-          onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
+        open={pendingEmptySelectionTab !== null}
+        onOpenChange={(open) => !open && setPendingEmptySelectionTab(null)}
       >
-          <AlertDialogContent
-              className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
-              style={{ borderRadius: "var(--dialog-border-radius)" }}
+        <AlertDialogContent
+          className="max-w-sm overflow-hidden p-0 gap-0 flex flex-col max-h-[85dvh]"
+          style={{ borderRadius: "var(--dialog-border-radius)" }}
+        >
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="px-5 pt-6 pb-5">
+              <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
+                <AlertDialogMedia
+                  className="relative"
+                  style={{
+                    width: "var(--dialog-status-icon-size)",
+                    height: "var(--dialog-status-icon-size)",
+                    borderRadius: "var(--dialog-status-icon-radius)",
+                    backgroundColor: "var(--color-warning-100)",
+                  }}
+                >
+                  <AlertCircle
+                    className="relative"
+                    style={{
+                      color: "var(--color-warning-600)",
+                      width: "var(--dialog-status-icon-inner-size)",
+                      height: "var(--dialog-status-icon-inner-size)",
+                    }}
+                  />
+                </AlertDialogMedia>
+
+                <AlertDialogTitle
+                  style={{
+                    fontSize: "var(--dialog-title-font-size)",
+                    fontWeight: "var(--dialog-title-font-weight)",
+                    lineHeight: "var(--dialog-title-line-height)",
+                  }}
+                >
+                  {t("categoryYesNoItemsDialog.title", { ns: medHistoryNamespace })}
+                </AlertDialogTitle>
+
+                <AlertDialogDescription
+                  className="text-secondary"
+                  style={{
+                    fontSize: "var(--dialog-body-font-size)",
+                    lineHeight: "var(--dialog-body-line-height)",
+                  }}
+                >
+                  {t("categoryYesNoItemsDialog.description", { ns: medHistoryNamespace })}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+            </div>
+          </div>
+
+          <AlertDialogFooter
+            className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
+            style={{ backgroundColor: "var(--dialog-footer-bg)" }}
           >
-              <div className="flex-1 min-h-0 overflow-y-auto">
-                  <div className="px-5 pt-6 pb-5">
-                      <AlertDialogHeader className="items-center gap-2 text-center space-y-0">
-                          <AlertDialogMedia
-                              className="relative"
-                              style={{
-                                  width: "var(--dialog-status-icon-size)",
-                                  height: "var(--dialog-status-icon-size)",
-                                  borderRadius: "var(--dialog-status-icon-radius)",
-                                  backgroundColor: "var(--color-warning-100)",
-                              }}
-                          >
-                              <AlertCircle
-                                  className="relative"
-                                  style={{
-                                      color: "var(--color-warning-600)",
-                                      width: "var(--dialog-status-icon-inner-size)",
-                                      height: "var(--dialog-status-icon-inner-size)",
-                                  }}
-                              />
-                          </AlertDialogMedia>
-
-                          <AlertDialogTitle
-                              style={{
-                                  fontSize: "var(--dialog-title-font-size)",
-                                  fontWeight: "var(--dialog-title-font-weight)",
-                                  lineHeight: "var(--dialog-title-line-height)",
-                              }}
-                          >
-                              {t("categoryYesNoItemsDialog.title", { ns: medHistoryNamespace })}
-                          </AlertDialogTitle>
-
-                          <AlertDialogDescription
-                              className="text-secondary"
-                              style={{
-                                  fontSize: "var(--dialog-body-font-size)",
-                                  lineHeight: "var(--dialog-body-line-height)",
-                              }}
-                          >
-                              {t("categoryYesNoItemsDialog.description", { ns: medHistoryNamespace })}
-                          </AlertDialogDescription>
-                      </AlertDialogHeader>
-                  </div>
-              </div>
-
-              <AlertDialogFooter
-                  className="flex-row justify-end gap-2 px-5 py-3.5 border-t border-neutral-100 sm:space-x-0 shrink-0"
-                  style={{ backgroundColor: "var(--dialog-footer-bg)" }}
-              >
-                  <Button
-                      variant="outline"
-                      onClick={() => setPendingEmptySelectionTab(null)}
-                  >
-                      {t("categoryYesNoItemsDialog.primaryAction", { ns: medHistoryNamespace })}
-                  </Button>
-                  <Button
-                      variant="destructive"
-                      onClick={() => {
-                          const activeSharedStore = store.medicalHistoryStore.getActiveSharedStore();
-                          if (activeSharedStore) {
-                              activeSharedStore.setNoDataAnswer(NoDataAnswer.NO);
-                          }
-                          if (pendingEmptySelectionTab) {
-                              setActiveTab(pendingEmptySelectionTab);
-                          }
-                          setPendingEmptySelectionTab(null);
-                      }}
-                  >
-                      {t("categoryYesNoItemsDialog.secondaryAction", { ns: medHistoryNamespace })}
-                  </Button>
-              </AlertDialogFooter>
-          </AlertDialogContent>
+            <Button
+              variant="outline"
+              onClick={() => setPendingEmptySelectionTab(null)}
+            >
+              {t("categoryYesNoItemsDialog.primaryAction", { ns: medHistoryNamespace })}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                const activeSharedStore = store.medicalHistoryStore.getActiveSharedStore();
+                if (activeSharedStore) {
+                  activeSharedStore.setNoDataAnswer(NoDataAnswer.NO);
+                }
+                if (pendingEmptySelectionTab) {
+                  setActiveTab(pendingEmptySelectionTab);
+                }
+                setPendingEmptySelectionTab(null);
+              }}
+            >
+              {t("categoryYesNoItemsDialog.secondaryAction", { ns: medHistoryNamespace })}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
       </AlertDialog>
     </>
   );

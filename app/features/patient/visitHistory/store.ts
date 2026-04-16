@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
     fetchAllConsultations as fetchPatientConsultations,
     fetchConsultationByVisitId as fetchPatientConsultationDetail,
-} from "@/features/admin/patientmgmt/consultationform/services";
+} from "@/features/admin/patientmgmt/api/visithistoryapi/services";
 import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";

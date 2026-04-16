@@ -107,6 +107,7 @@ export class GynacPayloadBuilder {
                 instructions: p.instructions.value,
                 url: "",
                 medIntakeTiming: p.medIntakeTiming.value,
+                routeOfAdministration: p.routeOfAdministration.value.trim() || null,
                 isCurrentMedication: false,
             }));
     }

@@ -37,6 +37,35 @@ export class GynacOption {
     static getValues(): string[] {
         return (this as any).values?.map((v: GynacOption) => v.value) || [];
     }
+
+    /**
+     * Finds the best matching internal value based on a partial or case-insensitive label match.
+     * Useful for medical transcription and voice input mapping.
+     */
+    static getValueFromPartialMatch(input: string): string | null {
+        if (!input) return null;
+        const normalizedInput = input.trim().toLowerCase();
+        
+        // Exact match (case insensitive)
+        const options = (this as any).values as GynacOption[] | undefined;
+        if (!options) return null;
+
+        let bestMatch: string | null = null;
+        
+        // Priority 1: Exact label match
+        const exactLabel = options.find(o => o.label.toLowerCase() === normalizedInput);
+        if (exactLabel) return exactLabel.value;
+
+        // Priority 2: Contains match
+        const partialLabel = options.find(o => o.label.toLowerCase().includes(normalizedInput) || normalizedInput.includes(o.label.toLowerCase()));
+        if (partialLabel) return partialLabel.value;
+
+        // Priority 3: Value match
+        const exactValue = options.find(o => o.value.toLowerCase() === normalizedInput);
+        if (exactValue) return exactValue.value;
+
+        return null;
+    }
 }
 
 export class YesNo extends GynacOption {
@@ -72,7 +101,7 @@ export class Contraception extends GynacOption {
 export class MenstrualStatus extends GynacOption {
     static PRE_MENARCHE = new MenstrualStatus({ value: "Pre-Menarche", label: "Pre-Menarche" });
     static REPRODUCTIVE = new MenstrualStatus({ value: "Reproductive", label: "Reproductive" });
-    static POST_MENARCHE = new MenstrualStatus({ value: "Post Menarche", label: "Post Menarche" });
+    static POST_MENARCHE = new MenstrualStatus({ value: "Post Menopausal", label: "Post Menopausal" });
 
     static readonly values = [
         MenstrualStatus.PRE_MENARCHE,
@@ -257,16 +286,16 @@ export class FollowUpOption extends GynacOption {
 }
 
 export class DurationUnit extends GynacOption {
-    static DAYS = new DurationUnit({ value: "Days", label: "Days" });
-    static WEEKS = new DurationUnit({ value: "Weeks", label: "Weeks" });
-    static MONTHS = new DurationUnit({ value: "Months", label: "Months" });
-    static YEARS = new DurationUnit({ value: "Years", label: "Years" });
+    static DAYS = new DurationUnit({ value: "Day/s", label: "Day/s" });
+    static WEEKS = new DurationUnit({ value: "Week/s", label: "Week/s" });
+    static MONTHS = new DurationUnit({ value: "Month/s", label: "Month/s" });
+    // static YEARS = new DurationUnit({ value: "Year/s", label: "Year/s" });
 
     static readonly values = [
         DurationUnit.DAYS,
         DurationUnit.WEEKS,
         DurationUnit.MONTHS,
-        DurationUnit.YEARS
+        // DurationUnit.YEARS
     ];
     private static readonly _optionsMap = new Map<string, DurationUnit>(
         DurationUnit.values.map(o => [o.value, o])
@@ -274,7 +303,7 @@ export class DurationUnit extends GynacOption {
 }
 
 export class VisitCategory extends GynacOption {
-    static NORMAL = new VisitCategory({ value: "Normal", label: "Normal" });
+    static NORMAL = new VisitCategory({ value: "OPD Visit", label: "OPD Visit" });
     static FOLLOW_UP = new VisitCategory({ value: "Follow-up", label: "Follow-up" });
     static TRIAGE = new VisitCategory({ value: "Triage", label: "Triage" });
 
@@ -302,4 +331,65 @@ export class ConsultationMode extends GynacOption {
     private static readonly _optionsMap = new Map<string, ConsultationMode>(
         ConsultationMode.values.map(o => [o.value, o])
     );
+}
+
+export class RouteOfAdministration extends GynacOption {
+    static ORAL = new RouteOfAdministration({ value: "Oral", label: "Oral" });
+    static SUBLINGUAL = new RouteOfAdministration({ value: "Sublingual", label: "Sublingual" });
+    static INTRAMUSCULAR = new RouteOfAdministration({ value: "Intramuscular", label: "Intramuscular" });
+    static INTRAVENOUS = new RouteOfAdministration({ value: "Intravenous", label: "Intravenous" });
+    static SUBCUTANEOUS = new RouteOfAdministration({ value: "Subcutaneous", label: "Subcutaneous" });
+    static VAGINAL = new RouteOfAdministration({ value: "Vaginal", label: "Vaginal" });
+    static INTRAVAGINAL = new RouteOfAdministration({ value: "Intravaginal (gel/cream)", label: "Intravaginal (gel/cream)" });
+    static INTRACERVICAL = new RouteOfAdministration({ value: "Intracervical", label: "Intracervical" });
+    static INTRAUTERINE = new RouteOfAdministration({ value: "Intrauterine", label: "Intrauterine" });
+    static RECTAL = new RouteOfAdministration({ value: "Rectal", label: "Rectal" });
+    static TOPICAL = new RouteOfAdministration({ value: "Topical", label: "Topical" });
+    static INTRANASAL = new RouteOfAdministration({ value: "Intranasal", label: "Intranasal" });
+    static INHALATION = new RouteOfAdministration({ value: "Inhalation", label: "Inhalation" });
+
+    static readonly values = [
+        RouteOfAdministration.ORAL,
+        RouteOfAdministration.SUBLINGUAL,
+        RouteOfAdministration.INTRAMUSCULAR,
+        RouteOfAdministration.INTRAVENOUS,
+        RouteOfAdministration.SUBCUTANEOUS,
+        RouteOfAdministration.VAGINAL,
+        RouteOfAdministration.INTRAVAGINAL,
+        RouteOfAdministration.INTRACERVICAL,
+        RouteOfAdministration.INTRAUTERINE,
+        RouteOfAdministration.RECTAL,
+        RouteOfAdministration.TOPICAL,
+        RouteOfAdministration.INTRANASAL,
+        RouteOfAdministration.INHALATION
+    ];
+    private static readonly _optionsMap = new Map<string, RouteOfAdministration>(
+        RouteOfAdministration.values.map(o => [o.value, o])
+    );
+}
+
+export class PrescriptionFrequency extends GynacOption {
+    static F_1_1_1_1 = new PrescriptionFrequency({ value: "1-1-1-1", label: "1-1-1-1" });
+    static F_1_1_0_1 = new PrescriptionFrequency({ value: "1-1-0-1", label: "1-1-0-1" });
+    static F_1_0_1_1 = new PrescriptionFrequency({ value: "1-0-1-1", label: "1-0-1-1" });
+    static F_1_0_0_1 = new PrescriptionFrequency({ value: "1-0-0-1", label: "1-0-0-1" });
+    static F_1_0_1_0 = new PrescriptionFrequency({ value: "1-0-1-0", label: "1-0-1-0" });
+    static F_1_1_0_0 = new PrescriptionFrequency({ value: "1-1-0-0", label: "1-1-0-0" });
+    static F_0_1_1_0 = new PrescriptionFrequency({ value: "0-1-1-0", label: "0-1-1-0" });
+    static F_0_0_1_1 = new PrescriptionFrequency({ value: "0-0-1-1", label: "0-0-1-1" });
+    static F_1_0_0_0 = new PrescriptionFrequency({ value: "1-0-0-0", label: "1-0-0-0" });
+    static F_0_0_0_1 = new PrescriptionFrequency({ value: "0-0-0-1", label: "0-0-0-1" });
+
+    static readonly values = [
+        PrescriptionFrequency.F_1_1_1_1,
+        PrescriptionFrequency.F_1_1_0_1,
+        PrescriptionFrequency.F_1_0_1_1,
+        PrescriptionFrequency.F_1_0_0_1,
+        PrescriptionFrequency.F_1_0_1_0,
+        PrescriptionFrequency.F_1_1_0_0,
+        PrescriptionFrequency.F_0_1_1_0,
+        PrescriptionFrequency.F_0_0_1_1,
+        PrescriptionFrequency.F_1_0_0_0,
+        PrescriptionFrequency.F_0_0_0_1
+    ];
 }

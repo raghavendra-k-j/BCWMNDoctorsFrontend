@@ -12,6 +12,7 @@ export interface ObstetricHistoryRow {
     risks: FieldState<string>;
     conceptionMethod: FieldState<string>;
     remarks: FieldState<string>;
+    tearDetails: FieldState<string>;
     originalApiData?: any; // Store original API response for editing
 }
 
@@ -42,4 +43,5 @@ export interface ModalFieldsState {
     riskInputField: FieldState<string> | null;
     remarksField: FieldState<string> | null;
     planofmangementField: FieldState<string> | null;
+    tearDetailsField: FieldState<string | null> | null;
 }

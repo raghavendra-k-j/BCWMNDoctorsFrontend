@@ -5,6 +5,7 @@ import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { useConsultationFormStore } from "../context";
 import type { PrescriptionRow } from "../../shared/prescription/types";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 interface UsePrescriptionColumnsProps {
   onEdit: (index: number, row: PrescriptionRow) => void;
@@ -17,48 +18,63 @@ export function usePrescriptionColumns({
 }: UsePrescriptionColumnsProps) {
   const store = useConsultationFormStore();
 
-  const truncateText = (text: string, maxLength: number = 19) => {
-    if (!text) return "";
-    const trimmed = text.trim();
-    if (trimmed.length <= maxLength) return trimmed;
-    return trimmed.substring(0, maxLength) + "...";
-  };
-
   const columns = useMemo<ColumnDef<PrescriptionRow>[]>(
     () => [
       {
         id: "medicineName",
         headerRenderFn: () => "Prescription Name",
         cellRenderFn: (row: PrescriptionRow) =>
-          truncateText(row.medicineName.value || "", 25) || "-"
+          row.medicineName.value ? <OverflowText text={row.medicineName.value} maxWidth="180px" /> : "-"
       },
       {
         id: "dose",
         headerRenderFn: () => "Dose",
         cellRenderFn: (row: PrescriptionRow) =>
-          truncateText(row.dose.value || "", 15) || "-"
+          row.dose.value ? <OverflowText text={row.dose.value} maxWidth="100px" /> : "-"
+      },
+      {
+        id: "routeOfAdministration",
+        headerRenderFn: () => "Route",
+        cellRenderFn: (row: PrescriptionRow) =>
+          row.routeOfAdministration.value ? <OverflowText text={row.routeOfAdministration.value} maxWidth="100px" /> : "-"
+      },
+      {
+        id: "medIntakeTiming",
+        headerRenderFn: () => "Timing",
+        cellRenderFn: (row: PrescriptionRow) =>
+          row.medIntakeTiming.value ? <OverflowText text={row.medIntakeTiming.value} maxWidth="100px" /> : "-"
       },
       {
         id: "frequency",
         headerRenderFn: () => "Frequency",
         cellRenderFn: (row: PrescriptionRow) =>
-          truncateText(row.frequency.value || "", 15) || "-"
+          row.frequency.value ? <OverflowText text={row.frequency.value} maxWidth="100px" /> : "-"
       },
       {
         id: "duration",
         headerRenderFn: () => "Duration",
         cellRenderFn: (row: PrescriptionRow) =>
-          truncateText(row.duration.value || "", 15) || "-"
+          row.duration.value ? <OverflowText text={row.duration.value} maxWidth="100px" /> : "-"
       },
       {
         id: "instructions",
         headerRenderFn: () => "Instructions",
         cellRenderFn: (row: PrescriptionRow) =>
-          truncateText(row.instructions.value || "", 30) || "-"
+          row.instructions.value ? <OverflowText text={row.instructions.value} maxWidth="200px" /> : "-"
       },
+    ],
+    [store, onEdit, onDelete]
+  );
+
+  const finalColumns = useMemo(() => {
+    if (store.isReadOnly) {
+      return columns;
+    }
+    return [
+      ...columns,
       {
         id: "actions",
-        sticky: "right",
+        sticky: "right" as const,
         headerRenderFn: () => "",
         cellRenderFn: (row: PrescriptionRow) => (
           <ActionCell
@@ -77,9 +93,8 @@ export function usePrescriptionColumns({
           />
         )
       }
-    ],
-    [store, onEdit, onDelete]
-  );
+    ];
+  }, [columns, store.isReadOnly, onEdit, store.prescriptionStore.prescriptionsList]);
 
-  return columns;
+  return finalColumns;
 }

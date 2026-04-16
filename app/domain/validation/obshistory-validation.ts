@@ -37,6 +37,7 @@ import {
   OTHER_COMPLICATIONS_MAX_LENGTH,
   BABY_WEIGHT_WARNING_LOW_THRESHOLD,
   BABY_WEIGHT_WARNING_HIGH_THRESHOLD,
+  BABY_WEIGHT_MIN_GRAMS,
 } from '../common/const/obshistory';
 
 
@@ -340,14 +341,13 @@ export function buildPregnancyYearValidator(isRequired: boolean = false) {
  */
 export function buildPregnancyOutcomeValidator(isRequired: boolean = false) {
   const rules: any[] = [];
+
   if (isRequired) {
     rules.push(required('Pregnancy outcome is required'));
   }
-  rules.push(min(OUTCOME_MIN_LENGTH, `Outcome must be at least ${OUTCOME_MIN_LENGTH} characters`));
-  rules.push(max(OUTCOME_MAX_LENGTH, `Outcome must be at most ${OUTCOME_MAX_LENGTH} characters`));
-  return composeRules<string>(rules);
-}
 
+  return composeRules<string | null>(rules);
+}
 /**
  * Validator for Gestational Age (text format like "38 weeks" or "38+3")
  * Medical Context:
@@ -368,10 +368,10 @@ export function buildGestationalAgeTextValidator(isRequired: boolean = false) {
     if (weekMatch) {
       const weeks = parseInt(weekMatch[1], 10);
       if (weeks < MIN_VIABLE_GESTATIONAL_AGE_WEEKS) {
-        return `Gestational age (${weeks} weeks) is below viability threshold (${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} weeks)`;
+        return `Gestational age must be at least ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} week`;
       }
       if (weeks > MAX_GESTATIONAL_AGE_WEEKS) {
-        return `Gestational age (${weeks} weeks) exceeds maximum plausible duration (${MAX_GESTATIONAL_AGE_WEEKS} weeks)`;
+        return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks`;
       }
     }
     return null;
@@ -390,10 +390,10 @@ export function buildGestationalAgeWeeksValidator(isRequired: boolean = false) {
   rules.push((value: number | null) => {
     if (value === null) return null;
     if (value < MIN_VIABLE_GESTATIONAL_AGE_WEEKS) {
-      return `Gestational age cannot be less than ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} weeks (pre-viability)`;
+      return `Gestational age cannot be less than ${MIN_VIABLE_GESTATIONAL_AGE_WEEKS} week`;
     }
     if (value > MAX_GESTATIONAL_AGE_WEEKS) {
-      return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks (medically implausible)`;
+      return `Gestational age cannot exceed ${MAX_GESTATIONAL_AGE_WEEKS} weeks`;
     }
     return null;
   });
@@ -421,20 +421,13 @@ export function buildDeliveryModeValidator(isRequired: boolean = false) {
  */
 export function buildBabyWeightValidator(isRequired: boolean = false) {
   const rules: any[] = [];
-  if (isRequired) {
-    rules.push(required('Baby weight is required'));
-  }
+
   rules.push((value: string | null) => {
     if (value === null || value === '') return null;
     const num = parseFloat(value);
-    if (isNaN(num)) {
-      return 'Baby weight must be a valid number';
-    }
-    if (num < MIN_VIABLE_BIRTH_WEIGHT_GRAMS) {
-      return `Weight (${num}g) is below viability threshold (${MIN_VIABLE_BIRTH_WEIGHT_GRAMS}g)`;
-    }
-    if (num > MAX_BIRTH_WEIGHT_GRAMS) {
-      return `Weight (${num}g) exceeds maximum plausible weight (${MAX_BIRTH_WEIGHT_GRAMS}g)`;
+
+    if (num <= BABY_WEIGHT_MIN_GRAMS) {
+      return `Weight cannot be ${BABY_WEIGHT_MIN_GRAMS} `;
     }
     return null;
   });
@@ -452,7 +445,7 @@ export function buildBabyWeightWarningValidator() {
     const num = parseFloat(value);
     if (isNaN(num)) return null;
 
-    if (num < BABY_WEIGHT_WARNING_LOW_THRESHOLD) {
+    if (num > 0 && num < BABY_WEIGHT_WARNING_LOW_THRESHOLD) {
       return `Alert: Low birth weight (< ${BABY_WEIGHT_WARNING_LOW_THRESHOLD}g)`;
     }
     if (num >= BABY_WEIGHT_WARNING_HIGH_THRESHOLD) {

@@ -24,10 +24,10 @@ import { useBlocker, useParams } from "react-router-dom";
 import { usePatientDetailsStore } from "../details/context";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
 import {
-  PregnancyFormFields,
   generateCurrentPregnancyPrompt,
   useTranscriptionHandler
 } from "./form";
+import { PregnancyStatusForm } from "./current-obs";
 import { CurrentPregnancyStore } from "./store";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
@@ -93,7 +93,10 @@ function PregnancyForm() {
 
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
-                  <PregnancyFormFields idPrefix="view" disabled={true} />
+                  <PregnancyStatusForm
+                    idPrefix="view"
+                    disabled={true}
+                  />
                 </FormSectionContent>
               </FormCardSection>
             </DetailPanelCard>
@@ -147,7 +150,7 @@ function PregnancyForm() {
 
                   </FormSectionHeader >
                   <FormSectionContent className="p-6">
-                    <PregnancyFormFields
+                    <PregnancyStatusForm
                       idPrefix={store.isEditing ? "edit" : "input"}
                       disabled={store.isLoading}
                     />

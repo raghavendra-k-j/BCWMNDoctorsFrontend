@@ -38,6 +38,7 @@ export const VisitSummaryPrintSchema = z.object({
         frequency: z.string().nullish(),
         duration: z.string().nullish(),
         instructions: z.string().nullish(),
+        routeOfAdministration: z.string().nullish(),
     })).nullish(),
 }).passthrough();
 

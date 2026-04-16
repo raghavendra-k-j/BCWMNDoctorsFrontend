@@ -58,9 +58,7 @@ export const GynaeSummaryHeader = observer(({
                                 Gynaecological Risk Summary
                             </h2>
                         </div>
-                        <span className="text-tiny text-blue-100 font-bold uppercase leading-none opacity-80">
-                            Comprehensive Health Overview
-                        </span>
+
                     </div>
                 </div>
 
@@ -85,7 +83,7 @@ export const GynaeSummaryHeader = observer(({
 
 
             {/* The smaller cards row below gynae summary - now collapsible */}
-            {allExpanded && age != null && displayRisks.length > 0 && (
+            {age != null && displayRisks.length > 0 && (
                 <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
 
                     {/* Card 1: Total Risk Count */}
