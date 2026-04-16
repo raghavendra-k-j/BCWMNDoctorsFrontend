@@ -58,9 +58,7 @@ export const GynaeSummaryHeader = observer(({
                                 Gynaecological Risk Summary
                             </h2>
                         </div>
-                        <span className="text-tiny text-blue-100 font-bold uppercase leading-none opacity-80">
-                            Comprehensive Health Overview
-                        </span>
+
                     </div>
                 </div>
 
