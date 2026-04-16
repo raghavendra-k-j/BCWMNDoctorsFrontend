@@ -199,7 +199,7 @@ export function AppLayoutProfileHeader({
                 className="shrink-0 rounded-[var(--profile-popover-avatar-radius)]"
             />
             <TruncatedText
-                lines={2}
+                lines={3}
                 showInTooltip={false}
                 className="mt-[var(--profile-popover-title-margin-top)] w-full text-center text-[length:var(--profile-popover-title-size)] font-[var(--profile-popover-title-weight)] text-[color:var(--profile-popover-text-primary)]"
             >
@@ -260,7 +260,7 @@ export function AppLayoutProfileDetailRow({
                 {label}
             </span>
             <TruncatedText
-                lines={2}
+                lines={3}
                 showInTooltip={false}
                 className="text-[length:var(--profile-popover-detail-value-size)] text-[color:var(--profile-popover-detail-value-color)] font-[var(--profile-popover-detail-value-weight)]"
             >
