@@ -30,7 +30,7 @@ import {
 } from "@/domain/common/const/addanc-const";
 import { MAX_15 } from "@/domain/common/const/textarea-const";
 import { Button } from "@/ui/components/button";
-import { XCircle, Copy, Info } from "lucide-react";
+import { Info, XCircle } from "lucide-react";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 
@@ -38,7 +38,7 @@ export function HOPiFormContent() {
     const store = usegyaneStore();
     return (
         <div className="flex flex-col gap-0">
-            {!store.isReadOnly && (
+            {!store.isReadOnly && !store.isEdit && (
                 <div className="flex justify-end px-6 py-2 bg-slate-50 border-b border-default">
                     <Button
                         type="button"
@@ -59,6 +59,7 @@ export function HOPiFormContent() {
         </div>
     );
 }
+
 
 function ClearSectionButton({ onClick, label = "Clear Section" }: { onClick: () => void, label?: string }) {
     return (
@@ -151,7 +152,9 @@ function VisitDetailsSection() {
                             }}
                         </Observer>
 
-                        <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearHOPI()} />
+                        )}
                     </div>
                 )}
             </FormSectionHeader>
@@ -332,7 +335,10 @@ function CervicalScreeningSection() {
                                 ) : null;
                             }}
                         </Observer>
-                        <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearCervicalScreening()} />
+                        )}
                     </div>
                 )}
             </FormSectionHeader>
@@ -439,7 +445,10 @@ function MenstrualDetailsSection() {
                                 ) : null;
                             }}
                         </Observer>
-                        <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearMenstrualDetails()} />
+                        )}
                     </div>
                 )}
             </FormSectionHeader>
@@ -714,7 +723,10 @@ function OtherDetailsSection() {
                                 ) : null;
                             }}
                         </Observer>
-                        <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
+
+                        {!store.isEdit && (
+                            <ClearSectionButton onClick={() => store.formStore.clearOtherDetails()} />
+                        )}
                     </div>
                 )}
             </FormSectionHeader>

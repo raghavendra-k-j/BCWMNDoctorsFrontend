@@ -320,13 +320,13 @@ function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
 
 //PrescriptionSection
 function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
-    const { t } = useTranslation(gynecologyNamespace);
+    const { t } = useTranslation(visitHistoryNamespace);
     const prescriptions = data.prescriptionDetailsEntities || [];
 
     if (prescriptions.length === 0) {
         return (
             <div className="flex flex-col gap-3 py-4">
-                <VISDataItem label={t("management.prescriptions.medicine_name")} value="-" />
+                <VISDataItem label={t("medicine.name")} value="-" />
             </div>
         );
     }
@@ -340,7 +340,7 @@ function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("management.prescriptions.medicine_name")}
+                label={t("medicine.name")}
                 value={allMeds}
             />
         </div>
