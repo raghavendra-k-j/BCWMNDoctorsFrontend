@@ -66,8 +66,10 @@ export function PatientProfileEditView() {
                     />
                 </div>
             </PageSubAppBar>
-            <AdminContainer scrollable={true} className="p-6 pb-24">
-                <PatientUpsertView store={store} />
+            <AdminContainer scrollable={true}>
+                <div className="p-6 pb-28 sm:pb-6">
+                    <PatientUpsertView store={store} />
+                </div>
             </AdminContainer>
 
             {/* Mobile Fixed Footer */}

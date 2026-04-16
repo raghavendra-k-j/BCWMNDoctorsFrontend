@@ -45,7 +45,7 @@ export default function PatientSelfRegistrationPage() {
     const [isRecording, setIsRecording] = useState(false);
 
     return (
-        <div className="flex flex-col h-screen h-[100dvh] overflow-hidden bg-gray-50">
+        <div className="flex flex-col h-full h-[100dvh] overflow-hidden bg-gray-50">
             <AuthHeader />
             <AdminPageHeaderBar>
                 <div className={isRecording ? "hidden sm:block" : ""}>
@@ -86,8 +86,10 @@ export default function PatientSelfRegistrationPage() {
                 </div>
             </AdminPageHeaderBar>
 
-            <AdminScrollableContainer className="p-6 pb-24">
-                <PatientUpsertView store={store} />
+            <AdminScrollableContainer>
+                <div className="p-6 pb-28 sm:pb-6">
+                    <PatientUpsertView store={store} />
+                </div>
             </AdminScrollableContainer>
 
             {/* Mobile Fixed Footer */}
