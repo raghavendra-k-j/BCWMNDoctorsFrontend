@@ -268,15 +268,29 @@ function QuestionRow() {
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
                     </div>
-                    {store.showTable && store.selectedCount > 0 && (
-                        <label className={`flex items-center gap-2 text-sm`}>
-                            <Checkbox
-                                checked={store.showOnlySelected}
-                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
-                                accentColor="primary"
-                            />
-                            <span className="text-secondary">Show filled only ({store.selectedCount})</span>
-                        </label>
+                    {store.showTable && (
+                        <div className="flex items-center gap-3 select-none">
+                            <label className="flex items-center gap-1.5 cursor-pointer" style={{ fontSize: "var(--font-size-secondary)" }}>
+                                <input
+                                    type="checkbox"
+                                    checked={store.showOnlySelected}
+                                    onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
+                                    className="w-3.5 h-3.5 rounded border-(--color-border-default) accent-primary-600 cursor-pointer"
+                                />
+                                <span className="text-secondary">Filled ({store.selectedCount})</span>
+                            </label>
+                            {store.hasBlockingUnresolvedVoice && (
+                                <label className="flex items-center gap-1.5 cursor-pointer" style={{ fontSize: "var(--font-size-secondary)" }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={store.showOnlyWarnings}
+                                        onChange={() => store.setShowOnlyWarnings(!store.showOnlyWarnings)}
+                                        className="w-3.5 h-3.5 rounded border-(--color-border-default) accent-red-600 cursor-pointer"
+                                    />
+                                    <span className="text-secondary">Warnings ({store.unresolvedVoiceItems.length})</span>
+                                </label>
+                            )}
+                        </div>
                     )}
                 </div>
             )}
