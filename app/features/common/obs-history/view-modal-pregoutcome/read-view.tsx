@@ -123,9 +123,9 @@ export function ObstetricHistoryReadView({
                             <DetailPanelItem label={t("fields.year.label")} value={row.pregnancyYear.value} />
                             <DetailPanelItem label={t("fields.conception.label")} value={row.conceptionMethod.value} />
                             <DetailPanelItem label={t("fields.gestational_age.label")} value={row.gestationalAge.value} />
-                            {/* {apiData.tearDetails && (
+                            {apiData.tearDetails && (
                                 <DetailPanelItem label={t("fields.tear_details.label")} value={apiData.tearDetails} />
-                            )} */}
+                            )}
                         </div>
                     </div>
 

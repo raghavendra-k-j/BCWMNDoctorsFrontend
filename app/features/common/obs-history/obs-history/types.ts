@@ -12,6 +12,7 @@ export interface ObstetricHistoryRow {
     risks: FieldState<string>;
     conceptionMethod: FieldState<string>;
     remarks: FieldState<string>;
+    tearDetails: FieldState<string>;
     originalApiData?: any; // Store original API response for editing
 }
 

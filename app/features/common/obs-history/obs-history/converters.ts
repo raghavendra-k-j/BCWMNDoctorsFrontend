@@ -24,6 +24,7 @@ export interface ParsedFormValues {
     conceptionMethod: string;
     fetusDetails: { outcome: string; deliveryMode: string; gender: Gender | null; weight: string }[];
     numberOfFetuses: string;
+    tearDetails: string;
 }
 
 export const buildHistoryPayload = (
@@ -59,6 +60,7 @@ export const buildHistoryPayload = (
         risks: structuredRisks,
         conceptionMethod: modalFields.conceptionMethodField?.value ?? "",
         remarks: modalFields.remarksField?.value || "",
+        tearDetails: modalFields.tearDetailsField?.value ?? "",
     };
 };
 
@@ -125,6 +127,7 @@ export const mapApiItemToRow = (item: any): ObstetricHistoryRow => {
         risks: new FieldState(risksStr),
         conceptionMethod: new FieldState(item.conceptionMode || item.conceptionMethod || ""),
         remarks: new FieldState(cleanRemarks),
+        tearDetails: new FieldState(item.tearDetails ?? ""),
         originalApiData: item, // Store original API data for editing
     };
 };
@@ -280,6 +283,7 @@ export const parseRowToFormValues = (row: ObstetricHistoryRow): ParsedFormValues
         remarks,
         conceptionMethod,
         fetusDetails,
-        numberOfFetuses: fetusCount > 0 ? String(fetusCount) : ""
+        numberOfFetuses: fetusCount > 0 ? String(fetusCount) : "",
+        tearDetails: row.tearDetails?.value ?? ""
     };
 };

@@ -182,7 +182,8 @@ export async function createObstetricHistory(
             remarks: req.remarks?.trim() || "",
             conceptionMode: (req as any).conceptionMethod || "",
             fetusCount: fetusDetailsArray.length > 0 ? fetusDetailsArray.length : null,
-            fetusDetails: fetusDetailsArray
+            fetusDetails: fetusDetailsArray,
+            tearDetails: (req as any).tearDetails || ""
         };
 
         logger.info(" Payload for obstetric history:", backendPayload);
@@ -252,7 +253,8 @@ export async function updateObstetricHistory(
             remarks: req.remarks?.trim() || "",
             conceptionMode: (req as any).conceptionMethod || "",
             fetusCount: fetusDetailsArray.length > 0 ? fetusDetailsArray.length : null,
-            fetusDetails: fetusDetailsArray
+            fetusDetails: fetusDetailsArray,
+            tearDetails: (req as any).tearDetails || ""
         };
 
         logger.info(" Updating obstetric history:", backendPayload);

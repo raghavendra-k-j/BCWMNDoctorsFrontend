@@ -282,6 +282,7 @@ export class ObstetricHistoryFormStore {
         this.modalFields.riskInputField = null;
         this.modalFields.remarksField = null;
         this.modalFields.planofmangementField = null;
+        this.modalFields.tearDetailsField = null;
 
         this.selectedRisks = [];
         this.riskFields.clear();
@@ -303,6 +304,7 @@ export class ObstetricHistoryFormStore {
             if (this.modalFields.babyWeightField) this.modalFields.babyWeightField.value = values.babyWeight;
             if (this.modalFields.remarksField) this.modalFields.remarksField.value = values.remarks;
             if (this.modalFields.conceptionMethodField) this.modalFields.conceptionMethodField.value = values.conceptionMethod;
+            if (this.modalFields.tearDetailsField) this.modalFields.tearDetailsField.value = values.tearDetails;
 
             // Risks
             if (this.modalFields.risksField) this.modalFields.risksField.value = values.risks;
