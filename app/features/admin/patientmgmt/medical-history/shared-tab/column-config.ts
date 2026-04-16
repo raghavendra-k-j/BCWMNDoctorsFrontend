@@ -45,7 +45,7 @@ export const getColumnConfigForCategory = (category: MedicalHistoryCategory): Co
         return {
             nameColumnLabel: "Habit/Factor",
             optionsLabel: "Status",
-            sinceLabel: "Duration",
+            sinceLabel: "Since",
             showSinceColumn: true,
             showNotesColumn: true,
             showRiskColumn: false,

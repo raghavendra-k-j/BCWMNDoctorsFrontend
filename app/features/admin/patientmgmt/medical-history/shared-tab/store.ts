@@ -6,7 +6,7 @@ import type { PatientMedHistoryUpsertItem } from "@/domain/medical-history/model
 import type { TranscribeResult } from "@/features/transcribe";
 import { showNoChangeTranscriptionWarning } from "@/features/transcribe/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
 import type { MedicalHistoryDataProvider } from "../models";
@@ -40,7 +40,9 @@ export class SharedMedicalHistoryStore {
     
     noDataAnswer: NoDataAnswer | null = null;
     showOnlySelected: boolean = false;
+    showOnlyWarnings: boolean = false;
     private baselineSnapshot: string | null = null;
+    private _disposers: (() => void)[] = [];
 
     initDataState: DataState<void> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
@@ -60,6 +62,7 @@ export class SharedMedicalHistoryStore {
             _editableData: observable.ref,
             noDataAnswer: observable.ref,
             showOnlySelected: observable.ref,
+            showOnlyWarnings: observable.ref,
             readOnly: observable,
             editableData: computed,
             visibleEditableData: computed,
@@ -72,8 +75,21 @@ export class SharedMedicalHistoryStore {
             setEditableData: action,
             setNoDataAnswer: action,
             setShowOnlySelected: action,
+            setShowOnlyWarnings: action,
             addItem: action,
         });
+
+        // Auto-reset showOnlyWarnings when all warnings are resolved
+        this._disposers.push(
+            reaction(
+                () => this.unresolvedVoiceItems.length,
+                (count) => {
+                    if (count === 0 && this.showOnlyWarnings) {
+                        this.showOnlyWarnings = false;
+                    }
+                }
+            )
+        );
     }
 
     setDataProvider(dataProvider: MedicalHistoryDataProvider) {
@@ -87,7 +103,8 @@ export class SharedMedicalHistoryStore {
     }
 
     unmount() {
-
+        this._disposers.forEach(d => d());
+        this._disposers = [];
     }
 
     get isDataProviderReady() {
@@ -134,6 +151,11 @@ export class SharedMedicalHistoryStore {
         // Filter to show only selected items when toggle is on
         if (this.showOnlySelected) {
             items = items.filter(item => item.isSelected);
+        }
+
+        // Filter to show only items with unresolved voice warnings
+        if (this.showOnlyWarnings) {
+            items = items.filter(item => item.hasUnresolvedVoiceOption);
         }
 
         return items;
@@ -205,11 +227,16 @@ export class SharedMedicalHistoryStore {
             this._editableData.forEach(item => item.clearData());
             // Reset the filter when user clicks "No" to avoid confusion
             this.showOnlySelected = false;
+            this.showOnlyWarnings = false;
         }
     }
 
     setShowOnlySelected(value: boolean) {
         this.showOnlySelected = value;
+    }
+
+    setShowOnlyWarnings(value: boolean) {
+        this.showOnlyWarnings = value;
     }
 
     addItem(item: MedicalHistoryEditable) {
