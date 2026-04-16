@@ -38,7 +38,7 @@ export function Segment({
     >
       {segment.isPlaceholder
         ? segment.placeholder
-        : (segment.type === "month" || segment.type === "day")
+        : (segment.type === "month" || segment.type === "day" || segment.type === "hour" || segment.type === "minute")
           ? segment.text.padStart(2, "0")
           : segment.text}
     </div>

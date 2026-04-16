@@ -12,6 +12,7 @@ import { cn } from "@/ui/utils/cn"
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover"
 import { Calendar } from "@/ui/components/calendar"
 import { Segment } from "./aria-field"
+import { facilityConfig } from "@/core/config/facility-config"
 
 export interface AriaDatePickerComponentProps {
   value?: Date | null
@@ -26,6 +27,14 @@ export interface AriaDatePickerComponentProps {
   min?: string
   /** Maximum selectable date as YYYY-MM-DD string */
   max?: string
+}
+
+/** Maps a dayjs-style date format string to a BCP-47 locale that produces the same segment order */
+function dateFormatToLocale(format: string): string {
+  const upper = format.toUpperCase()
+  if (upper.startsWith("YYYY")) return "sv-SE"  // ISO: YYYY-MM-DD
+  if (upper.startsWith("MM"))   return "en-US"  // US:  MM/DD/YYYY
+  return "en-GB"                                 // default: DD/MM/YYYY
 }
 
 function toCalDate(d: Date): CalendarDate {
@@ -49,7 +58,11 @@ export function AriaDatePicker({
   const [open, setOpen] = React.useState(false)
   const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => value ?? new Date())
   const { locale: systemLocale } = useLocale()
-  const locale = localeProp ?? systemLocale
+
+  const locale = React.useMemo(() => {
+    if (localeProp) return localeProp
+    try { return dateFormatToLocale(facilityConfig.dateFormat) } catch { return systemLocale }
+  }, [localeProp, systemLocale])
 
   const calValue = React.useMemo(() => value ? toCalDate(value) : null, [value])
 
@@ -113,6 +126,27 @@ export function AriaDatePicker({
     return new Date(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate())
   }, [value])
 
+  // Today button: check if today falls within min/max bounds
+  const isTodayDisabled = React.useMemo(() => {
+    const t = new Date()
+    const todayUtc = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()))
+    if (minCalDate) {
+      const minD = new Date(Date.UTC(minCalDate.year, minCalDate.month - 1, minCalDate.day))
+      if (todayUtc < minD) return true
+    }
+    if (maxCalDate) {
+      const maxD = new Date(Date.UTC(maxCalDate.year, maxCalDate.month - 1, maxCalDate.day))
+      if (todayUtc > maxD) return true
+    }
+    return false
+  }, [minCalDate, maxCalDate])
+
+  const handleTodayClick = () => {
+    const t = new Date()
+    onChange?.(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())))
+    setOpen(false)
+  }
+
   return (
     <div className={cn("inline-flex flex-col gap-1", className)}>
       <div
@@ -133,7 +167,7 @@ export function AriaDatePicker({
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>
             <button type="button" disabled={disabled}
-              className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-tertiary hover:text-default transition-colors outline-none">
+              className="ml-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-tertiary hover:text-default transition-colors outline-none">
               <CalendarIcon className="h-4 w-4" />
             </button>
           </PopoverTrigger>
@@ -157,6 +191,16 @@ export function AriaDatePicker({
               ]}
               autoFocus
             />
+            <div className="border-t px-3 py-2 flex justify-end">
+              <button
+                type="button"
+                disabled={isTodayDisabled}
+                onClick={handleTodayClick}
+                className="cursor-pointer text-xs font-medium text-primary hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Today
+              </button>
+            </div>
           </PopoverContent>
         </Popover>
       </div>
