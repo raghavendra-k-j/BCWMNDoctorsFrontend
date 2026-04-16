@@ -67,6 +67,7 @@ export const buildVisitPageHTML = (visit: VisitSummaryPrint, index: number, ctx:
             ${buildDiagnosisSection(visit, t)}
             ${buildRemarksSection(visit, t)}
             ${buildInvestigationsSection(visit, t)}
+            ${buildAllergiesSection(visit)}
             ${buildPrescriptionsSection(visit, t, tPresc)}
             ${buildFollowUpSection(visit, t)}
         </div>
@@ -83,10 +84,6 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
     const pAge = visit.age ? `${visit.age}y` : "-";
     const pId = visit.patientId || "-";
     const pPhone = visit.phone || "-";
-    const drugAllergies = (visit as any).drugAllergies || [];
-    const drugAllergiesString = drugAllergies.length > 0 
-        ? drugAllergies.map((name: string) => name.replace(/:\s*Yes$/i, '')).join(', ') 
-        : 'NO';
 
     return `
     <div class="header-section">
@@ -143,10 +140,6 @@ const buildHeaderSection = (visit: VisitSummaryPrint, logoUrl: string, t: any) =
                 <div style="font-size:10px;color:black;">
                     <span style="font-weight:300;margin-right:4px;">Phone:</span>
                     <span style="font-weight:bold;">${pPhone}</span>
-                </div>
-                <div style="font-size:10px;color:black;text-align:right;max-width:200px;overflow-wrap:break-word;margin-top:2px;">
-                    <span style="font-weight:300;margin-right:4px;">Drug Allergies:</span>
-                    <span style="font-weight:bold;color:${drugAllergies.length > 0 ? '#dc2626' : 'black'};">${drugAllergiesString}</span>
                 </div>
             </div>
         </div>
@@ -260,6 +253,27 @@ const buildInvestigationsSection = (visit: VisitSummaryPrint, t: any) => {
     `;
 };
 
+const buildAllergiesSection = (visit: VisitSummaryPrint) => {
+    const rawAllergies = (visit as any).drugAllergies;
+    const drugAllergies = Array.isArray(rawAllergies) ? rawAllergies : [];
+    const drugAllergiesString = drugAllergies.length > 0 
+        ? drugAllergies.map((name: string) => typeof name === 'string' ? name.replace(/:\s*Yes$/i, '') : String(name)).join(', ') 
+        : 'NO';
+
+    return `
+    <!-- Drug Allergies -->
+    <div class="section mb-4">
+         <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+            Patient Allergies
+        </div>
+        <div style="border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px;">
+            <span style="font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;margin-right:8px;">Drug Allergies:</span>
+            <span style="font-size:12px;font-weight:bold;color:#111827;">${drugAllergiesString}</span>
+        </div>
+    </div>
+    `;
+};
+
 const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any) => `
     <div class="section mb-4">
         <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
@@ -305,7 +319,7 @@ const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any
             </table>
         </div>
     </div>
-`;
+    `;
 
 const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
     <div class="section mb-6">
