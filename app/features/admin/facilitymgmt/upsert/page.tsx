@@ -146,7 +146,7 @@ function Header({ store }: { store: FacilityUpsertStore }) {
                 )}
 
                 {isSettingsRoute ? (
-                    <PageCrumb title={store.t("facilitySettings.title", { ns: facilityMgmtNamespace })} />
+                    <PageCrumb title={`${store.t("facilitySettings.title", { ns: facilityMgmtNamespace })}/${formatHashedId(store.facilityId!)}`} />
                 ) : store.isCreateMode ? (
                     <PageCrumb title={createTitle} />
                 ) : (
