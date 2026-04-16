@@ -12,7 +12,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
-import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
+import { OverflowCell } from '@/features/shared/components/table-cells/overflow-cell';
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
 import { Building, Building2, Edit, Network } from "lucide-react";
@@ -80,7 +80,7 @@ function ListTable() {
         {
             id: 'name',
             headerRenderFn: () => t("facilityListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => <WrappedCell className="text-[length:var(--data-tabe-font-size-default)]" text={facility.name} />,
+            cellRenderFn: (facility) => <OverflowCell text={facility.name} />,
             width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {

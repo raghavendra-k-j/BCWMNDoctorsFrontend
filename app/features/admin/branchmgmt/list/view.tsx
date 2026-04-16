@@ -13,7 +13,7 @@ import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnD
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
-import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
+import { OverflowCell } from '@/features/shared/components/table-cells/overflow-cell';
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
@@ -136,7 +136,7 @@ function ListTable() {
             id: 'name',
             headerRenderFn: () => t("branchListTable.name", { ns: facilityMgmtNamespace }),
             headerTrailing: makeSortTrailing(store, 'name', () => store.nameSort),
-            cellRenderFn: (branch) => <WrappedCell className="text-[length:var(--data-tabe-font-size-default)]" text={branch.name} />,
+            cellRenderFn: (branch) => <OverflowCell text={branch.name} />,
             width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {

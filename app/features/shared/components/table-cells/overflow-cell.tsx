@@ -45,7 +45,7 @@ export function OverflowCell({ text, label, className }: OverflowCellProps) {
                 content={
                     <div className="font-medium text-[length:var(--data-tabe-font-size-default)] flex flex-col gap-1">
                         {label && <span className="text-[length:var(--data-tabe-font-size-default)] font-bold">{label}</span>}
-                        <span className="text-[length:var(--data-tabe-font-size-default)]">{text}</span>
+                        <span className="text-[length:var(--data-tabe-font-size-default)] break-words whitespace-normal">{text}</span>
                     </div>
                 }
                 contentProps={{
