@@ -1,5 +1,6 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { apptBaseNamespace } from "@/i18n/namespaces";
+import { ReadMore } from "@/ui/components/readmore";
 import { CalendarClock, ChevronDown, ChevronUp, Info } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -80,7 +81,7 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewR
                                                     {t("rescheduleDetails.reason", { ns: apptBaseNamespace })}
                                                 </span>
                                                 <p className="font-medium text-default mt-0.5">
-                                                    {lastRescheduleInfo.rescheduleReason}
+                                                    <ReadMore>{lastRescheduleInfo.rescheduleReason}</ReadMore>
                                                 </p>
                                             </div>
                                         )}

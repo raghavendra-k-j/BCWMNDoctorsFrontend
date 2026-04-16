@@ -10,6 +10,7 @@ import { ApptRefundStatusBadge } from "@/features/shared/components/badges/appt-
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
+import { TruncatedText } from "@/ui/components/truncated-text";
 import { cn } from "@/ui/utils/cn";
 import dayjs from "dayjs";
 import type { TFunction } from "i18next";
@@ -176,8 +177,9 @@ function PaymentHeaderRow({ totalAmount, pgPaymentId, paidAt, badgeConfig, t }: 
                         {formatAmtWithSymbol(totalAmount)}
                     </span>
                     {pgPaymentId && (
-                        <span className="text-xs text-secondary">
-                            {t("labels.transactionId", { ns: apptBaseNamespace })}: {pgPaymentId}
+                        <span className="text-xs text-secondary flex items-baseline gap-1">
+                            <span className="shrink-0">{t("labels.transactionId", { ns: apptBaseNamespace })}:</span>
+                            <TruncatedText className="text-xs text-secondary font-mono">{pgPaymentId}</TruncatedText>
                         </span>
                     )}
                     {paidAt && (
